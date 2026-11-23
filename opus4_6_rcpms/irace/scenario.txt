@@ -1,0 +1,41 @@
+## IRACE scenario -- GRASP-PT/AC (Opus 4.6).
+##
+## Caminhos relativos a raiz deste projeto (opus4_6_rcpms/RCPMS), reescritos
+## como absolutos por scripts/run_irace.R antes da chamada ao irace.
+##
+## targetRunner passa a ser um .bat: no Windows o irace nao executa um .py
+## diretamente. O wrapper repassa os argumentos sem alteracao, porque
+## irace-runner.py ja implementa a convencao do irace.
+
+targetRunner       = "scripts_irace/target-runner.bat"
+parameterFile      = "irace/parameters.txt"
+execDir            = "."
+logFile            = "irace-output/irace.Rdata"
+
+## Conjunto de calibracao: a amostra pre-registrada de 10% do RCPMS-II,
+## estratificada por tamanho de job e banda de delta, com pelo menos uma
+## instancia por celula nao vazia. Sorteada por source/make_training_split.py
+## sob a semente 20260803; manifesto em treino/manifest_rcpms.csv. 18 de 180.
+## A lista anterior tinha 5 instancias, todas de 200 jobs, num diretorio que
+## nao existe mais. instances-all.txt lista as 180 para a campanha e nao esta
+## ligada a este cenario de proposito.
+trainInstancesDir  = "../calibration_instances/rcpms/ours"
+trainInstancesFile = "irace/instances-train.txt"
+
+## Orcamento, identico ao dos demais metodos do painel. O tempo por avaliacao
+## vem de IRACE_RCPMS_TIME_LIMIT (300 s), lido por irace-runner.py.
+##
+## parallel = 8 numa maquina de 16 nucleos, mesmo valor dos outros dois
+## projetos. Uma avaliacao foi medida em 0,43 nucleo -- as cadeias de Markov do
+## GRASP-PT/AC sao Python puro e CPU-bound, entao o GIL serializa o
+## ThreadPoolExecutor -- de modo que oito avaliacoes simultaneas ainda tem um
+## nucleo cada e o limite de tempo de parede continua honesto. Se o
+## interpretador deixar de ter GIL, reveja isto junto com o teto n_workers de
+## grasp_pt_rcpms.py: 8 avaliacoes x 16 threads disputariam 16 nucleos.
+maxExperiments = 400
+firstTest      = 5
+parallel       = 8
+debugLevel     = 1
+
+## Fixada para que a calibracao seja reproduzivel; mesma semente do sorteio.
+seed = 20260803

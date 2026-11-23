@@ -1,0 +1,23 @@
+{
+ "method": "preo2",
+ "fields": {
+  "params_file": "a-priori",
+  "runs": 10,
+  "scale": 1.0,
+  "seed": 20260801,
+  "select": "all",
+  "use_prior": false,
+  "workers": 44
+ },
+ "code": {
+  "ipmtc_final_campaign.py": "8b9e082e45c004ff",
+  "ipmtc_preo2.py": "e4bb7f90a4961fde",
+  "ipmtc_pool.py": "30d8668a520f9726",
+  "ipmtc_fast.py": "81dcfc92b7f421ac",
+  "ipmtc_kernel.c": "2b7f41d77d3ee9e9"
+ },
+ "git": "uncommitted",
+ "python": "3.14.6",
+ "platform": "Windows AMD64",
+ "hash": "b0ef594a21950e78"
+}

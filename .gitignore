@@ -2,12 +2,14 @@
 __pycache__/
 *.py[cod]
 
-# compiled kernels (machine-specific; rebuilt automatically on first import)
+# compiled kernels and binaries (machine-specific; rebuilt automatically or by build_pt.py)
 *.so
 *.dll
 *.pdb
 *.lib
+*.exe
 *.build.json
+hardware_experiments/pt_reference/bin/
 
 # third-party repositories: cloned locally, not redistributed (calmels_pt_git/README.md)
 calmels_pt_git/*
@@ -16,8 +18,17 @@ calmels_pt_git/*
 # smoke tests and other scratch output
 results/smoke/
 
-# lock file of the campaign driver
+# lock file of the NPM campaign driver
 results/npm/.brkga_time_campaign.lock
+
+# caches written by the reference-extraction / inventory scripts
+opus5x_fable5x/rcpms/reference/.pt_cache_rcpms_ii/
+opus5x_fable5x/ipmtc/reference/.pt_cache_ipmtc_ii/
+opus5x_fable5x/ipmtc/reference/.inventory_ipmtc_ii.csv
+
+# irace recovery snapshots (the final irace.Rdata of each calibration is kept)
+irace-output/recovery-input-*.Rdata
+irace-output/irace-log-*.txt
 
 # IDE
 .idea/

@@ -1,0 +1,6 @@
+n_replicas    "--n_replicas "    i    (8, 24)
+mcl           "--mcl "          i    (200, 800)
+ptl           "--ptl "          i    (200, 600)
+temp_init     "--temp_init "    r    (0.001, 0.25)
+temp_fim      "--temp_fim "     r    (0.30, 1.5)
+vnd_delta     "--vnd_delta "    i    (5, 30)

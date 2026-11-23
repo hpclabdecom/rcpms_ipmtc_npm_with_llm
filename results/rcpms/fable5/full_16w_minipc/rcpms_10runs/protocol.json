@@ -1,0 +1,22 @@
+{
+ "method": "bseo",
+ "fields": {
+  "params_file": "a-priori",
+  "runs": 10,
+  "scale": 1.0,
+  "seed": 20260801,
+  "select": "all",
+  "workers": 16
+ },
+ "code": {
+  "rcpms_final_campaign.py": "8d2ed2ffb58d6ae8",
+  "bseo.py": "1570cae492bbf2e5",
+  "bseo_cem.py": "31e66f06303561ff",
+  "bseo_par.py": "71886506cc2dc5f2",
+  "solver_v2.py": "5d77da5b7b4a02b0"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "979f771c854335e6"
+}

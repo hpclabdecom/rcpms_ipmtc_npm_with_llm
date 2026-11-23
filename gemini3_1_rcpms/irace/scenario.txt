@@ -1,0 +1,37 @@
+## IRACE scenario -- PA+VND (Gemini 3.1) (gemini).
+##
+## Every relative path is resolved against this project's root by
+## scripts_irace/run-irace.R, which rewrites them to absolute paths before
+## calling irace.  Nothing here depends on whether irace resolves relative
+## paths against the scenario file or against the working directory.
+##
+## PA+VND, Gemini 3.1.
+
+targetRunner       = "scripts_irace/target-runner.bat"
+parameterFile      = "irace/parameters.txt"
+execDir            = "."
+logFile            = "irace-output/irace.Rdata"
+
+## Calibration set: the pre-registered 10% sample of RCPMS-II, stratified by
+## job size and by delta band, at least one instance per non-empty cell.
+## Drawn by source/make_training_split.py under seed 20260803; manifest in
+## treino/manifest_rcpms.csv.  18 of the 180 instances; the other 162 are never
+## seen by irace.  instances-all.txt lists all 180 for the campaign driver and
+## is deliberately not wired in here.
+trainInstancesDir  = "../calibration_instances/rcpms/ours"
+trainInstancesFile = "irace/instances-train.txt"
+
+## Budget, identical for every method in the comparison.
+##
+## parallel = 8 on a 16-core machine; see source/make_irace_scaffold.py, which
+## is the source of truth for this file.  One evaluation was measured at
+## 0.43-0.69 cores, so eight concurrent ones still get a full core each and the
+## wall-clock timeLimit stays honest.  IRACE_RCPMS_WORKERS stays at 1: the
+## parallelism belongs to irace, not to the solver.
+maxExperiments = 400
+firstTest      = 5
+parallel       = 8
+debugLevel     = 1
+
+## Fixed so the calibration is reproducible; same value seeds the instance draw.
+seed = 20260803

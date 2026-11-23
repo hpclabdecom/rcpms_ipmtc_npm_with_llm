@@ -1,0 +1,27 @@
+{
+ "medido_em": "2026-09-24",
+ "o_que_e": "hashes dos solvers dos competidores do painel RCPMS, medidos DEPOIS de as campanhas fecharem.  NAO fazem parte do protocolo congelado: os manifestos do painel hasheiam so panel_campaign.py. Servem para que qualquer alteracao futura seja detectavel.",
+ "solvers": {
+  "grasppt": {
+   "arquivo": "opus4_6_rcpms/RCPMS/grasp_pt_rcpms.py",
+   "sha256_16": "2612bc2a4a7b3396",
+   "bytes": 42159,
+   "linhas": 1074
+  },
+  "cebcf": {
+   "arquivo": "gpt5_5_rcpms/code/benchmark_ce_bcf.py",
+   "sha256_16": "0a0e89e604853e41",
+   "bytes": 16911,
+   "linhas": 442
+  },
+  "pavnd": {
+   "arquivo": "gemini3_1_rcpms/benchmark_rcpms_ii.py",
+   "sha256_16": "535be3ac408ff200",
+   "bytes": 13007,
+   "linhas": 317
+  },
+  "auxiliares": {
+   "opus4_6_rcpms/RCPMS/panel_adapter.py": "4a1de590bee02a7a"
+  }
+ }
+}

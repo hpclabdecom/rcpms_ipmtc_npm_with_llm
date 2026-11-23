@@ -1,0 +1,184 @@
+{
+ "format": "ipmtc-solution-v3-pool",
+ "instance": "C:\\Users\\Usu\u00e1rio\\Downloads\\anthropic_rcpms_ipmtc\\PT-FMS\\IPMTC\\instance\\ipmtc-ii\\50jobs\\instanceLarge293_m=5_n=50_l=30_c=20_s=1.PMTC",
+ "machines": 5,
+ "jobs": 50,
+ "makespan": 877,
+ "processing_lower_bound": 309,
+ "assignment_floor": 811,
+ "runtime_seconds": 115.9289103000192,
+ "seed": 608020001,
+ "decode_budget": 7304424511,
+ "restarts": 192,
+ "kicks": 7600,
+ "resplits": 1276,
+ "retention": 0.7645107794361525,
+ "bandit": {
+  "regret": [
+   45,
+   6.0
+  ],
+  "cover": [
+   36,
+   3.0
+  ],
+  "tour": [
+   34,
+   2.0
+  ],
+  "incumbent": [
+   45,
+   6.0
+  ],
+  "pool": [
+   42,
+   5.0
+  ]
+ },
+ "machine_schedules": [
+  {
+   "machine": 0,
+   "jobs": [
+    18,
+    32,
+    31,
+    28,
+    49,
+    20,
+    29,
+    0,
+    24,
+    12,
+    38
+   ],
+   "processing": 327,
+   "switches": 8,
+   "completion": 855
+  },
+  {
+   "machine": 1,
+   "jobs": [
+    25,
+    19,
+    44,
+    11,
+    27,
+    33,
+    47,
+    35,
+    5,
+    1
+   ],
+   "processing": 277,
+   "switches": 9,
+   "completion": 871
+  },
+  {
+   "machine": 2,
+   "jobs": [
+    36,
+    14,
+    15,
+    26,
+    3,
+    2,
+    7,
+    13
+   ],
+   "processing": 256,
+   "switches": 9,
+   "completion": 850
+  },
+  {
+   "machine": 3,
+   "jobs": [
+    8,
+    42,
+    4,
+    41,
+    37,
+    16,
+    34,
+    43,
+    23,
+    45
+   ],
+   "processing": 349,
+   "switches": 8,
+   "completion": 877
+  },
+  {
+   "machine": 4,
+   "jobs": [
+    6,
+    22,
+    30,
+    46,
+    21,
+    10,
+    48,
+    9,
+    17,
+    39,
+    40
+   ],
+   "processing": 332,
+   "switches": 8,
+   "completion": 860
+  }
+ ],
+ "workers": 44,
+ "run_seed": 60802,
+ "winning_walker": 1,
+ "walker_makespans": [
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877,
+  877
+ ],
+ "wall_seconds": 116.9338731765747,
+ "run": 1,
+ "verified_makespan": 877,
+ "pt_budget_seconds": 115.928,
+ "overrun_pct": 0.87
+}

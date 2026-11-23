@@ -1,0 +1,47 @@
+## IRACE scenario -- CE-BCF on RCPMS-II.
+##
+## Every relative path below is resolved against the PROJECT ROOT, that is
+## gpt5_5_rcpms/.  scripts_irace/run-irace.R rewrites all of them to absolute
+## paths before calling irace, so nothing here depends on whether irace
+## resolves relative paths against the scenario file or against the working
+## directory.  Edit the paths here; do not edit them anywhere else.
+
+targetRunner       = "scripts_irace/target-runner.bat"
+parameterFile      = "irace/parameters.txt"
+execDir            = "."
+logFile            = "irace-output/irace.Rdata"
+
+## Calibration set: the pre-registered 10% sample of RCPMS-II, stratified by
+## job size and by delta band, with at least one instance per non-empty cell.
+## Drawn by source/make_training_split.py under seed 20260803; the manifest is
+## treino/manifest_rcpms.csv.  18 of the 180 instances.
+##
+## The remaining 162 instances are never seen by irace.  The full 180 are
+## listed in instances-all.txt for the campaign driver only; that file is
+## deliberately not wired into this scenario, because testing inside irace
+## would spend calibration budget on instances the protocol does not calibrate
+## on.
+trainInstancesDir  = "../calibration_instances/rcpms/ours"
+trainInstancesFile = "irace/instances-train.txt"
+
+## Budget.  maxExperiments candidate evaluations, each capped at
+## IRACE_RCPMS_TIME_LIMIT seconds (300 by default, set in run-irace.ps1), so
+## the worst case is maxExperiments * timeLimit / parallel seconds.
+##
+## parallel = 8 on a 16-core machine.  One evaluation was measured at 0.43-0.69
+## cores (the solvers are pure-Python and CPU-bound, so their internal thread
+## pools are serialised by the GIL), which leaves every concurrent evaluation a
+## full core with headroom to spare.  That headroom is what keeps the wall-clock
+## budget honest: if the evaluations had to contend for cores, each would do
+## less work inside its timeLimit and the calibration would measure contention
+## as much as configuration quality.  Identical in all three projects, or the
+## panel would compare irace budgets rather than solvers.  IRACE_RCPMS_WORKERS
+## stays at 1: the parallelism belongs to irace, not to the solver.
+maxExperiments = 400
+firstTest      = 5
+parallel       = 8
+debugLevel     = 1
+
+## Fixed so that the calibration is itself reproducible and auditable; the
+## same value seeds the instance draw in source/make_training_split.py.
+seed = 20260803

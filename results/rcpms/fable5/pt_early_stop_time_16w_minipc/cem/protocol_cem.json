@@ -1,0 +1,23 @@
+{
+ "method": "cem",
+ "fields": {
+  "budget_series": "evaluation_instances_minipc_trigger",
+  "params_file": "a-priori",
+  "runs": 10,
+  "scale": 1.0,
+  "seed": 20260801,
+  "select": "evaluation",
+  "workers": 16
+ },
+ "code": {
+  "rcpms_final_campaign.py": "12dff0cb931a8c81",
+  "bseo.py": "27e2dd302e6e5a4b",
+  "bseo_cem.py": "e014a47a1f3c1b90",
+  "bseo_par.py": "cca1c380be61f252",
+  "solver_v2.py": "d7031d63af358827"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "c17a9d25faa7d276"
+}

@@ -1,0 +1,24 @@
+{
+ "method": "preo2",
+ "sample": 18,
+ "runs": 2,
+ "budget_scale": 0.25,
+ "seed": 20260805,
+ "incumbent": {
+  "stall_restart": 40,
+  "tau": 1.4,
+  "seed_box": 0.04,
+  "round_box": 0.015,
+  "resplit_period": 6,
+  "regret_noise": 0.35
+ },
+ "selected": {
+  "stall_restart": 40,
+  "tau": 1.4,
+  "seed_box": 0.04,
+  "round_box": 0.015,
+  "resplit_period": 6,
+  "regret_noise": 0.35
+ },
+ "changed": {}
+}

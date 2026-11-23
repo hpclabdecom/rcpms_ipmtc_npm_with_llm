@@ -1,0 +1,24 @@
+{
+ "method": "cem",
+ "sample": 18,
+ "runs": 2,
+ "budget_scale": 0.25,
+ "seed": 20260805,
+ "incumbent": {
+  "beta": 0.7,
+  "rho": 0.01,
+  "elite_cap": 60,
+  "model_update_every": 25,
+  "tau": 1.15,
+  "stall": 18
+ },
+ "selected": {
+  "beta": 0.7,
+  "rho": 0.01,
+  "elite_cap": 60,
+  "model_update_every": 25,
+  "tau": 1.15,
+  "stall": 18
+ },
+ "changed": {}
+}

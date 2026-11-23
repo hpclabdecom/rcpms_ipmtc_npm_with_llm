@@ -1,0 +1,5 @@
+population   "--population "    i (8, 64)
+elite_frac   "--elite-frac "    r (0.10, 0.45)
+local_passes "--local-passes "  i (0, 3)
+smoothing    "--smoothing "     r (0.10, 0.55)
+min_prob     "--min-prob "      r (0.005, 0.080)

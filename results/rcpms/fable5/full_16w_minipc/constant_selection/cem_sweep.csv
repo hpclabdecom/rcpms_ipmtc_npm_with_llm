@@ -1,0 +1,13 @@
+method,constant,level,mean,incumbent_mean,improvement_pct,paired_sigma_pct,decision,seconds
+cem,beta,0.5,708.028,708.0,-0.0066,0.0272,keep incumbent,1366.8
+cem,beta,0.88,708.028,708.0,-0.0076,0.0404,keep incumbent,1366.7
+cem,rho,0.005,708.167,708.0,-0.04,0.1641,keep incumbent,1363.7
+cem,rho,0.025,708.139,708.0,-0.0334,0.1371,keep incumbent,1366.1
+cem,elite_cap,30,708.056,708.0,-0.0065,0.0183,keep incumbent,1364.3
+cem,elite_cap,100,708.028,708.0,-0.0072,0.0326,keep incumbent,1366.2
+cem,model_update_every,12,708.083,708.0,-0.0231,0.1105,keep incumbent,1369.4
+cem,model_update_every,45,708.417,708.0,-0.0889,0.3238,keep incumbent,1375.7
+cem,tau,1.05,708.0,708.0,-0.0008,0.0351,keep incumbent,1380.4
+cem,tau,1.35,708.667,708.0,-0.1238,0.2958,keep incumbent,1380.9
+cem,stall,10,708.417,708.0,-0.0812,0.2546,keep incumbent,1377.4
+cem,stall,30,708.222,708.0,-0.0536,0.2203,keep incumbent,1371.4

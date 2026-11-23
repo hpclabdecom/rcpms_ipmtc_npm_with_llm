@@ -1,0 +1,13 @@
+method,constant,level,mean,incumbent_mean,improvement_pct,paired_sigma_pct,decision,seconds
+bseo,tau,1.05,708.056,708.222,0.0354,0.1345,keep incumbent,1363.3
+bseo,tau,1.35,708.083,708.222,0.0329,0.1361,keep incumbent,1362.0
+bseo,stall,10,708.139,708.222,0.0124,0.0304,keep incumbent,1362.4
+bseo,stall,30,708.222,708.222,-0.0004,0.0175,keep incumbent,1361.5
+bseo,lpt_noise,0.15,708.583,708.222,-0.0656,0.2304,keep incumbent,1362.9
+bseo,lpt_noise,0.4,708.083,708.222,0.0222,0.0556,keep incumbent,1361.7
+bseo,restart_incumbent,0.1,708.25,708.222,-0.0027,0.0112,keep incumbent,1362.3
+bseo,restart_incumbent,0.32,708.417,708.222,-0.0359,0.2474,keep incumbent,1361.2
+bseo,restart_pool,0.18,708.222,708.222,-0.0,0.0,keep incumbent,1365.7
+bseo,restart_pool,0.42,708.194,708.222,0.0031,0.0128,keep incumbent,1361.1
+bseo,pool_cap,12,708.194,708.222,0.0031,0.0128,keep incumbent,1363.7
+bseo,pool_cap,40,708.222,708.222,-0.0,0.0,keep incumbent,1362.2

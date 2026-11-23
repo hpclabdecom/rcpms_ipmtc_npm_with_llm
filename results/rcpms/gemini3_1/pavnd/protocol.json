@@ -1,0 +1,18 @@
+{
+ "method": "pavnd",
+ "fields": {
+  "params_file": "irace-best-configuration.args",
+  "runs": 10,
+  "scale": 1.0,
+  "seed": 20260801,
+  "select": "all",
+  "workers": 16
+ },
+ "code": {
+  "panel_campaign.py": "8c92dc02e47628fb"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "0812ceaa8f7d60b4"
+}

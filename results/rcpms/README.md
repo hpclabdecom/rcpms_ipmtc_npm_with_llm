@@ -1,0 +1,21 @@
+# RCPMS results
+
+RCPMS was the first problem studied and the one on which the LLM was chosen: the same three prompts (`../../prompts/`) were given to GPT-5.5, Gemini 3.1, Opus 4.6 and Fable 5, and the four resulting solvers were run under one protocol (`../../rcpms_panel/panel_campaign.py`: 180 RCPMS-II instances, 10 runs, 16 workers on the mini-PC, wall-clock budget = mean of the ten published PT runs of the stratum, every schedule re-decoded by the replica of the authors' evaluator). Fable 5 produced the strongest solver, and it is the only one with additional folders: BS-EO and BS-EO+CEM (an ablation with a cross-entropy model), the calibration-sensitivity record (`fable5/sensitivity`) and the hardware experiment (`pt/evaluation_instances_minipc`). IPMTC and SSP-NPM were then developed with a single LLM each, so only RCPMS has a multi-LLM panel.
+
+| folder | method | LLM | calibration | protocol hash | files |
+|---|---|---|---|---|---|
+| `fable5/full_16w_minipc/rcpms_10runs` | BS-EO (`bseo`) | Fable 5 | none (a priori) | `979f771c854335e6` | 1800 run JSONs + `protocol.json` + `bseo_instance_summary.csv`, `bseo_group_summary.csv` |
+| `fable5/full_16w_minipc/rcpms_10runs_cem` | BS-EO+CEM (`cem`) | Fable 5 | none (a priori) | `ae560e672bb276cd` | 1800 + `protocol.json` + `cem_*_summary.csv` |
+| `gpt5_5/cebcf` | CE-BCF | GPT-5.5 | irace (`gpt5_5_rcpms/irace-output`) | `8adff57007eea663` | 1800 + `protocol.json` |
+| `gemini3_1/pavnd` | PA+VND | Gemini 3.1 | irace | `0812ceaa8f7d60b4` | 1800 + `protocol.json` |
+| `opus4_6/grasppt` | GRASP-PT/AC | Opus 4.6 | irace | `d18db5cac00b1e30` | 1800 + `protocol.json` |
+
+Seed 20260801, 16 walkers/workers, budget scale 1.0 everywhere. `instance_panel.csv` and `group_panel.csv` (this folder) are the aggregates of the three competitors produced by `panel_campaign.py --report` (per instance: best, mean, σ, PT best, gap; per stratum: S* = mean over the five instances of the best of ten, μ = mean of the fifty runs); `solvers_hashes.json` records the hashes of the three competitor solvers at campaign time. The Fable 5 aggregates are produced by `rcpms_final_campaign.py --report` inside each campaign folder.
+
+Run JSON (Fable 5 campaigns): `format`, `instance`, `method`, `run`, `makespan`, `verified_makespan` (re-decoded), `n`, `m`, `l`, `delta`, `workers`, `pt_budget_seconds`, `wall_seconds`, `overrun_pct`, `permutation`, `cut_start`, `cut_end`. Run JSON (panel campaigns, `rcpms-panel-v1`): `method`, `instance`, `run`, `seed`, `makespan` (verified), `n`, `m`, `l`, `delta`, `workers`, `pt_budget_seconds`, `budget_scale`, `wall_seconds`, `overrun_pct`, `params_file`, `permutation`, `cut_start`, `cut_end`.
+
+Regenerate the tables: `cd ../../rcpms_panel && python panel_campaign.py --report`; `cd ../../opus5x_fable5x/rcpms && python rcpms_final_campaign.py --report [--method cem --out ../../results/rcpms/fable5/full_16w_minipc/rcpms_10runs_cem]`.
+
+Calibration sensitivity (`../../hardware_experiments/calibration_sensitivity/`): the sweep on our 18 calibration instances that fixed the constants is recorded in `fable5/full_16w_minipc/constant_selection`; whether our development sample favoured the methods is checked by comparing their results on the development instances with the rest of the benchmark (`../../hardware_experiments/calibration_sensitivity/README.md`: no method does better on the instances it was developed on).
+
+Hardware experiment (`../../hardware_experiments/README.md`), on the 18 evaluation instances (`evaluation_instances/rcpms`, held out from both calibration samples): the PT of the authors re-run on the mini-PC, the machine of the BS-EO campaign (`pt/evaluation_instances_minipc`), compared with the campaign values of the same instances in `fable5/full_16w_minipc`. Two PT series: `pt/evaluation_instances_minipc_trigger` (complete, 180 logs validated by harness2: the early stop of the repository sources; the PT finished in 0.17 of its published time, best values 1/14/3 against the published runs, BS-EO lower in 5 instances and equal in 13) and `pt/evaluation_instances_minipc` (complete, 180 logs validated: the full `PTL`, the version of the published runs; elapsed time 1.24 of the published one, best values 0/15/3 against the published runs, BS-EO lower in 5 instances and equal in 13). See `pt/README.md`.

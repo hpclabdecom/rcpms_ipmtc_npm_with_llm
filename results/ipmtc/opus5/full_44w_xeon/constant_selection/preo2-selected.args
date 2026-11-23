@@ -1,0 +1,1 @@
+--stall-restart 40 --tau 1.4 --seed-box 0.04 --round-box 0.015 --resplit-period 6 --regret-noise 0.35

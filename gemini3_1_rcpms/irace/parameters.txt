@@ -1,0 +1,6 @@
+population_size  "--population-size "  i  (8, 48)
+t_initial        "--t-initial "        r  (10.0, 300.0)
+t_final          "--t-final "          r  (0.01, 2.0)
+cooling_rate     "--cooling-rate "     r  (0.80, 0.99)
+mcmc_steps       "--mcmc-steps "       i  (100, 1500)
+vnd_share        "--vnd-share "        r  (0.05, 0.40)

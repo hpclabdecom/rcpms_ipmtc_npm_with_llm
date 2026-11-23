@@ -1,0 +1,17 @@
+stem,num,m,j,t,sw,dens,var,cell,papel,source
+ins1_m=2_j=10_t=10_var=1,1,2,10,10,,,1,m=2_j=10_t=10,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins1_m=2_j=10_t=10_var=1.csv
+ins3_m=2_j=10_t=10_var=3,3,2,10,10,,,3,m=2_j=10_t=10,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins3_m=2_j=10_t=10_var=3.csv
+ins57_m=2_j=10_t=15_var=17,57,2,10,15,,,17,m=2_j=10_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins57_m=2_j=10_t=15_var=17.csv
+ins58_m=2_j=10_t=15_var=18,58,2,10,15,,,18,m=2_j=10_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins58_m=2_j=10_t=15_var=18.csv
+ins30_m=2_j=15_t=10_var=10,30,2,15,10,,,10,m=2_j=15_t=10,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins30_m=2_j=15_t=10_var=10.csv
+ins35_m=2_j=15_t=10_var=15,35,2,15,10,,,15,m=2_j=15_t=10,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins35_m=2_j=15_t=10_var=15.csv
+ins63_m=2_j=15_t=15_var=3,63,2,15,15,,,3,m=2_j=15_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins63_m=2_j=15_t=15_var=3.csv
+ins76_m=2_j=15_t=15_var=16,76,2,15,15,,,16,m=2_j=15_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins76_m=2_j=15_t=15_var=16.csv
+ins89_m=3_j=15_t=15_var=9,89,3,15,15,,,9,m=3_j=15_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins89_m=3_j=15_t=15_var=9.csv
+ins98_m=3_j=15_t=15_var=18,98,3,15,15,,,18,m=3_j=15_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins98_m=3_j=15_t=15_var=18.csv
+ins122_m=3_j=15_t=20_var=2,122,3,15,20,,,2,m=3_j=15_t=20,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins122_m=3_j=15_t=20_var=2.csv
+ins138_m=3_j=15_t=20_var=18,138,3,15,20,,,18,m=3_j=15_t=20,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins138_m=3_j=15_t=20_var=18.csv
+ins103_m=3_j=20_t=15_var=3,103,3,20,15,,,3,m=3_j=20_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins103_m=3_j=20_t=15_var=3.csv
+ins114_m=3_j=20_t=15_var=14,114,3,20,15,,,14,m=3_j=20_t=15,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins114_m=3_j=20_t=15_var=14.csv
+ins142_m=3_j=20_t=20_var=2,142,3,20,20,,,2,m=3_j=20_t=20,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins142_m=3_j=20_t=20_var=2.csv
+ins145_m=3_j=20_t=20_var=5,145,3,20,20,,,5,m=3_j=20_t=20,"validacao (A/B do limiar, 15/09/2026)",ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I/ins145_m=3_j=20_t=20_var=5.csv

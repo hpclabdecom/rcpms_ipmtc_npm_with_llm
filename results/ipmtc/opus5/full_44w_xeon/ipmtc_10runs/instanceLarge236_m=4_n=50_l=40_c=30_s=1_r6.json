@@ -1,0 +1,176 @@
+{
+ "format": "ipmtc-solution-v3-pool",
+ "instance": "C:\\Users\\Usu\u00e1rio\\Downloads\\anthropic_rcpms_ipmtc\\PT-FMS\\IPMTC\\instance\\ipmtc-ii\\50jobs\\instanceLarge236_m=4_n=50_l=40_c=30_s=1.PMTC",
+ "machines": 4,
+ "jobs": 50,
+ "makespan": 2477,
+ "processing_lower_bound": 383,
+ "assignment_floor": 1117,
+ "runtime_seconds": 101.59756289998768,
+ "seed": 608070001,
+ "decode_budget": 2619225209,
+ "restarts": 95,
+ "kicks": 3780,
+ "resplits": 630,
+ "retention": 0.8071999999999069,
+ "bandit": {
+  "regret": [
+   18,
+   1.0
+  ],
+  "cover": [
+   20,
+   2.0
+  ],
+  "tour": [
+   18,
+   1.0
+  ],
+  "incumbent": [
+   18,
+   1.0
+  ],
+  "pool": [
+   30,
+   13.0
+  ]
+ },
+ "machine_schedules": [
+  {
+   "machine": 0,
+   "jobs": [
+    13,
+    48,
+    15,
+    9,
+    12,
+    14,
+    31,
+    29,
+    6,
+    46,
+    41,
+    40
+   ],
+   "processing": 384,
+   "switches": 30,
+   "completion": 2424
+  },
+  {
+   "machine": 1,
+   "jobs": [
+    32,
+    28,
+    16,
+    49,
+    8,
+    25,
+    27,
+    10,
+    11,
+    3,
+    19
+   ],
+   "processing": 317,
+   "switches": 31,
+   "completion": 2425
+  },
+  {
+   "machine": 2,
+   "jobs": [
+    45,
+    24,
+    43,
+    18,
+    30,
+    38,
+    26,
+    37,
+    44,
+    2,
+    33,
+    17,
+    23,
+    22
+   ],
+   "processing": 394,
+   "switches": 30,
+   "completion": 2434
+  },
+  {
+   "machine": 3,
+   "jobs": [
+    34,
+    1,
+    7,
+    36,
+    42,
+    0,
+    5,
+    4,
+    20,
+    35,
+    39,
+    21,
+    47
+   ],
+   "processing": 437,
+   "switches": 30,
+   "completion": 2477
+  }
+ ],
+ "workers": 44,
+ "run_seed": 60807,
+ "winning_walker": 1,
+ "walker_makespans": [
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477,
+  2477
+ ],
+ "wall_seconds": 102.6360855102539,
+ "run": 6,
+ "verified_makespan": 2477,
+ "pt_budget_seconds": 101.597,
+ "overrun_pct": 1.02
+}

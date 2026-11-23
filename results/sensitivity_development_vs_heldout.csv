@@ -1,0 +1,17 @@
+problem,objective,method,statistic,n_dev,n_heldout,mean_dev_pct,mean_heldout_pct,diff_pct,ci95_low,ci95_high,mw_p,dev_better_equal_worse,heldout_better_equal_worse
+ipmtc,makespan,PR-EOv2,rel_best,144,1296,-1.644,-1.816,0.171,-0.088,0.417,0.4866,132/1/11,1204/10/82
+ipmtc,makespan,PR-EOv2,rel_mean,144,1296,-2.305,-2.457,0.152,-0.13,0.429,0.6439,132/1/11,1204/10/82
+npm,makespan,PX-EO,rel_best,48,432,-3.08,-2.955,-0.125,-1.624,1.228,0.9354,26/22/0,237/194/1
+npm,makespan,PX-EO,rel_mean,48,432,-3.607,-3.519,-0.088,-1.59,1.28,0.9956,26/22/0,237/194/1
+npm,tft,PX-EO,rel_best,48,432,-3.926,-3.782,-0.144,-1.374,0.997,0.7137,47/1/0,420/12/0
+npm,tft,PX-EO,rel_mean,48,432,-5.883,-5.726,-0.157,-1.417,1.043,0.9357,47/1/0,420/12/0
+rcpms,makespan,BS-EO,rel_best,18,162,-0.03,-0.052,0.021,-0.024,0.064,0.5903,3/15/0,19/142/1
+rcpms,makespan,BS-EO,rel_mean,18,162,-0.081,-0.27,0.188,0.063,0.312,0.2011,3/15/0,19/142/1
+rcpms,makespan,BS-EOpCEM,rel_best,18,162,-0.024,-0.055,0.032,-0.007,0.071,0.7714,3/15/0,21/141/0
+rcpms,makespan,BS-EOpCEM,rel_mean,18,162,-0.077,-0.279,0.202,0.078,0.324,0.1455,3/15/0,21/141/0
+rcpms,makespan,CE-BCF,rel_best,18,162,0.675,1.001,-0.326,-0.858,0.292,0.3112,0/10/8,0/71/91
+rcpms,makespan,CE-BCF,rel_mean,18,162,1.285,1.257,0.028,-0.847,1.054,0.932,0/10/8,0/71/91
+rcpms,makespan,PApVND,rel_best,18,162,1.431,1.718,-0.287,-1.22,0.968,0.5805,0/7/11,0/59/103
+rcpms,makespan,PApVND,rel_mean,18,162,2.299,2.804,-0.506,-2.101,1.541,0.2761,0/7/11,0/59/103
+rcpms,makespan,PT-AC,rel_best,18,162,0.853,1.085,-0.232,-0.709,0.322,0.5542,0/6/12,3/56/103
+rcpms,makespan,PT-AC,rel_mean,18,162,1.858,2.061,-0.203,-0.946,0.574,0.5648,0/6/12,3/56/103

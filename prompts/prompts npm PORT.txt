@@ -1,0 +1,52 @@
+[Nota: os trechos marcados com [...] referem-se a um trabalho ainda não publicado do nosso grupo e foram omitidos; o restante é o texto original da instrução.]
+
+projeto npm
+
+o 1o artigo a ser lido eh calmels2022b. 
+
+a pasta onde já há trabalho feito pelo modelo opus5 se chama NPM
+
+há gits do calmels e do nosso grupo de pesquisa (ILS_SSP-NPM e [...])
+
+há papers sobre NPM em papers_thesis. [...]
+
+verás no projeto que já fechamos dois problemas com as descobertas feitas (rcpms e ipmtc).
+no caso do rcpms, testamos contra outras LLMs e o Fable5 se saiu melhor
+o Fable 5 e o Opus5 se sairam melhor do que o PT também (ainda está faltando resultados 
+do ipmtc com 200jobs, mas as parciais indicam ganho do Opus5). 
+
+sua missao é o 3o problema NPM. há 3 prompts em cada arquivo (prompts ipmtc PORT- claude e
+prompts rcpms PORT- chatgpt, claude ai e gemini ai), portanto pode considerar o seu como
+identico, entretanto NPM ao inves de rcpms ou ipmtc. 
+
+No NPM Calmels define 3 objetivos, enquanto trabalhos mais recentes utilizam apenas makespan. 
+Iremos experimentar com as maiores instancias e sempre usando 10% delas. Já deve ter esta
+ divisao no que já temos sobre NPM (favor verificar tais 10% das instancias para construir sua 
+solucao).
+
+Veja como foi feito paralelismo em rcpms e ipmtc. apensar de problema distinto, achamos similaridade com outro problema.
+veja se procede. olhe as invariancias estruturais dos demais problemas, pois vai que ajuda.
+veja como foi achado ótimos em rcpms.
+em NPM nas 160 instancias de Calmels achamos os ótimos pelo visto. parece que achamos erros em 
+Calmels nestas instancias menores tambem. verifique tudo, pois jah há uma tentativa de invariancia.
+
+usamos extreme optmization em rcpms e ipmtc. nao sei se vale a pena continuar, pois metaheuristicas como 
+PT e SA trazem beneficios. nao copie metaheuriscas, mas quem sabe olhar outras para além de EO.
+
+Além das 160 instancias onde jah tivemos bons resultados a serem confirmados, temos as 480 instancias 
+grandes de calmels e um Set-iii usado em [...]. Creio ser util testar contra 
+os valores agregados de Hadj Salem et al. (2026), pois iremos ter nossos valores por instancia e isto 
+permite agregar como quisermos. O mesmo para [...] e até mesmo Calmels, a com melhor acervo 
+de artefatos (instancias, codigo, resultados agregados e por instancia eu acho). 
+
+valide sua hipoteses, nao plageie e fique dentro dos 10% das instancias em cada Set. boa sorte no
+nosso novo NPM melhor do que temos atualmente. quem sabe com melhores otimos conhecidos nas 
+maiores instancias, etc. veja como usamos os tempos no rcpms e ipmtc, ou seja, sempre o wall clock
+do trabalho que iremos comparar (no caso [...]). iremos fazer o mesmo com NPM, ou seja, calmels 
+para as 160 instancias pequenas se voce bolar coisa melhor do que temos. calmels com as 480 instancias
+e seus tempos. por fim o set-iii e seus tempos se tivermos tal set-iii. o set-ii com 480 instancias
+tem tempos Calmels e de Hadj Salem et al. (2026) eu acho (3600s e 600s). 
+
+iremos comparar versao paralela sempre, seja com 3600s ou 600s ou qualquer ade de segundos. em seguida,
+ iremos comparar com versoes serias quando for necessario. o numero de runs no rcpms e ipmtc foram 10 
+ porque o PT usou assim. de forma analoga iremos usar o num de runs de calmels ou outros que julgar necessario.
