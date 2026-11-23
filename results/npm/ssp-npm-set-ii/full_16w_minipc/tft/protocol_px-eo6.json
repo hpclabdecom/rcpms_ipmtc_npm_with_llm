@@ -1,0 +1,25 @@
+{
+ "method": "px-eo6",
+ "fields": {
+  "budget": "fixed allowance per class (campanha_setII.GRUPO_*)",
+  "master_seed": 20260910,
+  "objective": "tft",
+  "seed_rule": "r=(master%100000)+u; walker=10^4*r+w",
+  "select": "todas",
+  "workers": 16
+ },
+ "code": {
+  "pxeo.py": "b498ffb190453568",
+  "pxeo2.py": "d48fe5b5666a07b2",
+  "pxeo3.py": "7c1c3bb20f7f0dfc",
+  "pxeo3_tt.py": "c8f206d91480e53e",
+  "pxeo4.py": "cc0700299968452e",
+  "pxeo6.py": "f0d6ae1c203e9b76",
+  "npmx.c": "eadb44c7cfdc0075",
+  "campanha_setII.py": "d9ff6967386a1506"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "4314ef9a9bbffc84"
+}

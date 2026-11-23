@@ -1,0 +1,7 @@
+instance,objective,arm,optimum,campaign_proved,found,attained,proved,timed_out,nodes,leaves,seconds,time_limit
+101,tft,full,284,1,,0,0,1,99143680,5103289,3600.02,3600.0
+101,tft,no-memo,284,1,,0,0,1,23480320,822817,3600.09,3600.0
+101,tft,weak-bound,284,1,,0,0,1,6930432,357902,3600.19,3600.0
+102,tft,full,198,1,198,1,1,0,13214884,1306362,546.64,3600.0
+102,tft,no-memo,198,1,,0,0,1,9013248,976706,3600.07,3600.0
+102,tft,weak-bound,198,1,198,1,0,1,133163008,2866549,3600.02,3600.0

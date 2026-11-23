@@ -1,0 +1,106 @@
+{
+ "set": "SSP-NPM-II",
+ "seed": 20260815,
+ "per_cell": 2,
+ "population": 480,
+ "sampled": 48,
+ "fraction": 0.1,
+ "cells": {
+  "m=4_j=40_t=120_sw=h_dens=d": [
+   "ins381_m=4_j=40_t=120_sw=h_dens=d_var=1.csv",
+   "ins383_m=4_j=40_t=120_sw=h_dens=d_var=3.csv"
+  ],
+  "m=4_j=40_t=120_sw=h_dens=s": [
+   "ins377_m=4_j=40_t=120_sw=h_dens=s_var=17.csv",
+   "ins378_m=4_j=40_t=120_sw=h_dens=s_var=18.csv"
+  ],
+  "m=4_j=40_t=120_sw=l_dens=d": [
+   "ins350_m=4_j=40_t=120_sw=l_dens=d_var=10.csv",
+   "ins355_m=4_j=40_t=120_sw=l_dens=d_var=15.csv"
+  ],
+  "m=4_j=40_t=120_sw=l_dens=s": [
+   "ins323_m=4_j=40_t=120_sw=l_dens=s_var=3.csv",
+   "ins336_m=4_j=40_t=120_sw=l_dens=s_var=16.csv"
+  ],
+  "m=4_j=40_t=60_sw=h_dens=d": [
+   "ins229_m=4_j=40_t=60_sw=h_dens=d_var=9.csv",
+   "ins238_m=4_j=40_t=60_sw=h_dens=d_var=18.csv"
+  ],
+  "m=4_j=40_t=60_sw=h_dens=s": [
+   "ins202_m=4_j=40_t=60_sw=h_dens=s_var=2.csv",
+   "ins218_m=4_j=40_t=60_sw=h_dens=s_var=18.csv"
+  ],
+  "m=4_j=40_t=60_sw=l_dens=d": [
+   "ins183_m=4_j=40_t=60_sw=l_dens=d_var=3.csv",
+   "ins194_m=4_j=40_t=60_sw=l_dens=d_var=14.csv"
+  ],
+  "m=4_j=40_t=60_sw=l_dens=s": [
+   "ins162_m=4_j=40_t=60_sw=l_dens=s_var=2.csv",
+   "ins165_m=4_j=40_t=60_sw=l_dens=s_var=5.csv"
+  ],
+  "m=4_j=60_t=120_sw=h_dens=d": [
+   "ins477_m=4_j=60_t=120_sw=h_dens=d_var=17.csv",
+   "ins478_m=4_j=60_t=120_sw=h_dens=d_var=18.csv"
+  ],
+  "m=4_j=60_t=120_sw=h_dens=s": [
+   "ins444_m=4_j=60_t=120_sw=h_dens=s_var=4.csv",
+   "ins453_m=4_j=60_t=120_sw=h_dens=s_var=13.csv"
+  ],
+  "m=4_j=60_t=120_sw=l_dens=d": [
+   "ins425_m=4_j=60_t=120_sw=l_dens=d_var=5.csv",
+   "ins434_m=4_j=60_t=120_sw=l_dens=d_var=14.csv"
+  ],
+  "m=4_j=60_t=120_sw=l_dens=s": [
+   "ins401_m=4_j=60_t=120_sw=l_dens=s_var=1.csv",
+   "ins402_m=4_j=60_t=120_sw=l_dens=s_var=2.csv"
+  ],
+  "m=4_j=60_t=60_sw=h_dens=d": [
+   "ins311_m=4_j=60_t=60_sw=h_dens=d_var=11.csv",
+   "ins318_m=4_j=60_t=60_sw=h_dens=d_var=18.csv"
+  ],
+  "m=4_j=60_t=60_sw=h_dens=s": [
+   "ins290_m=4_j=60_t=60_sw=h_dens=s_var=10.csv",
+   "ins298_m=4_j=60_t=60_sw=h_dens=s_var=18.csv"
+  ],
+  "m=4_j=60_t=60_sw=l_dens=d": [
+   "ins261_m=4_j=60_t=60_sw=l_dens=d_var=1.csv",
+   "ins269_m=4_j=60_t=60_sw=l_dens=d_var=9.csv"
+  ],
+  "m=4_j=60_t=60_sw=l_dens=s": [
+   "ins247_m=4_j=60_t=60_sw=l_dens=s_var=7.csv",
+   "ins251_m=4_j=60_t=60_sw=l_dens=s_var=11.csv"
+  ],
+  "m=6_j=120_t=120_sw=h_dens=d": [
+   "ins622_m=6_j=120_t=120_sw=h_dens=d_var=2.csv",
+   "ins633_m=6_j=120_t=120_sw=h_dens=d_var=13.csv"
+  ],
+  "m=6_j=120_t=120_sw=h_dens=s": [
+   "ins610_m=6_j=120_t=120_sw=h_dens=s_var=10.csv",
+   "ins615_m=6_j=120_t=120_sw=h_dens=s_var=15.csv"
+  ],
+  "m=6_j=120_t=120_sw=l_dens=d": [
+   "ins581_m=6_j=120_t=120_sw=l_dens=d_var=1.csv",
+   "ins596_m=6_j=120_t=120_sw=l_dens=d_var=16.csv"
+  ],
+  "m=6_j=120_t=120_sw=l_dens=s": [
+   "ins575_m=6_j=120_t=120_sw=l_dens=s_var=15.csv",
+   "ins579_m=6_j=120_t=120_sw=l_dens=s_var=19.csv"
+  ],
+  "m=6_j=80_t=120_sw=h_dens=d": [
+   "ins557_m=6_j=80_t=120_sw=h_dens=d_var=17.csv",
+   "ins559_m=6_j=80_t=120_sw=h_dens=d_var=19.csv"
+  ],
+  "m=6_j=80_t=120_sw=h_dens=s": [
+   "ins522_m=6_j=80_t=120_sw=h_dens=s_var=2.csv",
+   "ins535_m=6_j=80_t=120_sw=h_dens=s_var=15.csv"
+  ],
+  "m=6_j=80_t=120_sw=l_dens=d": [
+   "ins503_m=6_j=80_t=120_sw=l_dens=d_var=3.csv",
+   "ins516_m=6_j=80_t=120_sw=l_dens=d_var=16.csv"
+  ],
+  "m=6_j=80_t=120_sw=l_dens=s": [
+   "ins493_m=6_j=80_t=120_sw=l_dens=s_var=13.csv",
+   "ins494_m=6_j=80_t=120_sw=l_dens=s_var=14.csv"
+  ]
+ }
+}

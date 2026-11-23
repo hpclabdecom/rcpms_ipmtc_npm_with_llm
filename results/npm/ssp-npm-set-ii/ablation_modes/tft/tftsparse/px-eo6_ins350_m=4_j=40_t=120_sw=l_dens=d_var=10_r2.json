@@ -1,0 +1,75 @@
+{
+ "conjunto": "II",
+ "instance": "ins350_m=4_j=40_t=120_sw=l_dens=d_var=10.csv",
+ "objective": "tft",
+ "value": 10299,
+ "all": {
+  "ts": 551,
+  "tft": 10299,
+  "fmax": 685
+ },
+ "sequence": [
+  [
+   18,
+   22,
+   16,
+   3,
+   7,
+   14,
+   9,
+   6,
+   37
+  ],
+  [
+   29,
+   32,
+   21,
+   27,
+   31,
+   35,
+   4,
+   15,
+   11
+  ],
+  [
+   30,
+   0,
+   36,
+   33,
+   23,
+   2,
+   39,
+   1,
+   8,
+   20,
+   13
+  ],
+  [
+   28,
+   19,
+   26,
+   5,
+   34,
+   38,
+   25,
+   10,
+   17,
+   12,
+   24
+  ]
+ ],
+ "requested_budget": 72.03,
+ "startup_correction": 0.0,
+ "wall_seconds": 70.69,
+ "workers": 16,
+ "seed": 60912,
+ "master_seed": 20260910,
+ "walker_seed_rule": "10^4*r+w",
+ "evals": 2069,
+ "mode": "tftsparse",
+ "mode_detected": "classic",
+ "motor": "pxeo6",
+ "arvore": "heuristic solver",
+ "modulo": "C:\\Users\\llm_and_opt\\Downloads\\ssp_llm_solvers\\opus5x_fable5x\\npm\\heuristic solver\\pxeo6.py",
+ "finished_at": "2026-11-14 19:41:46"
+}

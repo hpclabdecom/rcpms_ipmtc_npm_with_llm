@@ -1,0 +1,80 @@
+{
+ "format": "ssp-npm-ii/1",
+ "instance": "ins194_m=4_j=40_t=60_sw=l_dens=d_var=14.csv",
+ "run": 6,
+ "objective": "tft",
+ "value": 7404,
+ "all": {
+  "ts": 321,
+  "tft": 7404,
+  "fmax": 615
+ },
+ "sequence": [
+  [
+   11,
+   2,
+   23,
+   3
+  ],
+  [
+   14,
+   10,
+   35,
+   39,
+   18,
+   12,
+   25
+  ],
+  [
+   21,
+   31,
+   36,
+   9,
+   26,
+   24,
+   29,
+   19,
+   1,
+   28,
+   37,
+   6,
+   33
+  ],
+  [
+   38,
+   5,
+   20,
+   13,
+   30,
+   17,
+   32,
+   7,
+   4,
+   27,
+   8,
+   34,
+   16,
+   22,
+   15,
+   0
+  ]
+ ],
+ "requested_budget": 69.31,
+ "wall_seconds": 70.18,
+ "overrun_pct": 1.258,
+ "workers": 16,
+ "seed": 60916,
+ "master_seed": 20260910,
+ "walker_seed_rule": "10^4*r+w",
+ "evals": 14554741,
+ "mode": "classic",
+ "algo": "px-eo6",
+ "motor": "pxeo6",
+ "protocol_hash": "4314ef9a9bbffc84",
+ "classe": [
+  4,
+  40,
+  60
+ ],
+ "finished_at": "2026-10-06 14:01:37"
+}

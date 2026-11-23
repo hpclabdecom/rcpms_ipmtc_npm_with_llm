@@ -1,0 +1,962 @@
+{
+ "1": {
+  "value": 4,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 4,
+  "ts_tft": 4
+ },
+ "2": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 6
+ },
+ "3": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 7
+ },
+ "4": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 6
+ },
+ "5": {
+  "value": 3,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 3,
+  "ts_tft": 7
+ },
+ "6": {
+  "value": 6,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 7,
+  "ts_tft": 6
+ },
+ "7": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 7
+ },
+ "8": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 8
+ },
+ "9": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 7
+ },
+ "10": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 7
+ },
+ "11": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 8
+ },
+ "12": {
+  "value": 7,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 9,
+  "ts_tft": 7
+ },
+ "13": {
+  "value": 7,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 8,
+  "ts_tft": 7
+ },
+ "14": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 8
+ },
+ "15": {
+  "value": 5,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 5,
+  "ts_tft": 7
+ },
+ "16": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 8
+ },
+ "17": {
+  "value": 5,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 5,
+  "ts_tft": 6
+ },
+ "18": {
+  "value": 4,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 6,
+  "ts_tft": 4
+ },
+ "19": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 7
+ },
+ "20": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 9
+ },
+ "21": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 10
+ },
+ "22": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "23": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 12
+ },
+ "24": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 10
+ },
+ "25": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "26": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 11
+ },
+ "27": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "28": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "29": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 10
+ },
+ "30": {
+  "value": 5,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 8,
+  "ts_tft": 5
+ },
+ "31": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "32": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 12
+ },
+ "33": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 12
+ },
+ "34": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "35": {
+  "value": 12,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 12,
+  "ts_tft": 12
+ },
+ "36": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "37": {
+  "value": 8,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 9,
+  "ts_tft": 8
+ },
+ "38": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 11
+ },
+ "39": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "40": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 11
+ },
+ "41": {
+  "value": 9,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 9
+ },
+ "42": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 10
+ },
+ "43": {
+  "value": 12,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 12,
+  "ts_tft": 12
+ },
+ "44": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "45": {
+  "value": 8,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 8
+ },
+ "46": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "47": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "48": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 15
+ },
+ "49": {
+  "value": 11,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 12,
+  "ts_tft": 11
+ },
+ "50": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "51": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "52": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "53": {
+  "value": 9,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 9
+ },
+ "54": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 14
+ },
+ "55": {
+  "value": 12,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 13,
+  "ts_tft": 12
+ },
+ "56": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "57": {
+  "value": 8,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 9,
+  "ts_tft": 8
+ },
+ "58": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 11
+ },
+ "59": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "60": {
+  "value": 9,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 9
+ },
+ "61": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 15
+ },
+ "62": {
+  "value": 17,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 17,
+  "ts_tft": 19
+ },
+ "63": {
+  "value": 12,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 14,
+  "ts_tft": 12
+ },
+ "64": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 17
+ },
+ "65": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 15
+ },
+ "66": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 14
+ },
+ "67": {
+  "value": 14,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 16,
+  "ts_tft": 14
+ },
+ "68": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 16
+ },
+ "69": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "70": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 15
+ },
+ "71": {
+  "value": 17,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 17,
+  "ts_tft": 18
+ },
+ "72": {
+  "value": 14,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 14,
+  "ts_tft": 15
+ },
+ "73": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 15
+ },
+ "74": {
+  "value": 15,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 16,
+  "ts_tft": 15
+ },
+ "75": {
+  "value": 10,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 12,
+  "ts_tft": 10
+ },
+ "76": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 16
+ },
+ "77": {
+  "value": 16,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 16,
+  "ts_tft": 18
+ },
+ "78": {
+  "value": 17,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 17,
+  "ts_tft": 17
+ },
+ "79": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 15
+ },
+ "80": {
+  "value": 15,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 17,
+  "ts_tft": 15
+ },
+ "81": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 8
+ },
+ "82": {
+  "value": 9,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 11,
+  "ts_tft": 9
+ },
+ "83": {
+  "value": 7,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 8,
+  "ts_tft": 7
+ },
+ "84": {
+  "value": 9,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 9,
+  "ts_tft": 9
+ },
+ "85": {
+  "value": 6,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 8,
+  "ts_tft": 6
+ },
+ "86": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "87": {
+  "value": 7,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 7
+ },
+ "88": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "89": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 7
+ },
+ "90": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "91": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 10
+ },
+ "92": {
+  "value": 7,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 9,
+  "ts_tft": 7
+ },
+ "93": {
+  "value": 6,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 6,
+  "ts_tft": 7
+ },
+ "94": {
+  "value": 12,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 12,
+  "ts_tft": 12
+ },
+ "95": {
+  "value": 6,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 6
+ },
+ "96": {
+  "value": 8,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 9,
+  "ts_tft": 8
+ },
+ "97": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 10
+ },
+ "98": {
+  "value": 6,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 7,
+  "ts_tft": 6
+ },
+ "99": {
+  "value": 7,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 7,
+  "ts_tft": 8
+ },
+ "100": {
+  "value": 7,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 8,
+  "ts_tft": 7
+ },
+ "101": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 12
+ },
+ "102": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 12
+ },
+ "103": {
+  "value": 14,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 17,
+  "ts_tft": 14
+ },
+ "104": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 15
+ },
+ "105": {
+  "value": 13,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 14,
+  "ts_tft": 13
+ },
+ "106": {
+  "value": 14,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 14,
+  "ts_tft": 14
+ },
+ "107": {
+  "value": 13,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 16,
+  "ts_tft": 13
+ },
+ "108": {
+  "value": 10,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 11,
+  "ts_tft": 10
+ },
+ "109": {
+  "value": 9,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 10,
+  "ts_tft": 9
+ },
+ "110": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 11
+ },
+ "111": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 11
+ },
+ "112": {
+  "value": 12,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 13,
+  "ts_tft": 12
+ },
+ "113": {
+  "value": 15,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 16,
+  "ts_tft": 15
+ },
+ "114": {
+  "value": 10,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 13,
+  "ts_tft": 10
+ },
+ "115": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 11
+ },
+ "116": {
+  "value": 8,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 8,
+  "ts_tft": 8
+ },
+ "117": {
+  "value": 9,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 15,
+  "ts_tft": 9
+ },
+ "118": {
+  "value": 12,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 12,
+  "ts_tft": 15
+ },
+ "119": {
+  "value": 11,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 13,
+  "ts_tft": 11
+ },
+ "120": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 10
+ },
+ "121": {
+  "value": 16,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 18,
+  "ts_tft": 16
+ },
+ "122": {
+  "value": 10,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 10,
+  "ts_tft": 15
+ },
+ "123": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 17
+ },
+ "124": {
+  "value": 13,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 14,
+  "ts_tft": 13
+ },
+ "125": {
+  "value": 16,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 19,
+  "ts_tft": 16
+ },
+ "126": {
+  "value": 14,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 14,
+  "ts_tft": 14
+ },
+ "127": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 19
+ },
+ "128": {
+  "value": 18,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 18,
+  "ts_tft": 19
+ },
+ "129": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 16
+ },
+ "130": {
+  "value": 12,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 12,
+  "ts_tft": 16
+ },
+ "131": {
+  "value": 13,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 13,
+  "ts_tft": 14
+ },
+ "132": {
+  "value": 11,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 11,
+  "ts_tft": 14
+ },
+ "133": {
+  "value": 14,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 15,
+  "ts_tft": 14
+ },
+ "134": {
+  "value": 15,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 15,
+  "ts_tft": 15
+ },
+ "135": {
+  "value": 13,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 14,
+  "ts_tft": 13
+ },
+ "136": {
+  "value": 14,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 14,
+  "ts_tft": 14
+ },
+ "137": {
+  "value": 12,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 14,
+  "ts_tft": 12
+ },
+ "138": {
+  "value": 12,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 17,
+  "ts_tft": 12
+ },
+ "139": {
+  "value": 14,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 16,
+  "ts_tft": 14
+ },
+ "140": {
+  "value": 12,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 12,
+  "ts_tft": 14
+ },
+ "141": {
+  "value": 23,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 23,
+  "ts_tft": null
+ },
+ "142": {
+  "value": 24,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 24,
+  "ts_tft": null
+ },
+ "143": {
+  "value": 19,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 19,
+  "ts_tft": null
+ },
+ "144": {
+  "value": 22,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 22,
+  "ts_tft": null
+ },
+ "145": {
+  "value": 21,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 21,
+  "ts_tft": null
+ },
+ "146": {
+  "value": 16,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 16,
+  "ts_tft": null
+ },
+ "147": {
+  "value": 18,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 18,
+  "ts_tft": null
+ },
+ "148": {
+  "value": 18,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 18,
+  "ts_tft": null
+ },
+ "149": {
+  "value": 22,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 22,
+  "ts_tft": null
+ },
+ "150": {
+  "value": 19,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 19,
+  "ts_tft": 19
+ },
+ "151": {
+  "value": 18,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 19,
+  "ts_tft": 18
+ },
+ "152": {
+  "value": 20,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 20,
+  "ts_tft": null
+ },
+ "153": {
+  "value": 24,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 24,
+  "ts_tft": null
+ },
+ "154": {
+  "value": 20,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 20,
+  "ts_tft": 21
+ },
+ "155": {
+  "value": 21,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 21,
+  "ts_tft": null
+ },
+ "156": {
+  "value": 20,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 20,
+  "ts_tft": null
+ },
+ "157": {
+  "value": 21,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 21,
+  "ts_tft": null
+ },
+ "158": {
+  "value": 19,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 19,
+  "ts_tft": null
+ },
+ "159": {
+  "value": 21,
+  "origem": "agenda otima de fmax",
+  "ts_fmax": 21,
+  "ts_tft": null
+ },
+ "160": {
+  "value": 15,
+  "origem": "agenda otima de tft",
+  "ts_fmax": 19,
+  "ts_tft": 15
+ }
+}

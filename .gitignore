@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# compiled kernels (machine-specific; rebuilt automatically on first import)
+*.so
+*.dll
+*.pdb
+*.lib
+*.build.json
+
+# third-party repositories: cloned locally, not redistributed (calmels_pt_git/README.md)
+calmels_pt_git/*
+!calmels_pt_git/README.md
+
+# smoke tests and other scratch output
+results/smoke/
+
+# lock file of the campaign driver
+results/npm/.brkga_time_campaign.lock
+
+# IDE
+.idea/
+.vscode/

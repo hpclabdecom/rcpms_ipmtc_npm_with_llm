@@ -1,0 +1,43 @@
+{
+ "set": "SSP-NPM-I",
+ "seed": 20260815,
+ "per_cell": 2,
+ "population": 160,
+ "sampled": 16,
+ "fraction": 0.1,
+ "regra": "2 instancias por grupo (m,j,t), sorteio com random.Random(20260815).sample, mesma semente e mesma regra do sample_10pct.json do Set-II",
+ "cells": {
+  "m=2_j=10_t=10": [
+   "ins1_m=2_j=10_t=10_var=1.csv",
+   "ins3_m=2_j=10_t=10_var=3.csv"
+  ],
+  "m=2_j=10_t=15": [
+   "ins57_m=2_j=10_t=15_var=17.csv",
+   "ins58_m=2_j=10_t=15_var=18.csv"
+  ],
+  "m=2_j=15_t=10": [
+   "ins30_m=2_j=15_t=10_var=10.csv",
+   "ins35_m=2_j=15_t=10_var=15.csv"
+  ],
+  "m=2_j=15_t=15": [
+   "ins63_m=2_j=15_t=15_var=3.csv",
+   "ins76_m=2_j=15_t=15_var=16.csv"
+  ],
+  "m=3_j=15_t=15": [
+   "ins89_m=3_j=15_t=15_var=9.csv",
+   "ins98_m=3_j=15_t=15_var=18.csv"
+  ],
+  "m=3_j=15_t=20": [
+   "ins122_m=3_j=15_t=20_var=2.csv",
+   "ins138_m=3_j=15_t=20_var=18.csv"
+  ],
+  "m=3_j=20_t=15": [
+   "ins103_m=3_j=20_t=15_var=3.csv",
+   "ins114_m=3_j=20_t=15_var=14.csv"
+  ],
+  "m=3_j=20_t=20": [
+   "ins142_m=3_j=20_t=20_var=2.csv",
+   "ins145_m=3_j=20_t=20_var=5.csv"
+  ]
+ }
+}

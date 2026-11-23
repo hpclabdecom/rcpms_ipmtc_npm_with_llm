@@ -1,0 +1,23 @@
+{
+ "method": "exato/final",
+ "fields": {
+  "cota_trocas": false,
+  "kernel_time": 30.0,
+  "objective": "ts",
+  "por_processo": 20,
+  "profundidade": "auto",
+  "time_limit_wall_s": 3600.0,
+  "ub_source": "results\\setI_ub_ts_pxeo.json",
+  "workers": 16
+ },
+ "code": {
+  "exato16.py": "14a667f742580423",
+  "particao_exata.py": "ea0c828daddd158b",
+  "npmx.c": "eadb44c7cfdc0075",
+  "fable_eval.py": "3bed5ce9cb73ab36"
+ },
+ "git": "151f73cc6024",
+ "python": "3.14.7",
+ "platform": "Windows AMD64",
+ "hash": "699b859e085230c3"
+}
