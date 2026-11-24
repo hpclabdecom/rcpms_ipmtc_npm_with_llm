@@ -11,9 +11,9 @@ __pycache__/
 *.build.json
 hardware_experiments/pt_reference/bin/
 
-# third-party repositories: cloned locally, not redistributed (calmels_pt_git/README.md)
-calmels_pt_git/*
-!calmels_pt_git/README.md
+# third-party material that is not part of this repository (calmels_pt_git/README.md lists what is)
+calmels_pt_git/*.zip
+calmels_pt_git/PT-FMS/SSP-U/
 
 # smoke tests and other scratch output
 results/smoke/

@@ -40,7 +40,6 @@ What the experiment delivers is therefore: the distribution of the PT's objectiv
 Python ≥ 3.10 and a C++ compiler: on Windows `pip install ziglang` gives a self-contained toolchain and nothing else is needed; on Linux/macOS g++ or clang++ also work. From the repository root:
 
 ```bash
-python setup_external.py                                     # once: the PT repository in calmels_pt_git/ (calmels_pt_git/README.md)
 pip install ziglang                                          # once per machine (Windows); skip if g++/clang++ is installed
 python hardware_experiments/pt_reference/build_pt.py        # once per machine, ~2 min; writes pt_reference/bin/*.exe (Windows) or bin/* (Linux)
 python hardware_experiments/smoke_pt_campaign.py            # pre-flight: sample check, binaries, one short PT per problem, log validation, plan; prints GO / NO-GO

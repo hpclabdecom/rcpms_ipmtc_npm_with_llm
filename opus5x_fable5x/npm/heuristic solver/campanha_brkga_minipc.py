@@ -136,18 +136,26 @@ def log(msg: str) -> None:
 
 
 def take_lock():
+    """Refuses a second copy on the same machine. A lock that cannot be taken for any other reason is reported and
+    does not stop the campaign."""
+    import errno
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     fh = open(LOCK, "a+")
     try:
+        if fh.tell() == 0 and os.path.getsize(LOCK) == 0:
+            fh.write("lock\n"); fh.flush()
         if os.name == "nt":
             import msvcrt
             fh.seek(0); msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
         else:
             import fcntl
             fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        raise SystemExit(f"another copy of this campaign is running on this machine (lock {LOCK}); "
-                         "use --status to follow it")
+    except OSError as e:
+        if e.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK, getattr(errno, "EDEADLOCK", errno.EDEADLK)):
+            raise SystemExit(f"another copy of this campaign is running on this machine (lock {LOCK}); "
+                             "use --status to follow it. If no other copy is running, start it with --no-lock.")
+        print(f"  note: the lock file could not be locked ({e}); make sure no other copy of the campaign is running",
+              flush=True)
     return fh
 
 
@@ -181,7 +189,7 @@ def run_item(it: dict, smoke: bool = False, extra=()) -> bool:
     return subprocess.run(cmd, cwd=_HERE).returncode == 0
 
 
-def campaign(rounds: int) -> int:
+def campaign(rounds: int, use_lock: bool = True) -> int:
     problems = check_sample() + check_inputs()
     if problems:
         for p in problems: print("  !! " + p)
@@ -189,7 +197,7 @@ def campaign(rounds: int) -> int:
     if (os.cpu_count() or 0) < WORKERS:
         raise SystemExit(f"this machine has {os.cpu_count()} hardware threads; the protocol runs {WORKERS} walkers. "
                          "Run the campaign on the mini-PC.")
-    lock = take_lock()
+    lock = take_lock() if use_lock else open(os.devnull)
     log(f"campaign start on {machine()}; rounds of Set-II: {rounds}")
     for it in items(rounds):
         dirp, worked = folder(it["conj"], it["obj"]), False
@@ -449,6 +457,8 @@ def rehearsal(rounds: int) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--no-lock", action="store_true",
+                    help="start the campaign without the lock that refuses a second copy on the same machine")
     ap.add_argument("--rounds", type=int, default=ROUNDS_DEFAULT,
                     help=f"rounds of the Set-II held-out sample (default {ROUNDS_DEFAULT}, at most 10)")
     g = ap.add_mutually_exclusive_group()
@@ -467,7 +477,7 @@ def main() -> int:
     if a.status: status(a.rounds); return 0
     if a.report: report(); return 0
     if a.rehearsal: return rehearsal(a.rounds)
-    return campaign(a.rounds)
+    return campaign(a.rounds, use_lock=not a.no_lock)
 
 
 if __name__ == "__main__":

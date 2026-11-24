@@ -34,7 +34,7 @@ Every engine runs 16 cooperating walkers (processes) sharing an incumbent; every
 | `campanha_setII.py` | group tables per class (`GRUPO_FMAX`, `GRUPO_TFT`: BRKGA+VND mean of best values, mean and seconds; wall-clock allowance of a PX-EO run), `classe`, `semente_run` (seed of run `u` = `master % 100000 + u`) |
 | `campanha_final.py` | **the campaign driver**: `--obj`, `--motor`, `--set`, `--select {todas,amostra}`, `--tag`, `--time`, `--estado`, `--listar`, `--limite`; one JSON per (engine, instance, run), resumable. Note: `--listar` (and any run) freezes `protocol_px-eo6.json` in the output folder before listing; `--estado` does not |
 | `gera_tabela_setII.py` | aggregator: re-evaluates every run, then per-class S*/μ against BRKGA+VND and Calmels and per-instance differences with bootstrap intervals; prints a text report (`--json` for JSON) |
-| `campanha_brkga_minipc.py` | PX-EO at the BRKGA+VND time on the mini-PC as one resumable command (plan, rehearsal, campaign, status, report); see the section below |
+| `campanha_brkga_minipc.py`, `CAMPANHA_BRKGA_MINIPC.bat` | PX-EO at the BRKGA+VND time on the mini-PC as one resumable command (plan, rehearsal, campaign, status, report); the `.bat` runs the rehearsal and, only if it ends with GO, the campaign; see the section below |
 
 ## Parameters and their origin
 
@@ -98,7 +98,7 @@ python campanha_brkga_minipc.py --status      # progress and the last lines of r
 python campanha_brkga_minipc.py --report      # tables printed; per-instance CSVs brkga_time_setI_<obj>.csv and brkga_time_setII_heldout_<obj>.csv next to the run folders
 ```
 
-The campaign command can be stopped and run again at any time: every item is one call of `campanha_final.py`, which skips the runs already on disk and recomputes truncated files; a failed call is retried up to five times; a second copy on the same machine is refused (lock file); the machine must have at least 16 hardware threads and nothing else running.
+On Windows, double-clicking `CAMPANHA_BRKGA_MINIPC.bat` does the rehearsal and then the campaign. The campaign can be stopped and started again at any time: every item is one call of `campanha_final.py`, which skips the runs already on disk and recomputes truncated files; a failed call is retried up to five times; a second copy on the same machine is refused (lock file; `--no-lock` starts without it); the machine must have at least 16 hardware threads and nothing else running. Nothing has to be downloaded: the instances are in `calmels_pt_git/ILS_SSP-NPM`.
 
 ## Ablation of the mode selector (`ablation_modes.py`)
 

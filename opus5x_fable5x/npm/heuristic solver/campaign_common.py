@@ -55,7 +55,7 @@ def completed_runs(out_dir: Path, pattern: str = "*.json") -> Dict[str, dict]:
 
 def _file_hash(path: Path) -> str:
     try:
-        return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
     except OSError:
         return "missing"
 

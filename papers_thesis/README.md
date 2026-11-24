@@ -11,7 +11,7 @@ No article or thesis is redistributed in this repository; this file lists them.
 | Almeida, Lima and Carvalho, PT applied to RCPMS, Simpósio Brasileiro de Pesquisa Operacional (SBPO), 2024 | attached to the RCPMS prompts as state-of-the-art reading |
 | Soares and Carvalho (2022), *Application of a hybrid evolutionary algorithm to resource-constrained parallel machine scheduling with setup times* | the BRKGA reference for RCPMS, attached to the prompts as a competitive solution to take inspiration from |
 
-The repository of the PT authors that the prompts point to is referenced in `calmels_pt_git/README.md`; their evaluation code is in `validator_PT/`.
+A copy of the repository of the PT authors that the prompts point to is in `calmels_pt_git/PT-FMS`; their evaluation code is in `validator_PT/`.
 
 ## References
 

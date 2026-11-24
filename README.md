@@ -30,8 +30,8 @@ Reference methods: the Parallel Tempering (PT) of Almeida, Lima and Carvalho (20
 ## Map
 
 ```
-setup_external.py    clones the third-party repositories into calmels_pt_git/ at the commits used, arranges and checks them
-calmels_pt_git/      where the third-party repositories live (PT authors': instances, published runs, sources; Calmels': instances, MILP results); only its README is versioned
+calmels_pt_git/      copies of the third-party repositories (PT authors': instances, published runs, sources; Calmels': instances, MILP results; BRKGA authors': sources and detailed results), with origin and commit in its README
+setup_external.py    checks calmels_pt_git/ against the fingerprints of the instance sets (GO / NO-GO per problem) and can fetch a missing folder again
 validator_PT/        the PT authors' C++ evaluators (GPL v2+) and our harness2 wrapper (sources only; build with g++)
 calibration_instances/   the 10 % calibration samples: ours (RCPMS, IPMTC, SSP-NPM) and the PT authors' (RCPMS, IPMTC); sampling scripts with --check
 evaluation_instances/    the held-out 10 % samples of the hardware experiment (drawn outside both calibration samples); make_evaluation_split.py --check
@@ -46,10 +46,10 @@ results/rcpms/pt/evaluation_instances_<machine>/   logs of the PT re-run on the 
 results/smoke/       scratch (git-ignored)
 ```
 
-## Getting started (seconds each; Python ≥ 3.10, `pip install numpy scipy`, a C compiler or `pip install ziglang`, git)
+## Getting started (seconds each; Python ≥ 3.10, `pip install numpy scipy`, a C compiler or `pip install ziglang`)
 
 ```bash
-python setup_external.py                                     # third-party repositories into calmels_pt_git/ (about 200 MB); ends with GO
+python setup_external.py --check                             # optional: verifies the third-party material in calmels_pt_git/; ends with GO for the three problems
 cd opus5x_fable5x/rcpms  && python test_rcpms_partition.py && python rcpms_final_campaign.py --select smoke --runs 1 --workers 2 --scale 0.5 --limit 1 --sizes 50 --out ../../results/smoke/rcpms_smoke
 cd ../ipmtc              && python ipmtc_ckernel.py && python test_ipmtc.py && python ipmtc_final_campaign.py --select smoke --runs 1 --workers 2 --scale 0.02 --limit 2 --sizes 50 --out ../../results/smoke/ipmtc_smoke
 cd "../npm/exact solver" && python npmx.py && python exato16.py --obj fmax --ids 1,2 --time 20 --workers 2 --kernel-time 2 --ub-file reference/setI_ub_fmax_heur.json --tag smoke

@@ -1,6 +1,6 @@
 # PT of the authors on our machines
 
-Runs the Parallel Tempering of `calmels_pt_git/PT-FMS` (sources not modified; `calmels_pt_git/README.md` says how the folder is obtained) on a 10 % sample (the evaluation samples of `evaluation_instances/` by default, or the calibration samples) with the configuration of the published runs, and compares objective and elapsed time with the published logs of the same instances. Context and costs: `../README.md`.
+Runs the Parallel Tempering of `calmels_pt_git/PT-FMS` (sources not modified; `calmels_pt_git/README.md`) on a 10 % sample (the evaluation samples of `evaluation_instances/` by default, or the calibration samples) with the configuration of the published runs, and compares objective and elapsed time with the published logs of the same instances. Context and costs: `../README.md`.
 
 ## Build
 

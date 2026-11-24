@@ -38,7 +38,7 @@ Every campaign driver writes a protocol manifest (`protocol*.json`) that records
 | `opus5x_fable5x/npm/exact solver/npmx.py` | `NPM/setI/npmx.py` | `fa12bd25231801a6` | `1651d0bf7cb9d0ac` | yes |
 | `opus5x_fable5x/npm/exact solver/particao_exata.py` | `NPM/setI/particao_exata.py` | `ea0c828daddd158b` | `a03533be55c0455c` | no (path constants only) |
 | `opus5x_fable5x/npm/exact solver/paths.py` | `NPM/setI/paths.py` | `81dad1bda6e3dca3` | `f25c011767a7bd38` | no (see below) |
-| `opus5x_fable5x/npm/heuristic solver/campaign_common.py` | `NPM/setII/campaign_common.py` | `8fc6fdedd58c87a7` | `1db789a84b9828d4` | yes |
+| `opus5x_fable5x/npm/heuristic solver/campaign_common.py` | `NPM/setII/campaign_common.py` | `8fc6fdedd58c87a7` | `208af9641c04690c` | no (see below) |
 | `opus5x_fable5x/npm/heuristic solver/campanha_final.py` | `NPM/setII/campanha_final.py` | `e75e6e05a9db10b3` | `07d92bb1b248eab9` | no (see below) |
 | `opus5x_fable5x/npm/heuristic solver/campanha_setII.py` | `NPM/setII/campanha_setII.py` | `d9ff6967386a1506` | `e92f3ba24c1eae6f` | no (see below) |
 | `opus5x_fable5x/npm/heuristic solver/fable_eval.py` | `NPM/setII/fable_eval.py` | `3bed5ce9cb73ab36` | `9fe9d96433a6caed` | yes |
@@ -52,7 +52,7 @@ Every campaign driver writes a protocol manifest (`protocol*.json`) that records
 | `opus5x_fable5x/npm/heuristic solver/pxeo3_tt.py` | `NPM/setII/pxeo3_tt.py` | `c8f206d91480e53e` | `d90ee6c1cc8f9def` | yes |
 | `opus5x_fable5x/npm/heuristic solver/pxeo4.py` | `NPM/setII/pxeo4.py` | `cc0700299968452e` | `1551d6a0279af563` | yes |
 | `opus5x_fable5x/npm/heuristic solver/pxeo6.py` | `NPM/setII/pxeo6.py` | `f0d6ae1c203e9b76` | `39f786bf627350d3` | yes |
-| `rcpms_panel/campaign_common.py` | `source/campaign_common.py` | `8fc6fdedd58c87a7` | `1db789a84b9828d4` | yes |
+| `rcpms_panel/campaign_common.py` | `source/campaign_common.py` | `8fc6fdedd58c87a7` | `208af9641c04690c` | no (see below) |
 | `rcpms_panel/panel_campaign.py` | `source/panel_campaign.py` | `651480b7dee62d68` | `b84deccbcc8d805f` | no (path constants only) |
 | `calibration_instances/make_training_split.py` | `source/make_training_split.py` | `f105d506774b72e2` | `5ed6a70198f1877c` | no (see below) |
 | `calibration_instances/make_training_split_npm.py` | `source/make_training_split_npm.py` | `78190ba5ce30b9e8` | `c60707e41d647366` | no (path constants only) |
@@ -81,7 +81,8 @@ Files that differ from the campaign source beyond the removal of comments and th
 | `opus5x_fable5x/npm/exact solver/paths.py`, `opus5x_fable5x/npm/heuristic solver/paths.py` | paths of this tree; `BRKGA_CSV` |
 | `opus5x_fable5x/npm/heuristic solver/campanha_setII.py` | the group tables hold the BRKGA+VND group values (mean of best values, mean, seconds) and the wall-clock allowance of a PX-EO run; the allowances are the ones recorded in every run of the campaigns (`requested_budget`) |
 | `opus5x_fable5x/npm/heuristic solver/campanha_final.py` | `--set I`, `--orcamento-ref brkga` (allowance = BRKGA+VND mean time of the group, output in `brkga_time_16w_minipc*`), `--select reservada` (held-out sample); the default selection, seeds and allowances are those of the campaigns |
+| `rcpms_panel/campaign_common.py`, `opus5x_fable5x/npm/heuristic solver/campaign_common.py` | `_file_hash` normalises line ends before hashing, so that the hashes written in new protocol manifests do not depend on the line-end conversion of the checkout; on the files of this repository (LF) the hashes are unchanged |
 | `calibration_instances/make_training_split.py` | README template and report header in English, paths of this tree |
 | `hardware_experiments/calibration_sensitivity/select_constants.py` (campaign source `source/select_constants.py`, `4b7a9896631f7b7f`) | repository root found from the file; sample manifests read from `calibration_instances/`; `--sample {ours,pt}`; `report()` reads the CSV columns `improvement_pct` and `paired_sigma_pct` |
 
-Files written for this repository, with no campaign-source counterpart: `setup_external.py`; `hardware_experiments/pt_reference/{pt_common.py, run_pt.py, parse_pt_logs.py, validate_pt_log.py, build_pt.py, build_pt.sh}`, `hardware_experiments/{run_pt_campaign.py, smoke_pt_campaign.py, analyze_hardware.py, hardware_tables.py, significance_tests.py}`, `hardware_experiments/calibration_sensitivity/development_vs_heldout.py`; `calibration_instances/install_pt_samples.py` (installs the PT authors' calibration lists, checked by SHA-256), `evaluation_instances/make_evaluation_split.py`; `opus5x_fable5x/npm/heuristic solver/{campanha_brkga_minipc.py, ablation_modes.py}`, `opus5x_fable5x/npm/exact solver/ablation_exact.py`.
+Files written for this repository, with no campaign-source counterpart: `setup_external.py`; `hardware_experiments/pt_reference/{pt_common.py, run_pt.py, parse_pt_logs.py, validate_pt_log.py, build_pt.py, build_pt.sh}`, `hardware_experiments/{run_pt_campaign.py, smoke_pt_campaign.py, analyze_hardware.py, hardware_tables.py, significance_tests.py}`, `hardware_experiments/calibration_sensitivity/development_vs_heldout.py`; `calibration_instances/install_pt_samples.py` (installs the PT authors' calibration lists, checked by SHA-256), `evaluation_instances/make_evaluation_split.py`; `opus5x_fable5x/npm/heuristic solver/{campanha_brkga_minipc.py, CAMPANHA_BRKGA_MINIPC.bat, ablation_modes.py}`, `opus5x_fable5x/npm/exact solver/ablation_exact.py`.

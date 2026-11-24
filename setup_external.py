@@ -1,18 +1,19 @@
-"""Fetch and check the third-party repositories this repository reads (see calmels_pt_git/README.md).
+"""Check, and if needed rebuild, the third-party material in calmels_pt_git/ (see calmels_pt_git/README.md).
 
-    python setup_external.py            # clone what is missing at the pinned commits, arrange, check; ends with GO or NO-GO
-    python setup_external.py --check    # check only: nothing is cloned, copied or written
+    python setup_external.py --check    # check only: GO or NO-GO per problem; nothing is fetched, copied or written
+    python setup_external.py            # the same, after fetching whatever folder is missing
 
-The benchmark instances, the published runs of the reference method and its sources belong to their authors and are
-not redistributed here. This script clones the two public repositories into calmels_pt_git/ at the commits used in the
-study, groups the IPMTC instance folders the way the scripts of this repository address them (a copy inside the clone),
+The benchmark instances, the published runs of the reference method and its sources belong to their authors; copies
+of the two public repositories are distributed in calmels_pt_git/, so nothing has to be fetched to use this
+repository. If one of the two folders is missing, this script fetches it again at the commit used in the study
+(with git when it is installed, otherwise as the archive of the commit downloaded from GitHub), groups the IPMTC instance folders the way the scripts of this repository address them (a copy inside the clone),
 deletes the macOS metadata file `.DS_Store` from the RCPMS-II instance folder (the scripts take every file of that
 folder as an instance) and compares every instance set with the fingerprint recorded below. No instance, result or
 source file of the clones is changed.
 """
 from __future__ import annotations
 
-import argparse, hashlib, os, shutil, subprocess, sys
+import argparse, hashlib, shutil, subprocess, sys, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -26,21 +27,21 @@ REPOSITORIES = [
 # IPMTC: the repository keeps one folder per number of jobs; the scripts here read IPMTC-II from instance/ipmtc-ii
 IPMTC_GROUPS = {"ipmtc-ii": ("50jobs", "100jobs", "200jobs")}
 
-# folder (relative to calmels_pt_git), file prefix, file suffix, recursive, number of files, fingerprint
+# problem, label, folder (relative to calmels_pt_git), file prefix, file suffix, recursive, number of files, fingerprint
 INSTANCE_SETS = [
-    ("RCPMS-II", "PT-FMS/RCPMS/instance/RCPMSII", "RCPMS_Instance_", "", False, 180, "72be5eeca621d880"),
-    ("IPMTC-II", "PT-FMS/IPMTC/instance/ipmtc-ii", "instance", ".PMTC", True, 1440, "c5376a690974fb84"),
-    ("SSP-NPM-I", "ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I", "ins", ".csv", False, 160, "5441670809764704"),
-    ("SSP-NPM-II", "ILS_SSP-NPM/Heuristics/instances/SSP-NPM-II", "ins", ".csv", False, 480, "ace350064fc923ea"),
+    ("RCPMS", "RCPMS-II", "PT-FMS/RCPMS/instance/RCPMSII", "RCPMS_Instance_", "", False, 180, "72be5eeca621d880"),
+    ("IPMTC", "IPMTC-II", "PT-FMS/IPMTC/instance/ipmtc-ii", "instance", ".PMTC", True, 1440, "c5376a690974fb84"),
+    ("SSP-NPM", "SSP-NPM-I", "ILS_SSP-NPM/Heuristics/instances/SSP-NPM-I", "ins", ".csv", False, 160, "5441670809764704"),
+    ("SSP-NPM", "SSP-NPM-II", "ILS_SSP-NPM/Heuristics/instances/SSP-NPM-II", "ins", ".csv", False, 480, "ace350064fc923ea"),
 ]
 
-# other inputs read by the scripts: folder or file, minimum number of entries (0 for a file)
+# other inputs read by the scripts: problem, label, folder or file, minimum number of entries (0 for a file)
 OTHER_INPUTS = [
-    ("published runs of the reference method, RCPMS", "PT-FMS/RCPMS/result/exec_1", 180),
-    ("published runs of the reference method, IPMTC", "PT-FMS/IPMTC/result", 20),
-    ("sources of the reference method, RCPMS", "PT-FMS/RCPMS/source/mainRCPMS.cpp", 0),
-    ("sources of the reference method, IPMTC", "PT-FMS/IPMTC/source/mainIPMTC.cpp", 0),
-    ("MILP results of SSP-NPM-I", "ILS_SSP-NPM/Math_Model/results/results_math_fmax.csv", 0),
+    ("RCPMS", "published runs of the reference method, RCPMS", "PT-FMS/RCPMS/result/exec_1", 180),
+    ("IPMTC", "published runs of the reference method, IPMTC", "PT-FMS/IPMTC/result", 20),
+    ("RCPMS", "sources of the reference method, RCPMS", "PT-FMS/RCPMS/source/mainRCPMS.cpp", 0),
+    ("IPMTC", "sources of the reference method, IPMTC", "PT-FMS/IPMTC/source/mainIPMTC.cpp", 0),
+    ("SSP-NPM", "MILP results of SSP-NPM-I", "ILS_SSP-NPM/Math_Model/results/results_math_fmax.csv", 0),
 ]
 
 
@@ -63,19 +64,61 @@ def git(*args, cwd=None) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def archive_url(url: str, commit: str) -> str:
+    return f"{url}/archive/{commit}.zip"
+
+
+def clone(url: str, commit: str, dest: Path) -> None:
+    git("clone", "--quiet", url, str(dest))
+    git("checkout", "--quiet", commit, cwd=dest)
+
+
+def download(url: str, commit: str, dest: Path) -> None:
+    """The archive of the commit, extracted into dest without its top folder; dest appears only when complete."""
+    partial = dest.with_name(dest.name + ".partial")
+    if partial.exists(): shutil.rmtree(partial)
+    partial.mkdir(parents=True)
+    packed = partial / "archive.zip"
+    with urllib.request.urlopen(archive_url(url, commit)) as response, open(packed, "wb") as out:
+        shutil.copyfileobj(response, out, 1 << 20)
+    with zipfile.ZipFile(packed) as archive:
+        for member in archive.infolist():
+            inner = member.filename.split("/", 1)[1] if "/" in member.filename else ""
+            if not inner or member.is_dir(): continue
+            target = partial / inner
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(member) as source, open(target, "wb") as out:
+                shutil.copyfileobj(source, out, 1 << 20)
+    packed.unlink()
+    (partial / ".setup_external").write_text(f"{archive_url(url, commit)}\n", encoding="utf-8")
+    partial.rename(dest)
+
+
 def fetch() -> list:
     problems = []
+    has_git = shutil.which("git") is not None
     for name, url, commit in REPOSITORIES:
         dest = EXT / name
         if dest.exists() and any(dest.iterdir()):
             print(f"  {name}: already in {dest}")
             continue
-        print(f"  {name}: cloning {url} at {commit[:12]} ...", flush=True)
+        if dest.exists(): dest.rmdir()
+        errors = []
+        if has_git:
+            print(f"  {name}: cloning {url} at {commit[:12]} ...", flush=True)
+            try:
+                clone(url, commit, dest)
+                continue
+            except (OSError, subprocess.CalledProcessError) as e:
+                errors.append(f"git: {(getattr(e, 'stderr', '') or str(e)).strip()}")
+                if dest.exists(): shutil.rmtree(dest, ignore_errors=True)
+        print(f"  {name}: downloading the archive of commit {commit[:12]} from {url} "
+              f"({'git failed' if has_git else 'git is not installed'}) ...", flush=True)
         try:
-            git("clone", "--quiet", url, str(dest))
-            git("checkout", "--quiet", commit, cwd=dest)
-        except (OSError, subprocess.CalledProcessError) as e:
-            problems.append(f"{name}: clone failed ({getattr(e, 'stderr', '') or e}); clone it by hand as described in "
+            download(url, commit, dest)
+        except (OSError, zipfile.BadZipFile) as e:
+            errors.append(f"archive: {e}")
+            problems.append(f"{name}: could not be fetched ({'; '.join(errors)}); place it by hand as described in "
                             f"calmels_pt_git/README.md")
     return problems
 
@@ -94,55 +137,67 @@ def arrange() -> None:
                 shutil.copytree(src, dst)
 
 
-def check() -> list:
-    problems = []
+PROBLEMS = ("RCPMS", "IPMTC", "SSP-NPM")
+
+
+def check() -> dict:
+    """What is wrong, per problem (empty lists: everything the scripts of that problem read is in place)."""
+    wrong = {p: [] for p in PROBLEMS}
     for name, url, commit in REPOSITORIES:
         dest = EXT / name
         if not dest.is_dir():
-            problems.append(f"{name}: {dest} is missing"); continue
-        if (dest / ".git").exists():
+            print(f"  {name}: not in {dest}")
+        elif (dest / ".git").exists():
             try:
                 head = git("rev-parse", "HEAD", cwd=dest)
                 print(f"  {name}: commit {head[:12]}" + ("" if head == commit else f"  (the study used {commit[:12]})"))
             except (OSError, subprocess.CalledProcessError):
                 print(f"  {name}: commit not readable")
+        elif (dest / ".setup_external").is_file():
+            print(f"  {name}: archive {(dest / '.setup_external').read_text(encoding='utf-8').strip()}")
         else:
-            print(f"  {name}: a copy without git metadata; identified by the fingerprints only")
-    for label, rel, prefix, suffix, recursive, count, expected in INSTANCE_SETS:
+            print(f"  {name}: the copy distributed with this repository")
+    for problem, label, rel, prefix, suffix, recursive, count, expected in INSTANCE_SETS:
         folder = EXT / rel
         if not folder.is_dir():
-            problems.append(f"{label}: {folder} is missing"); continue
+            wrong[problem].append(f"{label}: {folder} is missing"); continue
         files = files_of(folder, prefix, suffix, recursive)
         extra = [p.name for p in folder.iterdir() if p.is_file() and not p.name.startswith(prefix)] if not recursive else []
-        if extra: problems.append(f"{label}: files that are not instances in {folder}: {extra[:3]} (run without --check)")
+        if extra: wrong[problem].append(f"{label}: files that are not instances in {folder}: {extra[:3]} (run without --check)")
         got = fingerprint(files)
         ok = len(files) == count and got == expected
         print(f"  {label:11s} {len(files):5d} files, fingerprint {got}  {'ok' if ok else 'DIFFERENT'}")
         if not ok:
-            problems.append(f"{label}: {len(files)} files with fingerprint {got}; the study used {count} files with "
-                            f"fingerprint {expected}")
-    for label, rel, least in OTHER_INPUTS:
+            wrong[problem].append(f"{label}: {len(files)} files with fingerprint {got}; the study used {count} files "
+                                  f"with fingerprint {expected}")
+    for problem, label, rel, least in OTHER_INPUTS:
         p = EXT / rel
         n = len(list(p.iterdir())) if p.is_dir() else (0 if p.is_file() else -1)
         if n < least or n == -1:
-            problems.append(f"{label}: {p} is missing or incomplete")
+            wrong[problem].append(f"{label}: {p} is missing or incomplete")
         else:
             print(f"  {label}: present")
-    return problems
+    return wrong
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="check only")
     a = ap.parse_args()
-    problems = []
+    failed = []
     if not a.check:
-        problems += fetch()
+        failed = fetch()
         arrange()
-    problems += check()
-    for p in problems: print("  !! " + p)
-    print("NO-GO" if problems else "GO")
-    return 1 if problems else 0
+    wrong = check()
+    for p in failed: print("  !! " + p)
+    ready = [p for p in PROBLEMS if not wrong[p]]
+    print()
+    if ready: print(f"GO for {', '.join(ready)}: everything the scripts of {'this problem' if len(ready) == 1 else 'these problems'} read is in place")
+    for problem in PROBLEMS:
+        if wrong[problem]:
+            print(f"NO-GO for {problem}:")
+            for w in wrong[problem]: print("  !! " + w)
+    return 0 if len(ready) == len(PROBLEMS) else 1
 
 
 if __name__ == "__main__":
