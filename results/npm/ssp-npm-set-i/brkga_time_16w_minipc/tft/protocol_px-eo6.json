@@ -1,0 +1,30 @@
+{
+ "method": "px-eo6",
+ "fields": {
+  "budget": "BRKGA+VND mean wall-clock per class",
+  "budget_setI": "BRKGA+VND mean wall-clock per group",
+  "conjunto": "I",
+  "jt_min": 6000,
+  "master_seed": 20260910,
+  "objective": "tft",
+  "seed_rule": "r=(master%100000)+u; walker=10^4*r+w",
+  "select": "todas",
+  "sparse_max_ratio": 1.8,
+  "startup_correction": "measured per machine at campaign start",
+  "workers": 16
+ },
+ "code": {
+  "pxeo.py": "305ef123da722e1d",
+  "pxeo2.py": "d8ad0b344f3e1a56",
+  "pxeo3.py": "139115259da75e84",
+  "pxeo3_tt.py": "d90ee6c1cc8f9def",
+  "pxeo4.py": "1551d6a0279af563",
+  "pxeo6.py": "39f786bf627350d3",
+  "npmx.c": "856838fc60e7ca26",
+  "campanha_setII.py": "e92f3ba24c1eae6f"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "f85b91a85fe71f71"
+}

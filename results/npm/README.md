@@ -4,9 +4,7 @@
 |---|---|---|
 | `ssp-npm-set-i/full_16w_minipc/w16_3600` | the exact solver on the 160 SSP-NPM-I instances, three objectives, 3600 s × 16 processes | complete: makespan 160/160 proved, TFT 144/160, switches 160/160 (three JSONL files + protocol manifests) |
 | `ssp-npm-set-ii/full_16w_minipc/{makespan,tft}` | PX-EO (`pxeo6`) on the 480 SSP-NPM-II instances, 10 runs, 16 walkers, fixed wall-clock allowance per class (`campanha_setII.py`: the class mean running times of an unpublished method of our group for the same problem, fixed before the campaign), both objectives | complete: 480 × 10 runs per objective (4800 + 4800 JSONs + protocol manifests) |
-| `ssp-npm-set-i/brkga_time_16w_minipc/{makespan,tft}` | PX-EO on the 160 SSP-NPM-I instances, 10 runs, 16 walkers, wall-clock allowance = BRKGA+VND mean time of the group | to run (`campanha_brkga_minipc.py`) |
-| `ssp-npm-set-ii/brkga_time_16w_minipc_heldout/{makespan,tft}` | PX-EO on the 48 held-out SSP-NPM-II instances (`opus5x_fable5x/npm/reference/sample_heldout_setII.json`), in rounds of one run per instance, same allowance rule | to run (`campanha_brkga_minipc.py`) |
-| `brkga_time_campaign_minipc.log` | progress log of that campaign | written by the campaign |
+| `ssp-npm-set-i/brkga_time_16w_minipc/{makespan,tft}` | PX-EO on the 160 SSP-NPM-I instances, 10 runs, 16 walkers, wall-clock allowance = BRKGA+VND mean time of the group (1.4 to 19 s, start-up included) | complete: 1,600 runs per objective; the best run equals the proved optimum on 157 of 160 instances (makespan) and 144 of 144 (total flow time) |
 
 Set-I exact results are compared with Calmels' MILP (`calmels_pt_git/ILS_SSP-NPM/Math_Model/results`); the heuristic results of both sets with BRKGA+VND per instance (`opus5x_fable5x/npm/reference/brkga_por_instancia.csv`) and, for Set-II, with Calmels' ILS class means.
 

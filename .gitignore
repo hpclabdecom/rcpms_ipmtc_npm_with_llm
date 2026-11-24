@@ -18,8 +18,9 @@ calmels_pt_git/PT-FMS/SSP-U/
 # smoke tests and other scratch output
 results/smoke/
 
-# lock file of the NPM campaign driver
+# lock file and progress log of the NPM campaign driver
 results/npm/.brkga_time_campaign.lock
+results/npm/brkga_time_campaign_minipc.log
 
 # caches written by the reference-extraction / inventory scripts
 opus5x_fable5x/rcpms/reference/.pt_cache_rcpms_ii/

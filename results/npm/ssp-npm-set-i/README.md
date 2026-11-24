@@ -14,4 +14,14 @@ Regenerate the aggregates (JSON): `cd "opus5x_fable5x/npm/exact solver" && pytho
 
 ## PX-EO at the BRKGA+VND time
 
-`brkga_time_16w_minipc/{makespan,tft}`: the heuristic (`pxeo6`, 16 walkers, campaign seeds) on the 160 instances, 10 runs, with the BRKGA+VND mean time of the group as wall-clock allowance (1.4 to 19 s; `opus5x_fable5x/npm/exact solver/reference/brkga_vnd_setI_groups.csv`), to check whether the heuristic reaches the values proved above within that time. One JSON per (instance, run) + `protocol_px-eo6.json`; `brkga_time_setI_<obj>.csv` per instance (best, mean, runs at the exact value, BRKGA+VND best and mean). Driver: `campanha_brkga_minipc.py` (`opus5x_fable5x/npm/heuristic solver/README.md`). State: to run.
+`brkga_time_16w_minipc/{makespan,tft}`: the heuristic (`pxeo6`, 16 walkers, campaign seeds) on the 160 instances, 10 runs, with the BRKGA+VND mean time of the group as wall-clock allowance (1.4 to 19 s; `opus5x_fable5x/npm/exact solver/reference/brkga_vnd_setI_groups.csv`; the measured start-up of the 16 processes is discounted, so the elapsed time including it is the BRKGA+VND time). 1,600 run JSONs + `protocol_px-eo6.json` per objective (hashes `b4e9eb1e08bff9ec` makespan, `f85b91a85fe71f71` total flow time; mini-PC, 24 Nov 2026, Python 3.14.5, Windows AMD64); `brkga_time_setI_<obj>.csv` per instance (best, mean, worst, runs at the exact value, BRKGA+VND best and mean, allowance, mean elapsed time).
+
+| | makespan | total flow time |
+|---|---|---|
+| instances with a proved optimum | 160 | 144 |
+| best of the ten runs equals the optimum | 157 | 144 |
+| the ten runs equal the optimum | 155 | 144 |
+| runs at the optimum | 1,565 of 1,600 | 1,440 of 1,440 |
+| best lower / equal / higher than the BRKGA+VND best | 0 / 157 / 3 | 4 / 156 / 0 |
+
+Makespan: instances 72, 73 and 149 return the optimum plus one in the ten runs; 148 and 118 reach the optimum in 6 and 9 runs. Total flow time: on the 16 instances without a proved optimum the best run equals the best value of the exact campaign. Driver and discussion: `campanha_brkga_minipc.py` (`opus5x_fable5x/npm/heuristic solver/README.md`); `python campanha_brkga_minipc.py --report` re-evaluates the 3,200 schedules and prints the table by group.

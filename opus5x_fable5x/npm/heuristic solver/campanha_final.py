@@ -72,11 +72,7 @@ def nome_arquivo(algo: str, nome: str, u: int) -> str:
 
 
 def instancias(select: str, conj: str = "II"):
-    if select == "reservada":
-        if conj != "II": raise SystemExit("--select reservada: Set-II only")
-        d = json.load(open(os.path.join(NPM_DIR, "sample_heldout_setII.json"), encoding="utf-8"))
-        nomes = [n for v in d["cells"].values() for n in v]
-    elif select == "amostra":
+    if select == "amostra":
         if conj == "I":
             d = json.load(open(os.path.join(NPM_DIR, "sample_10pct_setI.json"), encoding="utf-8"))
             nomes = [n for v in d["cells"].values() for n in v]
@@ -169,9 +165,7 @@ def main():
     ap.add_argument("--workers", type=int, default=WORKERS_PROTOCOLO)
     ap.add_argument("--forcar-workers", action="store_true", help="permite workers != 16 (fora do protocolo)")
     ap.add_argument("--seed", type=int, default=20260910, help="semente mestra (a mesma das campanhas anteriores do NPM)")
-    ap.add_argument("--select", default="todas", choices=["todas", "amostra", "reservada"],
-                    help="amostra: development sample; reservada: held-out sample of Set-II (sample_heldout_setII.json), "
-                         "used with --orcamento-ref brkga")
+    ap.add_argument("--select", default="todas", choices=["todas", "amostra"])
     ap.add_argument("--time", type=float, default=None, help="sobrescreve o orcamento (so para smoke; muda o hash do protocolo)")
     ap.add_argument("--tag", default="", help="sufixo do diretorio (smoke, etc.)")
     ap.add_argument("--listar", action="store_true"); ap.add_argument("--estado", action="store_true")
@@ -183,14 +177,12 @@ def main():
     ap.add_argument("--orcamento-ref", default="grupo", choices=["grupo", "brkga"],
                     help="grupo: orcamento fixo por grupo (campanha_setII.py, ALLOW_I_*); brkga: orcamento = tempo medio "
                          "do BRKGA+VND por grupo (Set-I: exact solver/reference/brkga_vnd_setI_groups.csv; Set-II: "
-                         "tabelas de campanha_setII.py); saida em brkga_time_16w_minipc[_amostra|_heldout]")
+                         "tabelas de campanha_setII.py); saida em brkga_time_16w_minipc[_amostra]")
     a = ap.parse_args()
     if a.orcamento_ref == "brkga":
         global REF_ORCAMENTO
         REF_ORCAMENTO = "brkga"
-        a.tag = a.tag or "brkga_time_16w_minipc" + {"amostra": "_amostra", "reservada": "_heldout"}.get(a.select, "")
-    elif a.select == "reservada":
-        raise SystemExit("--select reservada is the sample of the BRKGA+VND-time runs: use it with --orcamento-ref brkga")
+        a.tag = a.tag or "brkga_time_16w_minipc" + {"amostra": "_amostra"}.get(a.select, "")
     if a.workers != WORKERS_PROTOCOLO and not a.forcar_workers:
         raise SystemExit(f"protocolo: {WORKERS_PROTOCOLO} caminhantes por execucao. Use --forcar-workers para sair dele.")
     algo = ETIQUETA[a.motor]

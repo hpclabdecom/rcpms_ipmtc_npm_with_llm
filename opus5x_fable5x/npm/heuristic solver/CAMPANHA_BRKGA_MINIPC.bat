@@ -1,5 +1,5 @@
 @echo off
-rem PX-EO at the BRKGA+VND time on the mini-PC: rehearsal first, then the campaign (resumes; run it again at any time).
+rem PX-EO at the BRKGA+VND time on SSP-NPM-I, mini-PC: rehearsal first, then the campaign (resumes; run it again at any time).
 cd /d "%~dp0"
 python campanha_brkga_minipc.py --rehearsal
 if errorlevel 1 (

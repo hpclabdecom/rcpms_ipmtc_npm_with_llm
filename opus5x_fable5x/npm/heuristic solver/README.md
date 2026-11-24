@@ -34,7 +34,7 @@ Every engine runs 16 cooperating walkers (processes) sharing an incumbent; every
 | `campanha_setII.py` | group tables per class (`GRUPO_FMAX`, `GRUPO_TFT`: BRKGA+VND mean of best values, mean and seconds; wall-clock allowance of a PX-EO run), `classe`, `semente_run` (seed of run `u` = `master % 100000 + u`) |
 | `campanha_final.py` | **the campaign driver**: `--obj`, `--motor`, `--set`, `--select {todas,amostra}`, `--tag`, `--time`, `--estado`, `--listar`, `--limite`; one JSON per (engine, instance, run), resumable. Note: `--listar` (and any run) freezes `protocol_px-eo6.json` in the output folder before listing; `--estado` does not |
 | `gera_tabela_setII.py` | aggregator: re-evaluates every run, then per-class S*/μ against BRKGA+VND and Calmels and per-instance differences with bootstrap intervals; prints a text report (`--json` for JSON) |
-| `campanha_brkga_minipc.py`, `CAMPANHA_BRKGA_MINIPC.bat` | PX-EO at the BRKGA+VND time on the mini-PC as one resumable command (plan, rehearsal, campaign, status, report); the `.bat` runs the rehearsal and, only if it ends with GO, the campaign; see the section below |
+| `campanha_brkga_minipc.py`, `CAMPANHA_BRKGA_MINIPC.bat` | PX-EO at the BRKGA+VND time on SSP-NPM-I as one resumable command (plan, rehearsal, campaign, status, report); the `.bat` runs the rehearsal and, only if it ends with GO, the campaign; see the section below |
 
 ## Parameters and their origin
 
@@ -77,28 +77,35 @@ Protocol: 480 instances × 10 runs × 2 objectives, one instance at a time with 
 
 `fable_eval.evaluate(parse(instance), sequence)` recomputes the three objectives from the machine sequences with pure-Python KTNS, independently of the compiled kernel; the driver aborts a run whose solver value disagrees with it.
 
-## PX-EO at the BRKGA+VND time (`campanha_brkga_minipc.py`)
+## PX-EO at the BRKGA+VND time on SSP-NPM-I (`campanha_brkga_minipc.py`)
 
-The campaigns above give PX-EO less time than BRKGA+VND (Soares and Carvalho, 2024) used: in total, the BRKGA+VND time is 9.8 times the allowance for makespan and 6.0 times for total flow time on SSP-NPM-II. This experiment gives PX-EO the BRKGA+VND time: the wall-clock allowance of each run is the mean time of BRKGA+VND on the group `(m, j, t)` of the instance, computed from the published runs (`results/npm/brkga_published_runs.csv`; Set-I groups in `../exact solver/reference/brkga_vnd_setI_groups.csv`, 1.4 to 19 s; Set-II groups in the third entry of the tables of `campanha_setII.py`, 188 to 3,661 s). Driver, engine and protocol are those of the campaigns (`campanha_final.py --orcamento-ref brkga`, 16 walkers, master seed 20260910, every schedule re-evaluated), so run `u` of an instance starts from the seed of run `u` of the campaign.
+On SSP-NPM-I the exact solver proved the optimum of every instance under makespan and of 144 of the 160 under total flow time (`results/npm/ssp-npm-set-i/full_16w_minipc/w16_3600`). This experiment asks whether the heuristic reaches those values within the time BRKGA+VND (Soares and Carvalho, 2024) used: the wall-clock allowance of each run is the mean time of BRKGA+VND on the group `(m, j, t)` of the instance, computed from the published runs (`results/npm/brkga_published_runs.csv`; `../exact solver/reference/brkga_vnd_setI_groups.csv`, 1.4 to 19 s). Driver, engine and protocol are those of the campaigns (`campanha_final.py --set I --orcamento-ref brkga`, 16 walkers, master seed 20260910, every schedule re-evaluated). The start-up cost of the 16 processes, measured on the machine at the start of each item (0.97 s and 1.06 s), is discounted from the allowance of every run, so that the elapsed time including the start-up is the BRKGA+VND time; the search itself had as little as 0.5 s.
 
-| item | instances | runs | allowance in total | output |
-|---|---|---|---|---|
-| SSP-NPM-I, makespan | 160 | 10 | 3.7 h | `results/npm/ssp-npm-set-i/brkga_time_16w_minipc/makespan` |
-| SSP-NPM-I, total flow time | 160 | 10 | 2.7 h | `results/npm/ssp-npm-set-i/brkga_time_16w_minipc/tft` |
-| SSP-NPM-II, held-out sample, makespan | 48 | one per round | 38.1 h per round | `results/npm/ssp-npm-set-ii/brkga_time_16w_minipc_heldout/makespan` |
-| SSP-NPM-II, held-out sample, total flow time | 48 | one per round | 18.6 h per round | `results/npm/ssp-npm-set-ii/brkga_time_16w_minipc_heldout/tft` |
+Result (mini-PC, 24 Nov 2026; 160 instances × 10 runs per objective, 3,200 schedules re-evaluated, output `results/npm/ssp-npm-set-i/brkga_time_16w_minipc/{makespan,tft}`):
 
-On SSP-NPM-I the question is whether the heuristic, within the BRKGA+VND time, reaches the values the exact solver proved (`results/npm/ssp-npm-set-i/full_16w_minipc/w16_3600`): the report counts, per group, the instances whose best run equals the proved optimum, the instances where the ten runs do, and the runs that do. The whole of SSP-NPM-II at this allowance is 381 h (makespan) plus 186 h (total flow time) per run of the 480 instances, so the experiment uses a sample: `../reference/sample_heldout_setII.json`, two instances per cell `(m, j, t, switch cost, density)` drawn with seed 20261123 from the instances outside the development sample (the constants of the method were fixed on the development sample; `campanha_brkga_minipc.draw_heldout` is the rule, and every command checks that the committed file is that draw). The sample runs in rounds: round `u` is run `u` of the 48 instances under makespan, then under total flow time, so the data are a complete design after every round; `--rounds` (default 3, at most 10) sets how many, and a larger value later extends the same folders. The report uses the complete rounds only and compares, per instance, with the ten published BRKGA+VND runs and with the campaign runs of the same instances and seeds.
+| | makespan | total flow time |
+|---|---|---|
+| instances with a proved optimum | 160 | 144 |
+| best of the ten runs equals the optimum | 157 | 144 |
+| the ten runs equal the optimum | 155 | 144 |
+| runs at the optimum | 1,565 of 1,600 | 1,440 of 1,440 |
+| best value lower / equal / higher than the BRKGA+VND best (160 instances) | 0 / 157 / 3 | 4 / 156 / 0 |
+| mean of the runs lower / equal / higher than the BRKGA+VND mean | 1 / 154 / 5 | 104 / 56 / 0 |
+| sum of elapsed times against the sum of allowances | 3.53 h / 3.71 h | 2.70 h / 2.71 h |
+
+Under makespan, on instances 72, 73 and 149 the ten runs return the optimum plus one, which BRKGA+VND reaches; a longer allowance does not change these values (they are also the upper bounds of `../exact solver/reference/setI_ub_fmax_heur.json`, the best of ten runs with allowances of 39.6 s and 57.8 s on these groups). On the 16 instances without a proved optimum under total flow time the best run equals the best value of the exact campaign. Per instance: `brkga_time_setI_<obj>.csv` in the output folder.
 
 ```bash
 python campanha_brkga_minipc.py --plan        # items, runs on disk, pending runs, hours of allowance; writes nothing
-python campanha_brkga_minipc.py --rehearsal   # checks the inputs and the sample, compiles the kernel, makes one short run per item into results/smoke/, reports on them; ends with GO or NO-GO
-python campanha_brkga_minipc.py               # the campaign: Set-I makespan, Set-I total flow time, then the rounds of Set-II
-python campanha_brkga_minipc.py --status      # progress and the last lines of results/npm/brkga_time_campaign_minipc.log
-python campanha_brkga_minipc.py --report      # tables printed; per-instance CSVs brkga_time_setI_<obj>.csv and brkga_time_setII_heldout_<obj>.csv next to the run folders
+python campanha_brkga_minipc.py --rehearsal   # checks the inputs, compiles the kernel, makes one short run per item into results/smoke/, reports on them; ends with GO or NO-GO
+python campanha_brkga_minipc.py               # the campaign: makespan, then total flow time (3.7 h + 2.7 h of allowance)
+python campanha_brkga_minipc.py --status      # progress
+python campanha_brkga_minipc.py --report      # the table above by group, and the per-instance CSVs
 ```
 
-On Windows, double-clicking `CAMPANHA_BRKGA_MINIPC.bat` does the rehearsal and then the campaign. The campaign can be stopped and started again at any time: every item is one call of `campanha_final.py`, which skips the runs already on disk and recomputes truncated files; a failed call is retried up to five times; a second copy on the same machine is refused (lock file; `--no-lock` starts without it); the machine must have at least 16 hardware threads and nothing else running. Nothing has to be downloaded: the instances are in `calmels_pt_git/ILS_SSP-NPM`.
+On Windows, double-clicking `CAMPANHA_BRKGA_MINIPC.bat` does the rehearsal and then the campaign. The campaign can be stopped and started again at any time: every item is one call of `campanha_final.py`, which skips the runs already on disk and recomputes truncated files; a failed call is retried up to five times; a second copy on the same machine is refused (lock file; `--no-lock` starts without it); the machine must have at least 16 hardware threads and nothing else running. The protocol hashes in the output folders (`b4e9eb1e08bff9ec`, `f85b91a85fe71f71`) are reproduced from the sources of this repository on any platform, because the hash ignores the line-end conversion of the checkout.
+
+The SSP-NPM-II campaigns are not repeated at the BRKGA+VND time: their allowances are already 9.8 (makespan) and 6.0 (total flow time) times smaller in total than the BRKGA+VND time, and one run of the 480 instances at that time would take 381 h under makespan and 186 h under total flow time.
 
 ## Ablation of the mode selector (`ablation_modes.py`)
 
