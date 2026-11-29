@@ -1,0 +1,67 @@
+22959 1075 445 22959 197.859 956 33722 29578 0.000819741 0.0015646 0.0122064 33.902 44.1125 253.363
+3.92756 4.79209 2.69656 3.16695 2.64074 2.83498 2.11544 4.33583 4.44106 4.40068 3.68724 2.99758 3.00935 1.55541 4.5997 4.55627 1.49428 4.94873 3.06898 3.26567 3.07066 2.191 4.50455 4.39261 2.6572 4.52208 1.79458 3.8424 3.15574 4.91319 1.6712 2.17388 4.15078 4.63482 4.51015 4.06922 4.11212 1.4024 4.60349 4.93614 4.23862 1.99786 3.11229 2.1948 4.87602 4.56414 2.94957 3.62375 4.28278 3.23171 4.59128 4.33171 3.98795 2.18636 3.26588 1.16891 3.20626 1.21923 4.55565 4.04722 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 1075
+
+Tempo de execução: 197.859 segundos 
+
+
+Melhor geração: 956
+
+Solução inicial: 33722
+Makespan ao final da 1ª geração: 29578
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.000819741
+Número melhorias: 2347
+Melhora média: 33.902
+Execuções: 9461
+EFB
+Tempo médio: 0.0015646
+Número melhorias: 3627
+Melhora média: 44.1125
+Execuções: 9451
+ONB
+Tempo médio: 0.0122064
+Número melhorias: 8975
+Melhora média: 253.363
+Execuções: 9423
+
+Melhor solução
+Máquina 1: 55 57 37 16 13 30 26 41 
+Trocas: 65
+25 9 7 8 8 8 10 15 
+Tempo de processamento: 491
+Máquina 2: 6 31 53 21 43 4 24 2 5 46 11 
+Trocas: 99
+30 9 8 9 8 6 11 11 13 11 13 
+Tempo de processamento: 758
+Máquina 3: 12 18 20 42 28 3 56 49 19 54 47 10 27 0 52 
+Trocas: 119
+35 5 7 5 6 6 6 8 8 7 11 12 12 13 13 
+Tempo de processamento: 903
+Máquina 4: 59 35 36 32 40 48 51 7 23 9 8 22 34 25 58 15 45 50 14 38 33 1 44 29 39 17 
+Trocas: 162
+40 5 5 2 4 4 4 4 4 2 7 7 7 5 8 8 8 4 6 9 8 9 10 10 11 11 
+Tempo de processamento: 1075
+Total de gerações: 1000
+Total de trocas: 445
+Total Flow Time 22959
+Soma do completion time 3227

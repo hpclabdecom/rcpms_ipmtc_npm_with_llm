@@ -1,3 +1,13 @@
+"""Campaign driver of BS-EO and BS-EO+CEM on RCPMS-II.
+
+Each (instance, run) receives the PT group time as nominal wall-clock budget
+(reference/pt_budgets_rcpms_ii.csv), is solved by bseo_par.solve_parallel with a
+seed derived from the master seed and the run number, and is written as one JSON
+record with the schedule and its re-evaluated makespan. A protocol manifest records
+the parameters and the SHA-256 of the sources; re-running resumes. Selections:
+full (180 instances), calibration (our development subset), evaluation (the held-out
+sample of the hardware control) and smoke.
+"""
 
 from __future__ import annotations
 
@@ -17,7 +27,7 @@ from rcpms_aggregate import structural_values
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 _sys.path.insert(0, str(ROOT / "rcpms_panel"))
-INSTANCE_DIR = ROOT / "calmels_pt_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
+INSTANCE_DIR = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
 BUDGETS = Path(__file__).resolve().parent / "reference" / "pt_budgets_rcpms_ii.csv"
 REFERENCE = Path(__file__).resolve().parent / "reference" / "pt_reference_rcpms_ii.csv"
 DEFAULT_OUT = ROOT / "results" / "rcpms" / "fable5" / "full_16w_minipc" / "rcpms_10runs"
@@ -31,12 +41,14 @@ DELTA_BANDS = [(1, 5, "low"), (6, 56, "mid"), (57, 68, "high")]
 
 
 def band_of(delta: int) -> str:
+    """Return the setup-time band (low, mid, high) of a setup time."""
     return next(name for lo, hi, name in DELTA_BANDS if lo <= delta <= hi)
 
 
 
 def guard_output(out_dir: Path, default_out: Path, select: str,
                  scale: float, extra: str = "") -> None:
+    """Refuse to write a reduced or rescaled run into a full_* campaign folder."""
     in_full = any(part.startswith("full_") for part in Path(out_dir).resolve().parts)
     if Path(out_dir).resolve() != Path(default_out).resolve() and not in_full:
         return
@@ -54,6 +66,7 @@ def guard_output(out_dir: Path, default_out: Path, select: str,
             f"e.g. results/smoke/<name>.")
 
 def load_config(path: Optional[str]) -> Optional[Dict[str, float]]:
+    """Read solver constants from a parameters file in command-line form (key value pairs)."""
     if not path:
         return None
     import shlex
@@ -65,6 +78,7 @@ def load_config(path: Optional[str]) -> Optional[Dict[str, float]]:
     return config or None
 
 def inventory() -> Dict[str, Tuple[Path, int, int, int, int]]:
+    """Index the RCPMS-II instances by file stem with (path, n, m, molds, setup time)."""
     out: Dict[str, Tuple[Path, int, int, int, int]] = {}
     for path in sorted(INSTANCE_DIR.iterdir()):
         if not path.is_file():
@@ -78,6 +92,7 @@ def inventory() -> Dict[str, Tuple[Path, int, int, int, int]]:
 
 def smoke_selection(meta: Dict[str, Tuple[Path, int, int, int, int]],
                     per_size: int = 7) -> List[str]:
+    """Choose a small stratified set of instances per size for the smoke test."""
     by_size: Dict[int, Dict[Tuple[str, int], List[Tuple[int, str]]]] = defaultdict(
         lambda: defaultdict(list))
     for stem, (_path, n, m, _l, delta) in meta.items():
@@ -119,6 +134,7 @@ def series_budgets(series: str, stems: Sequence[str]) -> Dict[str, float]:
 
 
 def budgets() -> Dict[Tuple[int, int, int], float]:
+    """Read the nominal budget of every (m, n, molds) group from the PT budget table."""
     if not BUDGETS.exists():
         raise SystemExit(f"missing {BUDGETS}; run rcpms_pt_reference_ii.py first")
     table: Dict[Tuple[int, int, int], float] = {}
@@ -130,6 +146,7 @@ def budgets() -> Dict[Tuple[int, int, int], float]:
 
 
 def reference() -> Dict[str, Tuple[int, float]]:
+    """Read the published PT reference value and time per instance stem, if the table exists."""
     table: Dict[str, Tuple[int, float]] = {}
     if not REFERENCE.exists():
         return table
@@ -143,6 +160,7 @@ def execute(stem: str, path: Path, budget: float, run: int, workers: int,
             method: str, out_dir: Path,
             config: Optional[Dict[str, float]] = None,
             budget_series: str = "") -> Dict[str, object]:
+    """Solve one (instance, run) with the cooperative solver and write its JSON record."""
     from bseo_par import solve_parallel
 
     started = time.time()
@@ -172,6 +190,7 @@ def execute(stem: str, path: Path, budget: float, run: int, workers: int,
 
 
 def aggregate(out_dir: Path, runs: int, method: str) -> None:
+    """Summarize the JSON records of a campaign per instance and group."""
     meta = inventory()
     ref = reference()
     values: Dict[str, Dict[int, int]] = defaultdict(dict)
@@ -264,6 +283,8 @@ def aggregate(out_dir: Path, runs: int, method: str) -> None:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point: select instances, plan runs in run-major order, execute and aggregate.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--method", choices=("bseo", "cem"), default="bseo")
@@ -336,6 +357,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     per_instance = series_budgets(args.budget_series, stems) if args.budget_series else None
 
     def allowance(stem: str) -> float:
+        """Return the nominal budget of an instance after scaling."""
         base = per_instance[stem] if per_instance else budget_table[meta[stem][1:4]]
         return base * args.scale
 

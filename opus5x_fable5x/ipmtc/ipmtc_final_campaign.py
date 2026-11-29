@@ -1,3 +1,14 @@
+"""Campaign driver of PR-EO v2 on IPMTC-II.
+
+Each (instance, run) receives as nominal wall-clock budget the mean PT time of its
+(n, m, l, C) class, computed from the PT execution logs
+(reference/pt_budgets_ipmtc_ii.csv); it is solved by ipmtc_pool.solve_pool with a seed
+derived from the master seed and the run number, re-evaluated by the reference port
+of the PT evaluator, and written as one JSON record. A protocol manifest records the
+parameters and the SHA-256 of the sources; re-running resumes. Selections: full
+(1,440 instances), calibration (our development subset), evaluation (the held-out
+sample of the hardware control) and smoke.
+"""
 
 from __future__ import annotations
 
@@ -18,7 +29,7 @@ from ipmtc_pool import solve_pool
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 _sys.path.insert(0, str(ROOT / "rcpms_panel"))
-INSTANCE_ROOT = ROOT / "calmels_pt_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii"
+INSTANCE_ROOT = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii"
 BUDGETS = Path(__file__).resolve().parent / "reference" / "pt_budgets_ipmtc_ii.csv"
 REFERENCE = Path(__file__).resolve().parent / "reference" / "pt_reference_ipmtc_ii.csv"
 DEFAULT_OUT = ROOT / "results" / "ipmtc" / "opus5" / "full_44w_xeon" / "ipmtc_10runs"
@@ -32,6 +43,7 @@ from campaign_common import (atomic_write_json, completed_runs,
 
 def guard_output(out_dir: Path, default_out: Path, select: str,
                  scale: float, extra: str = "") -> None:
+    """Refuse to write a reduced or rescaled run into a full_* campaign folder."""
     in_full = any(part.startswith("full_") for part in Path(out_dir).resolve().parts)
     if Path(out_dir).resolve() != Path(default_out).resolve() and not in_full:
         return
@@ -49,6 +61,7 @@ def guard_output(out_dir: Path, default_out: Path, select: str,
             f"e.g. results/smoke/<name>.")
 
 def load_config(path: Optional[str]) -> Optional[Dict[str, float]]:
+    """Read solver constants from a parameters file in command-line form."""
     if not path:
         return None
     import shlex
@@ -64,6 +77,7 @@ _DELTA: Dict[str, int] = {}
 
 
 def inventory() -> Dict[str, Tuple[Path, int, int, int, int]]:
+    """Index the IPMTC-II instances by stem with (path, n, m, l, C), using a CSV cache."""
     out: Dict[str, Tuple[Path, int, int, int, int]] = {}
     if INVENTORY_CACHE.exists():
         with INVENTORY_CACHE.open(encoding="utf-8") as handle:
@@ -96,6 +110,7 @@ SMOKE_BANDS = [(1, 5, "low"), (6, 30, "mid"), (31, 68, "high")]
 
 
 def delta_of(path: Path) -> int:
+    """Return the tool-change time of an instance."""
     stem = Path(path).stem
     if stem in _DELTA:
         return _DELTA[stem]
@@ -108,6 +123,7 @@ def delta_of(path: Path) -> int:
 def smoke_selection(meta: Dict[str, Tuple[Path, int, int, int, int]],
                     sizes: Sequence[int] = (50, 100, 200),
                     per_cell: int = 3) -> List[str]:
+    """Choose a small stratified set of instances per job count for the smoke test."""
     families: Dict[Tuple[int, str], Dict[Tuple[int, int], List[Tuple[int, str]]]] = \
         defaultdict(lambda: defaultdict(list))
     for stem, (path, n, _m, l, C) in meta.items():
@@ -171,6 +187,7 @@ def series_budgets(series: str, stems: Sequence[str]) -> Dict[str, float]:
 
 
 def budgets() -> Dict[Tuple[int, int, int, int], float]:
+    """Read the nominal budget of every (n, m, l, C) class from the PT budget table."""
     if not BUDGETS.exists():
         raise SystemExit(f"missing {BUDGETS}; run ipmtc_pt_reference_ii.py first")
     table: Dict[Tuple[int, int, int, int], float] = {}
@@ -182,6 +199,7 @@ def budgets() -> Dict[Tuple[int, int, int, int], float]:
 
 
 def reference() -> Dict[str, Tuple[int, float]]:
+    """Read the published PT reference value and time per instance stem, if the table exists."""
     table: Dict[str, Tuple[int, float]] = {}
     if not REFERENCE.exists():
         return table
@@ -194,6 +212,8 @@ def reference() -> Dict[str, Tuple[int, float]]:
 def execute(stem: str, path: Path, budget: float, run: int, workers: int,
             out_dir: Path, config: Optional[Dict[str, float]] = None,
             prior: Optional[dict] = None, budget_series: str = "") -> Dict[str, object]:
+    """Solve one (instance, run) with the cooperative solver, re-evaluate it and write its JSON record.
+    """
     started = time.time()
     result = solve_pool(path, budget=budget, run_seed=SEED % 100000 + run,
                         workers=workers, config=config, prior=prior)
@@ -218,6 +238,7 @@ def execute(stem: str, path: Path, budget: float, run: int, workers: int,
 
 
 def aggregate(out_dir: Path, runs: int) -> None:
+    """Summarize the JSON records of a campaign per instance and group."""
     meta = inventory()
     ref = reference()
     values: Dict[str, Dict[int, int]] = defaultdict(dict)
@@ -297,6 +318,8 @@ def aggregate(out_dir: Path, runs: int) -> None:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point: select instances, plan runs in run-major order, execute and aggregate.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--runs", type=int, default=10)
@@ -405,6 +428,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     per_instance = series_budgets(args.budget_series, stems) if args.budget_series else None
 
     def allowance(stem: str) -> float:
+        """Return the nominal budget of an instance after scaling."""
         base = per_instance[stem] if per_instance else budget_table[meta[stem][1:]]
         return base * args.scale
 

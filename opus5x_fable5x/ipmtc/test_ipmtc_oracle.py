@@ -1,3 +1,5 @@
+"""Agreement of the Python GPCA evaluation with the PT authors' C++ evaluator (validator_PT/harness2).
+"""
 
 from __future__ import annotations
 
@@ -11,8 +13,11 @@ from ipmtc_core import evaluate_sequences, load_instance, write_oracle_input
 
 
 def run(trials: int = 40) -> None:
+    """Evaluate random schedules of random IPMTC-II instances with both evaluators and require equal
+    makespans.
+    """
     root = Path(__file__).resolve().parents[2]
-    instances = sorted((root / "calmels_pt_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii").glob("*/*.PMTC"))
+    instances = sorted((root / "calmels_pt_brkga_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii").glob("*/*.PMTC"))
     oracle = root / "validator_PT" / "harness2.exe"
     if not oracle.exists():
         oracle = root / "validator_PT" / "harness2"

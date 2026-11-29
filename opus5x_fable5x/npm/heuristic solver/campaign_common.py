@@ -1,3 +1,5 @@
+"""Helpers shared by the campaign drivers: atomic JSON records, resumption and protocol manifests.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -14,6 +16,7 @@ REQUIRED_FIELDS = ("format", "instance", "run", "makespan")
 
 
 def atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
+    """Write a JSON record through a temporary file and an atomic rename."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     with tmp.open("w", encoding="utf-8") as handle:
@@ -26,6 +29,7 @@ def atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
 def load_valid_json(path: Path,
                     required: Sequence[str] = REQUIRED_FIELDS
                     ) -> Optional[Dict[str, Any]]:
+    """Return a JSON record if it parses and has the required fields, otherwise None."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (ValueError, OSError):
@@ -36,6 +40,7 @@ def load_valid_json(path: Path,
 
 
 def completed_runs(out_dir: Path, pattern: str = "*.json") -> Dict[str, dict]:
+    """Return the valid run records of a folder and report the damaged ones."""
     good: Dict[str, dict] = {}
     damaged = []
     for path in sorted(out_dir.glob(pattern)):
@@ -54,13 +59,15 @@ def completed_runs(out_dir: Path, pattern: str = "*.json") -> Dict[str, dict]:
 
 
 def _file_hash(path: Path) -> str:
+    """Return the SHA-256 prefix of a file."""
     try:
-        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
     except OSError:
         return "missing"
 
 
 def _git_revision(root: Path) -> str:
+    """Return the git revision of the repository, if available."""
     try:
         out = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                              capture_output=True, text=True, timeout=5)
@@ -71,6 +78,7 @@ def _git_revision(root: Path) -> str:
 
 def protocol_manifest(root: Path, method: str, sources: Sequence[Path],
                       **fields: Any) -> Dict[str, Any]:
+    """Build the protocol manifest of a campaign: method, parameters, machine and source hashes."""
     manifest = {
         "method": method,
         "fields": {k: (str(v) if isinstance(v, Path) else v)
@@ -88,6 +96,9 @@ def protocol_manifest(root: Path, method: str, sources: Sequence[Path],
 
 def bind_protocol(out_dir: Path, manifest: Dict[str, Any],
                   filename: str = "protocol.json") -> str:
+    """Write the manifest into the output folder, or refuse to continue a folder written under a
+    different protocol.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / filename
     if path.exists():
@@ -107,8 +118,10 @@ def bind_protocol(out_dir: Path, manifest: Dict[str, Any],
 
 
 def deadline_from(budget: float) -> float:
+    """Return the deadline of a budget on the performance counter."""
     return time.perf_counter() + budget
 
 
 def overrun_pct(requested: float, elapsed: float) -> float:
+    """Percentage by which an elapsed time exceeds the requested budget."""
     return 100.0 * (elapsed - requested) / requested if requested > 0 else 0.0

@@ -1,3 +1,12 @@
+"""PX-EO, layer 4: prefix-guided TFT search for sparse instances.
+
+For TFT on instances with n*l >= JT_MIN, the construction's ratio of insertions to
+summed union bounds decides between prefix-guided search (ratio at most
+SPARSE_MAX_RATIO) and direct sequence search. Prefix-guided search alternates bursts
+of perturbed descents on the sum of relaxed prefix costs R_k with sequence
+evaluation of selected assignments, memoizing costs and refinement levels by machine
+and job set.
+"""
 from __future__ import annotations
 import argparse, json, os, random, sys, time
 from typing import List, Optional, Tuple
@@ -21,6 +30,7 @@ FRAC_SURR = 0.85
 
 
 def sparse_ratio_tft(inst, K: Kernel, seed: int = 7) -> float:
+    """Ratio of KTNS insertions to summed union bounds of a tool-affinity TFT construction."""
     tot = z = 0
     E = pxeo.construir_afinidade(pxeo.Estado(inst, K, "tft"), random.Random(seed))
     for k, s in enumerate(E.seqs):
@@ -33,14 +43,17 @@ def sparse_ratio_tft(inst, K: Kernel, seed: int = 7) -> float:
 
 
 class _Fen:
+    """Fenwick tree of counts and sums used to update relaxed prefix costs."""
     __slots__ = ("n", "c", "s")
 
     def __init__(self, n: int):
+        """Create an empty tree of size n."""
         self.n = n
         self.c = [0] * (n + 1)
         self.s = [0] * (n + 1)
 
     def upd(self, i: int, dc: int, ds: int):
+        """Add dc to the count and ds to the sum at position i."""
         i += 1
         while i <= self.n:
             self.c[i] += dc
@@ -48,6 +61,7 @@ class _Fen:
             i += i & (-i)
 
     def pre(self, i: int) -> Tuple[int, int]:
+        """Return the count and sum of the first i positions."""
         c = s = 0
         while i > 0:
             c += self.c[i]
@@ -57,10 +71,12 @@ class _Fen:
 
 
 class PS:
+    """Assignment state with relaxed prefix costs for TFT."""
     __slots__ = ("m", "n", "T", "cap", "sw", "proc", "tl", "elig", "rank", "pr",
                  "cnt", "usz", "nk", "A", "fen", "P", "asg", "jobs", "theta", "half")
 
     def __init__(self, inst):
+        """Prepare the instance data, job ranks and empty machines."""
         self.m, self.n, self.T = inst["m"], inst["j"], inst["t"]
         self.cap, self.sw, self.proc = inst["cap"], inst["sw"], inst["proc"]
         self.tl = [tuple(sorted(r)) for r in inst["tools"]]
@@ -84,15 +100,18 @@ class PS:
         self.theta = [THETA0] * self.m
 
     def chat(self, k: int) -> float:
+        """Relaxed TFT cost of machine k."""
         z = self.usz[k] - self.cap[k]
         if z <= 0:
             return float(self.A[k])
         return self.A[k] + self.sw[k] * self.theta[k] * z * (self.nk[k] + 1) * 0.5
 
     def total_hat(self) -> float:
+        """Sum of the relaxed machine costs."""
         return sum(self.chat(k) for k in range(self.m))
 
     def add(self, j: int, k: int):
+        """Assign job j to machine k and update counts and trees."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -111,6 +130,7 @@ class PS:
         self.jobs[k].add(j)
 
     def rem(self, j: int) -> int:
+        """Remove job j from its machine and return that machine."""
         k = self.asg[j]
         cn = self.cnt[k]
         u = 0
@@ -131,6 +151,7 @@ class PS:
         return k
 
     def d_rem(self, j: int, k: int) -> float:
+        """Change of the relaxed cost of machine k when job j is removed."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -146,6 +167,7 @@ class PS:
         return new - self.chat(k)
 
     def d_add(self, j: int, k: int) -> float:
+        """Change of the relaxed cost of machine k when job j is added."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -161,6 +183,7 @@ class PS:
         return new - self.chat(k)
 
     def load(self, asg: List[int]):
+        """Load a complete assignment."""
         for k in range(self.m):
             self.cnt[k] = [0] * self.T
             self.usz[k] = 0
@@ -174,10 +197,12 @@ class PS:
             self.add(j, k)
 
     def snapshot(self) -> List[int]:
+        """Return a copy of the assignment."""
         return list(self.asg)
 
 
 def build_greedy(st: PS, rng: random.Random, ruido: float = 0.0):
+    """Greedy construction on relaxed TFT costs."""
     st.load([st.elig[j][0] for j in range(st.n)])
     for k in range(st.m):
         st.cnt[k] = [0] * st.T
@@ -196,6 +221,7 @@ def build_greedy(st: PS, rng: random.Random, ruido: float = 0.0):
 
 
 def seq_prefix(inst, k: int, S) -> List[int]:
+    """Order a job set greedily so that the cumulative union grows slowly."""
     S = list(S)
     if len(S) < 2:
         return S
@@ -218,15 +244,19 @@ def seq_prefix(inst, k: int, S) -> List[int]:
 
 
 class Seqr:
-
+    """Sequencing of machines with memoized costs and refinement levels."""
     TRI = 30
 
     def __init__(self, inst, K: Kernel, obj: str = "tft"):
+        """Bind the instance, kernel and objective."""
         self.inst, self.K, self.obj = inst, K, obj
         self.memo = {}
         self.hits = self.miss = 0
 
     def maq(self, k: int, S, nivel: int = 30, seed_seq=None):
+        """Sequence one machine: candidate orders, local search to the given level, memoized by job
+        set.
+        """
         if not S:
             return [], 0
         key = (k, frozenset(S))
@@ -259,6 +289,7 @@ class Seqr:
         return list(r[0]), r[1]
 
     def tri(self, asg: List[int]) -> int:
+        """Quick evaluation of an assignment used to screen candidates."""
         m = self.inst["m"]
         parts = [[] for _ in range(m)]
         for j, k in enumerate(asg):
@@ -276,6 +307,7 @@ class Seqr:
         return t
 
     def exato(self, k: int, S, tl: float):
+        """Exact sequencing of a machine within a time limit, memoized."""
         key = (k, frozenset(S))
         r = self.memo.get(key)
         if r is None or len(S) < 3:
@@ -288,6 +320,7 @@ class Seqr:
         return None
 
     def dica(self, k: int, S, prev):
+        """Initial order for a machine derived from its previous sequence."""
         if prev is None:
             return None
         Ss = set(S)
@@ -303,6 +336,7 @@ class Seqr:
         return base if len(base) == len(S) else None
 
     def todas(self, asg: List[int], nivel: int = 30, seed_seqs=None):
+        """Sequence every machine of an assignment and return the objective and sequences."""
         m = self.inst["m"]
         parts = [[] for _ in range(m)]
         for j, k in enumerate(asg):
@@ -320,10 +354,12 @@ class Seqr:
 
 def sequence_all(inst, K: Kernel, asg: List[int], obj: str = "tft",
                  ls_iter: int = 60, seed0=None):
+    """Sequence an assignment with a new sequencer."""
     return Seqr(inst, K, obj).todas(asg, ls_iter, seed0)
 
 
 def recalibra(st: PS, cost: List[int]):
+    """Update the per-machine correction of the relaxed costs from evaluated costs."""
     for k in range(st.m):
         z = st.usz[k] - st.cap[k]
         if z <= 0 or st.nk[k] < 2 or st.sw[k] == 0:
@@ -337,6 +373,7 @@ def recalibra(st: PS, cost: List[int]):
 
 
 def descend_hat(st: PS, rng: random.Random, deadline: float, max_rounds: int = 400) -> int:
+    """Descent on the sum of relaxed costs by relocations and swaps."""
     mv = 0
     movel = [j for j in range(st.n) if len(st.elig[j]) > 1]
     for _ in range(max_rounds):
@@ -379,6 +416,7 @@ def descend_hat(st: PS, rng: random.Random, deadline: float, max_rounds: int = 4
 
 
 def kick_hat(st: PS, rng: random.Random, q: int):
+    """Perturbation: move q jobs from a machine chosen by relaxed-cost rank."""
     ks = sorted(range(st.m), key=lambda k: -st.chat(k))
     k = ks[min(st.m - 1, int(st.m * (rng.random() ** 1.4)))]
     pool = [j for j in st.jobs[k] if len(st.elig[j]) > 1]
@@ -397,6 +435,7 @@ def kick_hat(st: PS, rng: random.Random, q: int):
 
 
 def move_cacho_tool(st: PS, rng: random.Random) -> bool:
+    """Move a group of jobs that share a tool between machines."""
     k1 = rng.randrange(st.m)
     if not st.jobs[k1]:
         return False
@@ -427,6 +466,7 @@ def move_cacho_tool(st: PS, rng: random.Random) -> bool:
 
 def descend_true(inst, K: Kernel, SQ, st: PS, seqs, cost, rng: random.Random, deadline: float,
                  topk: int = 4, nivel: int = 300):
+    """Descent on evaluated TFT by relocations of jobs with more than one eligible machine."""
     cur = sum(cost)
     movel = [j for j in range(inst["j"]) if len(st.elig[j]) > 1]
     while time.time() < deadline:
@@ -474,6 +514,9 @@ PERFIS = {
 def sparse_tft_run(inst, seed: int, time_limit: float, K: Optional[Kernel] = None,
                    shared=None, wid: int = 0, log=None, frac_surr: float = FRAC_SURR,
                    perfil: str = "b"):
+    """Prefix-guided search: bursts of relaxed descents, sequence evaluation of selected assignments,
+    returns to the best and noisy restarts.
+    """
     t0 = time.time(); dl = t0 + time_limit
     K = K or Kernel(inst)
     rng = random.Random(seed)
@@ -482,6 +525,7 @@ def sparse_tft_run(inst, seed: int, time_limit: float, K: Optional[Kernel] = Non
     PF = PERFIS.get(perfil, PERFIS["a"])
 
     def avalia(asg, nivel, seed_seqs=None):
+        """Sequence an assignment at a refinement level."""
         return SQ.todas(asg, nivel, seed_seqs)
 
     best_val, best_seqs, best_asg = None, None, None
@@ -595,6 +639,7 @@ def sparse_tft_run(inst, seed: int, time_limit: float, K: Optional[Kernel] = Non
 
 
 def _sparse_worker(args):
+    """Process entry point of one prefix-guided worker."""
     path, seed, tl, wid, shared, verbose, perfil = args
     inst = parse(path)
     log = (lambda s: print(s, flush=True)) if (verbose and wid == 0) else None
@@ -603,6 +648,7 @@ def _sparse_worker(args):
 
 
 def decide_mode(path: str, obj: str) -> str:
+    """Procedure selection: prefix-guided TFT search for sparse instances, pxeo3 rules otherwise."""
     if obj != "tft":
         return pxeo3.decide_mode(path, obj)
     inst = parse(path)
@@ -615,6 +661,7 @@ def decide_mode(path: str, obj: str) -> str:
 
 def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int = 0,
                  iters=None, mode: Optional[str] = None, verbose: bool = True, perfil: str = "b"):
+    """Run the selected procedure with cooperative workers and return the best result."""
     import multiprocessing as mp
     import npmx
     npmx.build()
@@ -636,6 +683,7 @@ def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int
 
 
 def main(argv=None):
+    """Command-line entry point for a single instance."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="II")
     ap.add_argument("--name", required=True)

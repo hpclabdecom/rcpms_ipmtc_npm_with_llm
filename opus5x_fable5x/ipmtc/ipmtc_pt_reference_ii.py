@@ -1,3 +1,11 @@
+"""Nominal budgets of IPMTC-II from the PT execution logs.
+
+Scans the published PT executions (calmels_pt_brkga_git/PT-FMS/IPMTC/result/exec_*_N),
+reads the elapsed time and makespan of every run and writes
+reference/pt_budgets_ipmtc_ii.csv: per instance, the mean of its recorded times
+rounded to three decimals; per (n, m, l, C) class, the mean of those values rounded
+again. This is the campaign budget.
+"""
 
 from __future__ import annotations
 
@@ -11,8 +19,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-RESULT_DIR = ROOT / "calmels_pt_git" / "PT-FMS" / "IPMTC" / "result"
-INSTANCE_ROOT = ROOT / "calmels_pt_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii"
+RESULT_DIR = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "IPMTC" / "result"
+INSTANCE_ROOT = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii"
 OUT_DIR = Path(__file__).resolve().parent / "reference"
 
 STEM = re.compile(r"PT_(instanceLarge\d+_m=(\d+)_n=(\d+)_l=(\d+)_c=(\d+)_s=\d+)\.txt")
@@ -21,6 +29,7 @@ ELAPSED = re.compile(r"Elapsed time was:\s*([\d.]+)")
 
 
 def instance_index() -> Dict[str, Tuple[int, int, int, int]]:
+    """Map each instance stem to its (n, m, l, C)."""
     index: Dict[str, Tuple[int, int, int, int]] = {}
     for path in INSTANCE_ROOT.glob("*/*.PMTC"):
         with path.open(encoding="utf-8") as handle:
@@ -33,6 +42,7 @@ CACHE = OUT_DIR / ".pt_cache_ipmtc_ii"
 
 
 def scan_directory(directory: Path) -> Dict[str, List[float]]:
+    """Read the makespans and elapsed times of one PT execution directory, with a JSON cache."""
     CACHE.mkdir(parents=True, exist_ok=True)
     cached = CACHE / f"{directory.name}.json"
     if cached.exists():
@@ -63,6 +73,7 @@ def scan_directory(directory: Path) -> Dict[str, List[float]]:
 
 
 def collect(limit: int = 0) -> Tuple[Dict[str, List[int]], Dict[str, List[float]], int]:
+    """Collect the values and times of all PT executions per instance."""
     values: Dict[str, List[int]] = defaultdict(list)
     times: Dict[str, List[float]] = defaultdict(list)
     directories = sorted(RESULT_DIR.glob("exec_*_N"))
@@ -84,6 +95,7 @@ def collect(limit: int = 0) -> Tuple[Dict[str, List[int]], Dict[str, List[float]
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point: write the budget and reference tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan", type=int, default=2,
                         help="directories to scan per invocation (cached)")

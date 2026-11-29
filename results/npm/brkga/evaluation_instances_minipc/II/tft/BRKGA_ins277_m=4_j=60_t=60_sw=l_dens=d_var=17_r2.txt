@@ -1,0 +1,67 @@
+15950 826 485 15950 211.486 927 23889 20022 0.00147175 0.00210932 0.0113905 24.7631 28.7726 203.754
+2.23326 3.39015 1.84729 1.45737 3.46558 3.98725 4.37079 3.10059 4.16772 4.477 3.26823 4.93924 4.84793 3.64962 1.71754 1.36407 4.25231 3.84827 4.95687 4.24207 4.46824 2.58397 3.25156 4.32994 3.55065 2.00182 4.41172 1.22498 4.58265 3.85278 4.93354 1.19837 1.8597 4.7968 2.55696 3.46304 3.7425 2.61583 3.71207 4.50385 2.90209 4.03715 2.91186 1.12993 3.16039 4.40653 4.13145 4.11959 2.53602 2.89168 4.25317 2.49894 4.43861 1.60726 2.06678 3.5168 1.88615 1.85443 1.7789 2.96889 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 826
+
+Tempo de execução: 211.486 segundos 
+
+
+Melhor geração: 927
+
+Solução inicial: 23889
+Makespan ao final da 1ª geração: 20022
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00147175
+Número melhorias: 5383
+Melhora média: 24.7631
+Execuções: 9450
+EFB
+Tempo médio: 0.00210932
+Número melhorias: 3325
+Melhora média: 28.7726
+Execuções: 9397
+ONB
+Tempo médio: 0.0113905
+Número melhorias: 9111
+Melhora média: 203.754
+Execuções: 9367
+
+Melhor solução
+Máquina 1: 43 31 27 15 3 53 14 58 2 57 32 56 
+Trocas: 103
+25 9 6 8 11 9 9 10 10 10 9 12 
+Tempo de processamento: 372
+Máquina 2: 25 54 0 51 48 34 21 37 49 40 42 59 
+Trocas: 86
+30 7 6 7 7 7 8 12 10 7 6 9 
+Tempo de processamento: 387
+Máquina 3: 7 44 22 10 1 35 4 55 24 13 38 36 17 29 5 
+Trocas: 119
+35 6 7 5 9 11 7 8 6 10 8 8 8 13 13 
+Tempo de processamento: 541
+Máquina 4: 41 47 46 8 19 16 50 23 6 45 26 52 20 9 39 28 33 12 30 11 18 
+Trocas: 177
+40 8 7 6 5 6 8 9 8 9 8 10 8 11 8 11 10 10 15 10 10 
+Tempo de processamento: 826
+Total de gerações: 1000
+Total de trocas: 485
+Total Flow Time 15950
+Soma do completion time 2126

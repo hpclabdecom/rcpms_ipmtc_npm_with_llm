@@ -44,20 +44,24 @@ INSTANCE_FINGERPRINT = {INST_I: "5441670809764704"}
 
 
 def number(name: str) -> int:
+    """Return the instance number of a file name."""
     return int(re.match(r"ins(\d+)_", name).group(1))
 
 
 def items() -> list:
+    """List the campaign items: Set-I makespan and TFT with ten runs each."""
     return [dict(conj="I", obj="fmax", select="todas", runs=RUNS_SET_I, label="Set-I makespan, 10 runs"),
             dict(conj="I", obj="tft", select="todas", runs=RUNS_SET_I, label="Set-I total flow time, 10 runs")]
 
 
 def folder(conj: str, obj: str, smoke: bool = False) -> Path:
+    """Return the output folder of an item."""
     tag = SMOKE_TAG if smoke else "brkga_time_16w_minipc"
     return CF.out_dir(obj, tag, conj)
 
 
 def names_of(it: dict) -> list:
+    """Return the instances of an item."""
     return CF.instancias(it["select"], it["conj"])
 
 
@@ -71,14 +75,17 @@ def records(dirp: Path) -> dict:
 
 
 def pending(it: dict, have: dict) -> list:
+    """List the pending (run, instance) pairs of an item."""
     return [(u, n) for u in range(1, it["runs"] + 1) for n in names_of(it) if u not in have.get(n, {})]
 
 
 def allowance(it: dict, name: str) -> float:
+    """Return the nominal budget of an instance: the published BRKGA+VND group time."""
     return CF.orcamento(it["obj"], name, None, it["conj"])
 
 
 def log(msg: str) -> None:
+    """Print a time-stamped message and append it to the log."""
     line = f"{time.strftime('%Y-%m-%dT%H:%M:%S')} {msg}"
     print(line, flush=True)
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -110,11 +117,13 @@ def take_lock():
 
 
 def machine() -> str:
+    """Describe the machine (host, processor, threads, system, Python)."""
     return f"{platform.node()}, {platform.processor() or platform.machine()}, {os.cpu_count()} hardware threads, " \
            f"{platform.system()} {platform.release()}, Python {platform.python_version()}"
 
 
 def show_plan() -> float:
+    """Print the runs on disk, pending runs and nominal hours of every item."""
     total = 0.0
     print(f"{'item':34s} {'runs':>11s} {'pending':>8s} {'nominal h':>10s}")
     for it in items():
@@ -129,6 +138,7 @@ def show_plan() -> float:
 
 
 def run_item(it: dict, smoke: bool = False, extra=()) -> bool:
+    """Run the campaign driver for one item in a subprocess."""
     cmd = [sys.executable, os.path.join(_HERE, "campanha_final.py"), "--set", it["conj"], "--obj", it["obj"],
            "--motor", "pxeo6", "--orcamento-ref", "brkga", "--select", it["select"], "--runs", str(it["runs"])]
     if smoke: cmd += ["--tag", SMOKE_TAG, "--limite", "1"]
@@ -137,6 +147,7 @@ def run_item(it: dict, smoke: bool = False, extra=()) -> bool:
 
 
 def campaign(use_lock: bool = True) -> int:
+    """Run all items in order."""
     problems = check_inputs()
     if problems:
         for p in problems: print("  !! " + p)
@@ -179,10 +190,11 @@ def fingerprint(folder_: str) -> str:
 
 
 def check_inputs() -> list:
+    """Check the instances and reference files needed by the campaign."""
     bad = []
     for d, n in ((INST_I, 160),):
         got = len([f for f in os.listdir(d) if re.match(r"ins\d+_.+\.csv$", f)]) if os.path.isdir(d) else 0
-        if got != n: bad.append(f"{d}: {got} instance files, {n} expected (see calmels_pt_git/README.md)")
+        if got != n: bad.append(f"{d}: {got} instance files, {n} expected (see calmels_pt_brkga_git/README.md)")
         elif fingerprint(d) != INSTANCE_FINGERPRINT[d]:
             bad.append(f"{d}: the instance files differ from the ones of the campaigns (fingerprint "
                        f"{fingerprint(d)}, expected {INSTANCE_FINGERPRINT[d]})")
@@ -199,6 +211,7 @@ def check_inputs() -> list:
 
 
 def brkga() -> dict:
+    """Read the published BRKGA+VND group values of Set-I."""
     out = {}
     with open(BRKGA_CSV, encoding="utf-8") as fh:
         for r in csv.DictReader(fh, delimiter=";"):
@@ -209,6 +222,7 @@ def brkga() -> dict:
 
 
 def exact(obj: str) -> dict:
+    """Read the proven optima of an objective."""
     out = {}
     path = EXACT / f"setI_{obj}_final.jsonl"
     if not path.exists(): return out
@@ -219,6 +233,7 @@ def exact(obj: str) -> dict:
 
 
 def reevaluated(inst_dir: str, recs: dict, obj: str) -> tuple:
+    """Re-evaluate every recorded schedule and count agreements."""
     good = total = 0
     for name, runs in recs.items():
         inst = parse(os.path.join(inst_dir, name))
@@ -229,15 +244,18 @@ def reevaluated(inst_dir: str, recs: dict, obj: str) -> tuple:
 
 
 def pct(a: float, b: float) -> float:
+    """Percentage difference of a over b."""
     return 100.0 * (a - b) / b
 
 
 def counts(pairs: list) -> str:
+    """Count pairs lower, equal and higher."""
     return "/".join(str(sum(1 for a, b in pairs if c(a, b))) for c in
                     (lambda a, b: a < b - 1e-9, lambda a, b: abs(a - b) <= 1e-9, lambda a, b: a > b + 1e-9))
 
 
 def timing(recs: dict) -> str:
+    """Summarize elapsed-time overruns of the runs."""
     runs = [r for v in recs.values() for r in v.values()]
     over = [r["overrun_pct"] for r in runs]
     return (f"elapsed time against the allowance: mean {statistics.mean(over):+.2f}%, maximum {max(over):+.2f}%, "
@@ -247,6 +265,7 @@ def timing(recs: dict) -> str:
 
 
 def write_csv(path: Path, rows: list) -> None:
+    """Write rows to CSV."""
     if not rows: return
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as fh:
@@ -255,6 +274,7 @@ def write_csv(path: Path, rows: list) -> None:
 
 
 def report_set_i(obj: str, smoke: bool) -> None:
+    """Compare the runs of an objective with the optima and with the published BRKGA+VND values."""
     dirp = folder("I", obj, smoke)
     recs, ref, opt = records(dirp), brkga(), exact(obj)
     print(f"\n=== SSP-NPM-I, {OBJ_NAME[obj]}: PX-EO at the BRKGA+VND time ({dirp})")
@@ -301,10 +321,12 @@ def report_set_i(obj: str, smoke: bool) -> None:
 
 
 def report(smoke: bool = False) -> None:
+    """Report both objectives."""
     for obj in ("fmax", "tft"): report_set_i(obj, smoke)
 
 
 def status() -> None:
+    """Print the plan and the last lines of the log."""
     show_plan()
     if LOG.exists():
         print(f"\nlast lines of {LOG}:")
@@ -312,6 +334,7 @@ def status() -> None:
 
 
 def rehearsal() -> int:
+    """Run a short rehearsal of every item and check the records."""
     print(f"machine: {machine()}")
     problems = check_inputs()
     if (os.cpu_count() or 0) < WORKERS:
@@ -335,6 +358,7 @@ def rehearsal() -> int:
 
 
 def main() -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-lock", action="store_true",
                     help="start the campaign without the lock that refuses a second copy on the same machine")

@@ -1,3 +1,9 @@
+"""Group table of the IPMTC-II campaign (the IPMTC-II comparison table of the paper).
+
+Computes S* (mean over the instances of a group of the best of ten runs) and mu (mean
+over all runs) per (m, n, l) group from the campaign records, and prints them next to
+the BRKGA and PT values published in the PT study, as console text or LaTeX.
+"""
 from __future__ import annotations
 
 import argparse
@@ -54,6 +60,9 @@ PER_GROUP = 60
 
 
 def collect() -> Tuple[Dict[Group, List[List[int]]], Dict[Group, List[float]]]:
+    """Collect the makespans and budget usage of every instance from the campaign folders, grouped by
+    (m, n, l).
+    """
     runs: Dict[str, List[int]] = defaultdict(list)
     usage: Dict[str, List[float]] = defaultdict(list)
     for folder in RESULTS:
@@ -79,18 +88,21 @@ def collect() -> Tuple[Dict[Group, List[List[int]]], Dict[Group, List[float]]]:
 
 
 def finished(grouped) -> List[Group]:
+    """Return the groups whose instances all have the ten runs."""
     return [g for g in sorted(PUBLISHED, key=lambda k: (k[1], k[0], k[2]))
             if len(grouped.get(g, [])) == PER_GROUP
             and all(len(v) == RUNS for v in grouped[g])]
 
 
 def stats(grouped, group) -> Tuple[float, float]:
+    """Return S* and mu of a group."""
     members = grouped[group]
     return (statistics.mean(min(v) for v in members),
             statistics.mean(x for v in members for x in v))
 
 
 def rows(grouped) -> List[dict]:
+    """Build one table row per finished group with the published BRKGA and PT values."""
     out = []
     for group in finished(grouped):
         brkga, pt = PUBLISHED[group]
@@ -101,6 +113,7 @@ def rows(grouped) -> List[dict]:
 
 
 def best_of(row, index) -> List[str]:
+    """Return the methods that attain the lowest value of a column."""
     present = {m: row[m][index] for m in ("brkga", "pt", "preo")}
     low = min(present.values())
     return [m for m, v in present.items() if abs(v - low) < 0.005]
@@ -112,6 +125,7 @@ AUTHOR = {"brkga": r"\citet{soares2020}", "pt": r"\citet{almeida2025}",
 
 
 def console() -> None:
+    """Print the group table and the mean relative differences."""
     grouped, used = collect()
     table = rows(grouped)
     done = finished(grouped)
@@ -153,9 +167,58 @@ def console() -> None:
         print(f"    n={n:3d}: {statistics.mean(g):+.2f}% over {len(sub)} groups")
 
 
+def latex() -> str:
+    """Return the group table in LaTeX."""
+    grouped, used = collect()
+    table = rows(grouped)
+    allused = [x for g in finished(grouped) for x in used.get(g, [])]
+    lo, hi = (min(allused), max(allused)) if allused else (100.0, 100.0)
+    out = [r"\begin{table}[t]", r"\centering", r"\small",
+           r"\setlength{\tabcolsep}{5pt}",
+           r"\caption{IPMTC-II, in the format of Table~5 of \cite{almeida2025}. "
+           r"Each row is one $(m,n,l)$ group of 60 instances, pooling the four "
+           r"magazine capacities; $S^{*}$ is the mean over the group of the "
+           r"best of an instance's ten runs and $\mu$ the mean of all 600 runs. "
+           r"BRKGA and PT are the values reported by their authors. The second "
+           r"header row names the origin of each solver. Best of each row in "
+           rf"bold. Elapsed time is omitted: every $\preo{{}}$ run is given the "
+           rf"published PT wall clock of its stratum as its budget, and uses "
+           rf"between ${lo:.0f}\%$ and ${hi:.0f}\%$ of it.}}",
+           r"\label{tab:ipmtc}",
+           r"\begin{tabular}{ccc rr rr rr}", r"\toprule",
+           r"&&& " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{LABEL[m]}}}"
+                                for m in ("brkga", "pt", "preo")) + r"\\",
+           r"&&& " + " & ".join(
+               rf"\multicolumn{{2}}{{c}}{{\footnotesize {AUTHOR[m]}}}"
+               for m in ("brkga", "pt", "preo")) + r"\\",
+           r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}",
+           r"$m$ & $n$ & $l$ & " + " & ".join(r"$S^{*}$ & $\mu$"
+                                              for _ in range(3)) + r"\\",
+           r"\midrule"]
+    previous = None
+    for row in table:
+        if previous is not None and row["group"][1] != previous:
+            out.append(r"\midrule")
+        previous = row["group"][1]
+        bs, bm = best_of(row, 0), best_of(row, 1)
+        cells = []
+        for m in ("brkga", "pt", "preo"):
+            s, mu = row[m]
+            cells.append(rf"\textbf{{{s:.2f}}}" if m in bs else f"{s:.2f}")
+            cells.append(rf"\textbf{{{mu:.2f}}}" if m in bm else f"{mu:.2f}")
+        out.append("{} & {} & {} & ".format(*row["group"]) + " & ".join(cells) + r"\\")
+    out += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    return "\n".join(out)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    argparse.ArgumentParser(description="S* and mu per (m, n, l) group of IPMTC-II against the published PT values.").parse_args(argv)
-    console()
+    """Command-line entry point."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--latex", action="store_true")
+    args = parser.parse_args(argv)
+    print(latex() if args.latex else "", end="")
+    if not args.latex:
+        console()
     return 0
 
 

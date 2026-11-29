@@ -1,0 +1,67 @@
+22777 1120 441 22777 169.148 824 33722 30007 0.000576975 0.0016082 0.00988244 30.5574 41.2484 298.714
+4.3518 4.75108 4.69651 3.31227 2.27889 3.11531 2.76112 1.45677 2.0133 3.19572 4.65307 3.25729 4.31865 2.19795 3.55152 4.78675 1.18458 4.90814 2.70203 3.70751 4.34519 2.41349 4.52248 4.40913 4.29656 4.13855 2.03152 3.64194 4.49825 4.69773 1.82021 1.46765 3.18575 4.76337 4.15771 3.70239 2.95071 1.10312 4.64758 4.83937 2.91735 4.31644 1.0301 2.30399 4.91746 4.77955 3.09573 3.96897 3.44862 4.55155 2.70258 4.36821 3.98502 2.62748 4.38489 1.39505 3.72861 1.21509 4.78742 4.60776 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 1120
+
+Tempo de execução: 169.148 segundos 
+
+
+Melhor geração: 824
+
+Solução inicial: 33722
+Makespan ao final da 1ª geração: 30007
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.000576975
+Número melhorias: 1584
+Melhora média: 30.5574
+Execuções: 9537
+EFB
+Tempo médio: 0.0016082
+Número melhorias: 3946
+Melhora média: 41.2484
+Execuções: 9527
+ONB
+Tempo médio: 0.00988244
+Número melhorias: 6880
+Melhora média: 298.714
+Execuções: 9469
+
+Melhor solução
+Máquina 1: 42 37 16 57 55 7 31 30 
+Trocas: 65
+25 8 8 9 9 9 13 9 
+Tempo de processamento: 491
+Máquina 2: 8 26 13 4 43 21 53 18 50 6 40 36 
+Trocas: 103
+30 7 6 7 6 8 9 13 9 11 16 11 
+Tempo de processamento: 778
+Máquina 3: 46 5 32 9 11 3 48 14 27 35 19 56 47 52 
+Trocas: 107
+35 6 6 7 6 4 7 7 9 7 8 12 14 14 
+Tempo de processamento: 818
+Máquina 4: 25 34 24 41 12 20 0 51 54 23 28 22 49 59 38 10 2 29 1 33 45 15 58 39 17 44 
+Trocas: 166
+40 5 4 3 1 5 5 6 3 6 2 7 6 6 7 8 6 5 10 9 10 8 8 11 11 14 
+Tempo de processamento: 1120
+Total de gerações: 1000
+Total de trocas: 441
+Total Flow Time 22777
+Soma do completion time 3207

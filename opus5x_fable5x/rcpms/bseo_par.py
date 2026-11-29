@@ -1,3 +1,9 @@
+"""Cooperative parallel driver of BS-EO and BS-EO+CEM.
+
+Each worker process runs its own search with a private random stream and shares the
+best solution (and, for CEM, elites and the model) through a Manager dictionary.
+The returned solution is the best published by any worker, re-evaluated.
+"""
 import os, sys, time, random, pickle
 from multiprocessing import Process, Manager
 
@@ -26,12 +32,14 @@ DEFAULTS = {
 
 
 def _serialize(st):
+    """Convert a solution into plain Python containers for the shared dictionary."""
     return {"tool": dict(st.tool), "work": dict(st.work),
             "jobs": {b: list(j) for b, j in st.jobs.items()},
             "mseq": [list(x) for x in st.mseq]}
 
 
 def _restore(data, inst):
+    """Rebuild a solution object from its serialized form."""
     from solver_v2 import S
     st = S(inst)
     st.tool = dict(data["tool"]); st.work = dict(data["work"])
@@ -42,6 +50,8 @@ def _restore(data, inst):
 
 def walker(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=None,
            status=None):
+    """Worker entry point: run the search and report success or the exception through the status queue.
+    """
     try:
         _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg)
         if status is not None:
@@ -54,6 +64,9 @@ def walker(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=None,
 
 
 def _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=None):
+    """Search loop of one worker: descent, extremal kicks and restarts, publishing improvements to the
+    shared state.
+    """
     import solver_v3 as v3
     import bseo
     from solver_v2 import build, exact_packing, randomized_packing
@@ -81,6 +94,7 @@ def _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=No
     local_elites = []
 
     def publish_if_best(st, mk):
+        """Publish the solution to the shared state if it improves the shared best makespan."""
         if mk < shared["best_mk"]:
             with lock:
                 if mk < shared["best_mk"]:
@@ -99,6 +113,7 @@ def _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=No
                         pool.pop(0); sigs.pop(0)
 
     def flush_elites():
+        """Send the locally collected elites to the shared elite archive."""
         nonlocal local_elites
         if not local_elites:
             return
@@ -120,6 +135,7 @@ def _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=No
         local_elites = []
 
     def maybe_update_model():
+        """Load the latest shared cross-entropy model if a newer version exists."""
         nonlocal model_version
         if shared["model_version"] > model_version and shared.get("model_blob"):
             model.A, model.q, model.s = pickle.loads(shared["model_blob"])
@@ -141,6 +157,7 @@ def _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=No
                 model_version = shared["model_version"]
 
     def restart_source():
+        """Choose the restart point: shared best, elite pool, model sample or a new packing."""
         z = rng.random()
         if method == "cem":
             maybe_update_model()
@@ -190,6 +207,9 @@ def _walker_body(method, inst_path, deadline_ts, seed, shared, lock, wid, cfg=No
 
 def solve_parallel(inst_path, budget, run_seed, workers=None, method="bseo",
                    verbose=True, config=None):
+    """Run the cooperative solver on one instance with the given budget, seed and worker count; return
+    the best schedule and makespan.
+    """
     from rcpms_core import load_instance, evaluate
     workers = workers or os.cpu_count()
     mgr = Manager()

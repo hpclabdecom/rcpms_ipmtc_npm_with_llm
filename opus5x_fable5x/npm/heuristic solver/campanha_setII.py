@@ -25,8 +25,10 @@ BRKGA_BEST, BRKGA_MEAN, BRKGA_SECONDS, ALLOWANCE = 0, 1, 2, 3
 
 
 def classe(name):
+    """Return the (m, j, t) group of an instance name."""
     m, j, t = map(int, re.search(r"m=(\d+)_j=(\d+)_t=(\d+)", name).groups()); return (m, j, t)
 
 
 def semente_run(master, u):
+    """Seed of run u derived from the master seed."""
     return (master % 100000) + u

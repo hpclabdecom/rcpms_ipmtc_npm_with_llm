@@ -1,29 +1,23 @@
 #!/usr/bin/env python3
-"""Significance tests of our solvers against the reference method of each problem, per instance, over the full benchmarks.
+"""Instance-level significance tests between two of our solvers (BS-EO+CEM against BS-EO on RCPMS-II).
 
-Standard library only (no scipy). Data: the campaign JSONs of our solvers in results/ and the runs of the reference
-method. RCPMS and IPMTC: the PT runs, either the published logs in calmels_pt_git/PT-FMS (default, --reference
-published) or the PT re-run on our hardware over the evaluation sample (--reference here, folders
-results/<problem>/pt/evaluation_instances_<machine>/). SSP-NPM-II: the published runs of BRKGA+VND
-(results/npm/brkga_published_runs.csv; --reference published only).
+Standard library only (no scipy). Data: the campaign JSONs in results/.
 
-    python hardware_experiments/significance_tests.py                      # all problems, published PT reference
-    python hardware_experiments/significance_tests.py --problem ipmtc      # one problem
-    python hardware_experiments/significance_tests.py --reference here     # PT re-run on our machines (evaluation sample)
+    python hardware_experiments/significance_tests.py
 
-For every comparison (solver vs reference method, objective) it computes, with instances as the unit of analysis:
-  * per instance: best and mean over the available runs of each method, relative differences, and a two-sided
+For every pair of methods, with instances as the unit of analysis:
+  * per instance: best and mean over the runs of each method, relative differences, and a two-sided
     Mann-Whitney U test between the two sets of runs (normal approximation with tie correction and continuity
-    correction; exact enough for 10 vs 10), Holm-corrected within the comparison;
+    correction), Holm-corrected within the comparison;
   * across instances: paired Wilcoxon signed-rank tests on the per-instance best and mean values (zeros handled by
-    Pratt's method, tie-corrected normal approximation, two-sided and one-sided 'ours lower'), the exact sign test
-    (ties dropped), a paired sign-flip permutation test on the mean relative difference (20,000 permutations,
-    fixed seed) and a percentile bootstrap 95 % confidence interval of that mean (10,000 resamples of instances,
-    fixed seed);
+    Pratt's method, tie-corrected normal approximation, two-sided and one-sided), the exact sign test (ties
+    dropped), a paired sign-flip permutation test on the mean relative difference (20,000 permutations, fixed
+    seed) and a percentile bootstrap 95 % confidence interval of that mean (10,000 resamples of instances, fixed
+    seed);
   * counts of instances with lower / equal / higher best and mean, and of instances individually significant.
-Outputs: results/significance/<problem>_<objective>_<solver>_vs_<reference>.csv (one row per instance),
-results/significance/summary.csv and results/significance/summary.md (one row per comparison, sentence-ready).
-PT runs parsed from the logs are cached in results/significance/pt_<reference>_<problem>_<objective>.csv.
+Outputs: results/significance/ours/<problem>_<objective>_<a>_vs_<b>.csv (one row per instance),
+results/significance/ours/summary.csv and summary.md (one row per comparison).
+The comparisons with the reference studies use their published group values (hardware_experiments/group_tests.py).
 """
 from __future__ import annotations
 
@@ -40,7 +34,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "pt_reference"))
-from pt_common import DEFAULT_MACHINE, PT_FMS, ROOT, RUN_RE, parse_log, published_log  # noqa: E402
+from pt_common import DEFAULT_MACHINE, PT_FMS, ROOT, RUN_RE, npm_log_valid, parse_log, published_log  # noqa: E402
 
 R = ROOT / "results"
 OUT_DEFAULT = R / "significance"
@@ -67,11 +61,8 @@ OURS_PAIRS = {("rcpms", "makespan"): [("BS-EO+CEM", "BS-EO")]}
 PT_HERE = {
     "rcpms": R / "rcpms" / "pt",
     "ipmtc": R / "ipmtc" / "pt",
+    "npm": R / "npm" / "ssp-npm-set-ii" / "pt",
 }
-# SSP-NPM-II: the reference method is BRKGA+VND, through its published runs (set, objective, instance, run, value)
-BRKGA_RUNS = R / "npm" / "brkga_published_runs.csv"
-BRKGA_OBJECTIVE = {"makespan": "fmax", "tft": "tft"}
-REFERENCE_LABEL = {"rcpms": "PT", "ipmtc": "PT", "npm": "BRKGA-VND"}
 JSON_RE = re.compile(r"^(?P<stem>.+)_r(?P<run>\d+)\.json$")
 
 
@@ -103,18 +94,9 @@ def load_ours(folders, prefix: str, key: str):
     return {stem: [v for _, v in sorted(d.items())] for stem, d in runs.items()}
 
 
-def load_brkga(objective: str, stems):
-    """{stem: [values]} of the published BRKGA+VND runs on SSP-NPM-II."""
-    table, wanted = defaultdict(dict), set(stems)
-    with BRKGA_RUNS.open(encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            if row["set"] == "II" and row["objective"] == BRKGA_OBJECTIVE[objective] and row["instance"] in wanted:
-                table[row["instance"]][int(row["run"])] = float(row["value"])
-    return {stem: [v for _, v in sorted(d.items())] for stem, d in table.items()}
-
-
 def load_pt(problem: str, objective: str, stems, reference: str, cache_dir: Path, refresh: bool):
-    """{stem: [values]} of the PT runs, parsed from the logs and cached as CSV."""
+    """{stem: [values]} of the PT runs, parsed from the logs and cached as CSV. SSP-NPM logs that describe an
+    infeasible schedule (see npm_log_valid) are left out, so an instance may have fewer than ten runs."""
     cache = cache_dir / f"pt_{reference}_{problem}_{objective}.csv"
     table = defaultdict(dict)
     if cache.is_file() and not refresh:
@@ -127,7 +109,7 @@ def load_pt(problem: str, objective: str, stems, reference: str, cache_dir: Path
             for stem in missing:
                 for k in range(1, 11):
                     log = parse_log(published_log(problem, objective, stem, k))
-                    if log is not None:
+                    if log is not None and (problem != "npm" or npm_log_valid(log, stem)):
                         table[stem][k] = float(log["value"])
         else:
             folder = PT_HERE[problem] / f"evaluation_instances_{DEFAULT_MACHINE[problem]}" / objective
@@ -136,7 +118,7 @@ def load_pt(problem: str, objective: str, stems, reference: str, cache_dir: Path
                 if not m or m.group("stem") not in set(missing):
                     continue
                 log = parse_log(path)
-                if log is not None:
+                if log is not None and (problem != "npm" or npm_log_valid(log, m.group("stem"))):
                     table[m.group("stem")][int(m.group("run"))] = float(log["value"])
         cache_dir.mkdir(parents=True, exist_ok=True)
         with cache.open("w", newline="", encoding="utf-8") as handle:
@@ -150,10 +132,12 @@ def load_pt(problem: str, objective: str, stems, reference: str, cache_dir: Path
 
 # ----------------------------------------------------------------------------------------------- statistics
 def _phi(z: float) -> float:
+    """Standard normal cumulative distribution function."""
     return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
 def midranks(values):
+    """Ranks with ties replaced by their mean rank."""
     order = sorted(range(len(values)), key=lambda i: values[i])
     ranks = [0.0] * len(values)
     ties = []
@@ -225,6 +209,7 @@ def sign_test(diffs):
     if n == 0:
         return 1.0, 1.0, 0, 0
     def cdf(k):                        # exact, integer arithmetic (2.0 ** n overflows a float for n > 1023)
+        """Binomial cumulative probability with exact integer arithmetic."""
         num = sum(math.comb(n, i) for i in range(0, k + 1))
         try:
             return num / (1 << n)
@@ -279,6 +264,9 @@ def holm(pvalues):
 
 # ----------------------------------------------------------------------------------------------- comparison
 def compare(label_a, runs_a, label_b, runs_b, problem, objective, out_dir: Path, alpha: float, n_perm: int):
+    """Compare two methods instance by instance: paired tests on best and mean values, per-instance
+    Mann-Whitney tests with Holm adjustment, and CSV output.
+    """
     stems = sorted(set(runs_a) & set(runs_b))
     rows = []
     for stem in stems:
@@ -332,12 +320,14 @@ def compare(label_a, runs_a, label_b, runs_b, problem, objective, out_dir: Path,
 
 
 def fmt_p(p):
+    """Format a p-value."""
     if p is None or (isinstance(p, float) and math.isnan(p)):
         return "n/a"
     return "< 0.001" if p < 0.001 else f"{p:.3f}"
 
 
 def sentence(s: dict) -> str:
+    """Summarize a comparison in one sentence."""
     if s["n"] == 0:
         return f"{s['problem']}/{s['objective']}: {s['a']} vs {s['b']}: no common instances yet."
     return (f"{s['problem']}/{s['objective']}, {s['a']} vs {s['b']} ({s['n']} instances; "
@@ -358,38 +348,35 @@ def sentence(s: dict) -> str:
 
 
 def main(argv=None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--problem", choices=["rcpms", "ipmtc", "npm"], default="")
-    ap.add_argument("--reference", choices=["published", "here"], default="published",
-                    help="PT runs: published logs (full benchmark) or the PT re-run on our hardware (evaluation sample)")
+    ap.add_argument("--reference", choices=["none", "published", "here"], default="none",
+                    help="none (default): pairs of our solvers only; published or here: also each solver against PT runs")
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--permutations", type=int, default=20000)
     ap.add_argument("--out", type=Path, default=OUT_DEFAULT)
     ap.add_argument("--refresh", action="store_true", help="re-parse the PT logs instead of using the cache")
     args = ap.parse_args(argv)
 
-    out_dir = args.out / args.reference
+    out_dir = args.out / ("ours" if args.reference == "none" else args.reference)
     summaries = []
     for (problem, objective), solvers in OURS.items():
         if args.problem and problem != args.problem:
+            continue
+        if args.reference == "none" and (problem, objective) not in OURS_PAIRS:
             continue
         ours = {}
         for label, folders, prefix, key in solvers:
             ours[label] = load_ours(folders, prefix, key)
             print(f"{problem}/{objective} {label}: {len(ours[label])} instances with runs", flush=True)
         stems = sorted(set().union(*[set(v) for v in ours.values()])) if ours else []
-        if problem == "npm":
-            if args.reference != "published":
-                print(f"{problem}/{objective}: the reference method was not re-run on our hardware; skipped", flush=True)
-                continue
-            pt = load_brkga(objective, stems)
-        else:
+        if args.reference != "none":
             pt = load_pt(problem, objective, stems, args.reference, args.out, args.refresh)
-        ref = f"{REFERENCE_LABEL[problem]}-{args.reference}"
-        print(f"{problem}/{objective} {ref}: {len(pt)} instances with runs", flush=True)
-        for label in ours:
-            summaries.append(compare(label, ours[label], ref, pt, problem, objective, out_dir,
-                                     args.alpha, args.permutations))
+            print(f"{problem}/{objective} PT ({args.reference}): {len(pt)} instances with runs", flush=True)
+            for label in ours:
+                summaries.append(compare(label, ours[label], f"PT-{args.reference}", pt, problem, objective, out_dir,
+                                         args.alpha, args.permutations))
         for a, b in OURS_PAIRS.get((problem, objective), []):
             if a in ours and b in ours:
                 summaries.append(compare(a, ours[a], b, ours[b], problem, objective, out_dir, args.alpha,
@@ -406,8 +393,7 @@ def main(argv=None) -> int:
         for s in summaries:
             w.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in s.items()})
     lines = ["# Significance tests, instances as the unit of analysis",
-             f"Reference runs: {args.reference} (PT for RCPMS and IPMTC, BRKGA+VND for SSP-NPM-II); alpha = {args.alpha}; "
-             f"permutations = {args.permutations}. "
+             f"Pairs of our solvers; alpha = {args.alpha}; permutations = {args.permutations}. "
              "Negative differences favour the first method. Wilcoxon: Pratt zeros, tie-corrected normal "
              "approximation; sign test exact; permutation: paired sign flips of the per-instance relative "
              "differences; Mann-Whitney per instance on the two sets of runs, Holm-corrected within each comparison.", ""]

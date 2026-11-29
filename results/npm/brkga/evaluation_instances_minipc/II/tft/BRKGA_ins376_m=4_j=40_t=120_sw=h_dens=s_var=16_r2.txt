@@ -1,0 +1,67 @@
+3004 241 111 3004 98.81 369 4478 4220 0.000438613 0.00397333 0.00248682 56.4722 53.5589 13.1247
+3.51745 3.22141 4.03784 1.38819 4.29606 3.00462 3.68253 2.91414 3.42403 1.67584 4.80658 2.27728 4.28041 4.53957 2.05716 3.07186 4.90788 1.92735 2.35503 3.47234 2.69852 2.28453 2.43384 1.53752 3.45666 4.78081 1.34984 1.46711 1.20262 2.41237 4.20735 3.67159 3.53982 4.43687 3.92115 2.01422 4.42465 3.50666 4.63988 2.82544 
+Parametros do Algoritmo
+Tamanho da população: 400
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 40
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 241
+
+Tempo de execução: 98.81 segundos 
+
+
+Melhor geração: 369
+
+Solução inicial: 4478
+Makespan ao final da 1ª geração: 4220
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.000438613
+Número melhorias: 2643
+Melhora média: 56.4722
+Execuções: 12129
+EFB
+Tempo médio: 0.00397333
+Número melhorias: 4990
+Melhora média: 53.5589
+Execuções: 12102
+ONB
+Tempo médio: 0.00248682
+Número melhorias: 361
+Melhora média: 13.1247
+Execuções: 12049
+
+Melhor solução
+Máquina 1: 28 26 3 27 23 9 17 
+Trocas: 19
+25 0 0 0 5 7 7 
+Tempo de processamento: 186
+Máquina 2: 35 14 11 21 18 29 22 20 39 7 
+Trocas: 29
+30 0 0 0 3 5 5 5 5 6 
+Tempo de processamento: 241
+Máquina 3: 5 15 1 8 24 19 37 0 32 31 6 34 
+Trocas: 39
+35 0 0 0 0 6 6 5 5 6 5 6 
+Tempo de processamento: 241
+Máquina 4: 2 30 12 4 36 33 13 38 25 10 16 
+Trocas: 24
+40 0 0 0 0 1 4 4 5 5 5 
+Tempo de processamento: 213
+Total de gerações: 1000
+Total de trocas: 111
+Total Flow Time 3004
+Soma do completion time 881

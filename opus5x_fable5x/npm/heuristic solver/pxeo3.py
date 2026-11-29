@@ -1,3 +1,11 @@
+"""PX-EO, layer 3: corrected relaxed model of the hybrid procedure.
+
+The hybrid procedure ranks candidate moves with
+c_k = P_k(S_k) + sw_k [ |U(S_k)| - C_k + kappa_k + alpha |S_k| ]+,
+where kappa_k is reset after an accepted move so that the model agrees with the
+evaluated cost of the current assignment and alpha starts at ALPHA0. The corrected
+model ranks candidates only; it is neither a bound nor a reported objective.
+"""
 from __future__ import annotations
 import argparse, json, os, random, sys, time
 from typing import List, Optional, Tuple
@@ -26,10 +34,11 @@ NOIMP_PERTURB = 25
 
 
 class TSC(TS):
-
+    """Assignment state with the corrected relaxed machine cost."""
     __slots__ = ("alpha", "kk", "last", "obs", "nobs", "fixed_alpha")
 
     def __init__(self, inst, alpha: float = ALPHA0, fixed_alpha: bool = False):
+        """Prepare the state with coefficient alpha and zero corrections."""
         super().__init__(inst)
         self.alpha = alpha
         self.fixed_alpha = fixed_alpha
@@ -39,16 +48,20 @@ class TSC(TS):
         self.nobs = 0
 
     def est(self, k: int, u: int, n: int) -> float:
+        """Estimated insertions of machine k with u distinct tools and n jobs."""
         e = (u - self.cap[k]) + self.kk[k] + self.alpha * n
         return e if e > 0.0 else 0.0
 
     def c(self, k: int) -> float:
+        """Corrected relaxed cost of machine k."""
         return self.P[k] + self.sw[k] * self.est(k, self.usz[k], len(self.jobs[k]))
 
     def costs(self) -> List[float]:
+        """Corrected relaxed costs of all machines."""
         return [self.c(k) for k in range(self.m)]
 
     def c_rem(self, j: int, k: int) -> float:
+        """Corrected cost of machine k after removing job j, without changing the state."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -58,6 +71,7 @@ class TSC(TS):
             self.sw[k] * self.est(k, self.usz[k] - u, len(self.jobs[k]) - 1)
 
     def c_add(self, j: int, k: int) -> float:
+        """Corrected cost of machine k after adding job j, without changing the state."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -67,10 +81,12 @@ class TSC(TS):
             self.sw[k] * self.est(k, self.usz[k] + u, len(self.jobs[k]) + 1)
 
     def cota(self, k: int) -> int:
+        """Uncorrected union bound of machine k."""
         e = self.usz[k] - self.cap[k]
         return self.P[k] + self.sw[k] * e if e > 0 else self.P[k]
 
     def observe(self, k: int, n: int, extra: float):
+        """Record the evaluated extra insertions of machine k and reset its correction kappa_k."""
         self.last[k] = (n, extra)
         self.obs[k].append((n, extra))
         if len(self.obs[k]) > 400:
@@ -81,6 +97,7 @@ class TSC(TS):
         self.kk[k] = extra - self.alpha * n
 
     def _fit_alpha(self):
+        """Fit alpha by least squares to the recorded observations unless it is fixed."""
         num = den = 0.0
         for L in self.obs:
             if len(L) < 3:
@@ -102,6 +119,7 @@ class TSC(TS):
 
 
 def pair_split(st: TSC, a: int, b: int, T: float, node_cap: int = PAIR_NODES, cache=None) -> bool:
+    """Repartition two machines under the corrected cost with a node cap."""
     J = st.jobs[a] + st.jobs[b]
     n = len(J)
     if n == 0:
@@ -142,6 +160,7 @@ def pair_split(st: TSC, a: int, b: int, T: float, node_cap: int = PAIR_NODES, ca
     T2 = 2 * T
 
     def dfs(i, Pa, ua, Pb, ub, na, nb):
+        """Assign the i-th job to one of the two machines, pruning by the target."""
         nodes[0] += 1
         if nodes[0] > node_cap:
             raise _Stop
@@ -210,6 +229,7 @@ def pair_split(st: TSC, a: int, b: int, T: float, node_cap: int = PAIR_NODES, ca
 
 def descend_target(st: TSC, T: float, deadline: float, rng: random.Random,
                    use_pair: bool = True, pair_cap: int = PAIR_NODES, cache=None) -> bool:
+    """Descend on the penalty of the corrected costs by relocations, swaps and pair repartitions."""
     cost = st.costs()
     ph = _phi(cost, T)
     guard = 0
@@ -297,8 +317,9 @@ def descend_target(st: TSC, T: float, deadline: float, rng: random.Random,
 
 
 class Eval:
-
+    """Evaluation of assignments by sequencing with the kernel."""
     def __init__(self, inst, K: Kernel, obj: str):
+        """Bind the instance, kernel and objective."""
         self.inst, self.K, self.obj = inst, K, obj
         self.base = pxeo.Estado(inst, K, obj)
         self.memo = {}
@@ -306,6 +327,7 @@ class Eval:
         self.aborts = 0
 
     def machine(self, k: int, S) -> Tuple[int, List[int]]:
+        """Sequence one machine and return its evaluated cost and sequence."""
         if not S:
             return 0, []
         key = (k, frozenset(S))
@@ -320,6 +342,9 @@ class Eval:
         return r
 
     def value(self, st: TSC, limit: Optional[float] = None):
+        """Sequence the machines of an assignment, most loaded first, and return the objective and
+        sequences.
+        """
         m = st.m
         order = sorted(range(m), key=lambda k: -st.c(k))
         seqs = [None] * m
@@ -345,6 +370,7 @@ class Eval:
 def tight2_run(inst, obj: str, seed: int, time_limit: float, shared=None, wid: int = 0,
                log=None, K: Optional[Kernel] = None, alpha: float = ALPHA0,
                fixed_alpha: bool = False):
+    """Set-guided search with the corrected model."""
     t0 = time.time()
     deadline = t0 + time_limit
     K = K or Kernel(inst)
@@ -416,6 +442,7 @@ def tight2_run(inst, obj: str, seed: int, time_limit: float, shared=None, wid: i
 
 
 def _hybrid2_worker(args):
+    """Hybrid worker of this layer: corrected set-guided phase, then descent on evaluated costs."""
     path, obj, seed, time_limit, wid, shared, verbose, frac, alpha, fixa, round_len = args
     inst = parse(path)
     t0 = time.time()
@@ -444,6 +471,7 @@ def _hybrid2_worker(args):
 
 
 def _tight2_worker(args):
+    """Process entry point of one corrected set-guided worker."""
     path, obj, seed, time_limit, wid, shared, verbose, alpha, fixa = args
     inst = parse(path)
     log = (lambda s: print(s, flush=True)) if (wid == 0 and verbose) else None
@@ -462,6 +490,7 @@ MOTOR = "tt"
 
 
 def decide_mode(path: str, obj: str) -> str:
+    """Procedure selection, as in pxeo2."""
     return pxeo2.decide_mode(path, obj)
 
 
@@ -470,6 +499,7 @@ def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int
                  frac: Optional[float] = None, tight_corrigido: Optional[bool] = None,
                  alpha: float = ALPHA0, fixed_alpha: bool = False,
                  round_len: Optional[float] = None, motor: Optional[str] = None):
+    """Run the selected procedure with cooperative workers and return the best result."""
     import multiprocessing as mp
     import npmx
     npmx.build()
@@ -507,6 +537,7 @@ def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int
 
 
 def main(argv=None):
+    """Command-line entry point for a single instance."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="II")
     ap.add_argument("--name", required=True)

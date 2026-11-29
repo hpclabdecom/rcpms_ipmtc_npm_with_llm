@@ -1,3 +1,4 @@
+"""Randomized check of the exact partition routine of rcpms_aggregate against brute force."""
 
 from __future__ import annotations
 
@@ -8,6 +9,9 @@ from rcpms_aggregate import _partition_feasible
 
 
 def brute(weights: list[int], machines: int, target: int) -> bool:
+    """Decide by enumeration of all assignments whether the weights fit on the machines with loads at
+    most target.
+    """
     for assignment in itertools.product(range(machines), repeat=len(weights)):
         loads = [0] * machines
         for item, machine in zip(weights, assignment):
@@ -18,6 +22,7 @@ def brute(weights: list[int], machines: int, target: int) -> bool:
 
 
 def main() -> None:
+    """Compare _partition_feasible with brute force on random small cases."""
     rng = random.Random(20260801)
     checks = 0
     for _ in range(120):

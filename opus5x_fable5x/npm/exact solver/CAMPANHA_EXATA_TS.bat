@@ -1,52 +1,40 @@
 @echo off
+rem Exact SSP-NPM-I campaign for tool switches: 160 instances, 3600 s, 16 processes.
+rem The search needs an upper bound per instance; it comes from PX-EO runs under TS (reference\setI_ub_ts_pxeo.json).
 setlocal
-
 cd /d "%~dp0"
 set PY=python
 
-echo === pre-voo 1/4: kernel compilado ===
-%PY% -c "from npmx import Kernel; print('  npmx: ok')" || goto :erro
+echo === check 1/3: compiled kernel ===
+%PY% -c "from npmx import Kernel; print('  npmx: ok')" || goto :error
 
-echo === pre-voo 2/4: numpy e scipy ===
+echo === check 2/3: numpy and scipy ===
 %PY% -c "import numpy, scipy; print('  numpy', numpy.__version__, '| scipy', scipy.__version__)" || (
-  echo   AVISO: sem scipy/numpy as cotas ficam mais fracas.  Para ts a cota
-  echo   afetada e a de TFT, que nao se aplica -- mas instale se puder:
-  echo       pip install scipy
+  echo   numpy and scipy are recommended: pip install numpy scipy
 )
 
-echo === pre-voo 3/4: cota superior APERTADA (PX-EO) ===
+echo === check 3/3: upper bounds from PX-EO ===
 if not exist reference\setI_ub_ts_pxeo.json (
-  echo   ausente: gerando agora -- cerca de 1 h para as 160
-  %PY% gera_ub_setI_ts_pxeo.py || goto :erro
+  echo   generating the upper bounds, about 1 h for the 160 instances
+  %PY% gera_ub_setI_ts_pxeo.py --saida reference\setI_ub_ts_pxeo.json || goto :error
 )
-%PY% -c "import json;d=json.load(open('reference/setI_ub_ts_pxeo.json',encoding='utf-8'));assert len(d)==160,len(d);print('  cota superior: 160 instancias, ok')" || goto :erro
-
-echo === pre-voo 4/4: manifesto anterior compativel ===
-%PY% -c "import json,os;from paths import RESULTS;p=os.path.join(RESULTS,'protocol_setI_exato_ts_final.json');print('  novo' if not os.path.exists(p) else '  existente, hash '+json.load(open(p,encoding='utf-8'))['hash'])"
+%PY% -c "import json;d=json.load(open('reference/setI_ub_ts_pxeo.json',encoding='utf-8'));assert len(d)==160,len(d);print('  upper bounds: 160 instances')" || goto :error
 
 echo.
-echo === campanha: 160 instancias, 3600 s cada, 16 processos ===
-echo     Sem cota superior o solver SALTA a instancia -- por isso --ub-file
-echo     e obrigatorio aqui: nao ha valor publicado para ts.
-echo     A cota vem do PX-EO, como no fmax e no TFT ela vem do heuristico.
-echo.
+echo === campaign ===
 %PY% exato16.py --obj ts --ids todas --time 3600 --workers 16 --kernel-time 30 ^
-    --ub-file reference\setI_ub_ts_pxeo.json --tag final || goto :erro
+    --ub-file reference\setI_ub_ts_pxeo.json --tag final || goto :error
 
 echo.
-echo === relatorio ===
+echo === report ===
 %PY% exato16.py --obj ts --tag final --relatorio
 %PY% mede_invariancia.py --fonte exato 2>nul
+goto :end
 
+:error
 echo.
-echo Terminado.
-goto :fim
-
-:erro
-echo.
-echo FALHOU no pre-voo ou na campanha.  Nada foi perdido: a campanha e retomavel.
+echo stopped; the campaign resumes when this file is run again.
 exit /b 1
 
-:fim
+:end
 endlocal
-

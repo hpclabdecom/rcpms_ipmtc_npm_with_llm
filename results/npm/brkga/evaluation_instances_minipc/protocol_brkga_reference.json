@@ -1,0 +1,69 @@
+{
+ "method": "BRKGA+VND, authors' sources unchanged (calmels_pt_brkga_git/ssp-npm)",
+ "build": {
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": {
+   "fmax": [
+    "-O3",
+    "-fopenmp",
+    "-march=native",
+    "-std=c++11"
+   ],
+   "tft": [
+    "-O3",
+    "-fopenmp",
+    "-march=native",
+    "-std=c++11"
+   ]
+  },
+  "binary_sha256": {
+   "fmax": "4f118989c8846408",
+   "tft": "924cf07591ba8994"
+  },
+  "sources": {
+   "delta": {
+    "BRKGA.h": "9790789ae349e63a",
+    "Buscas.h": "ad7d9bbdf3666034",
+    "KTNS.h": "ce7a56d9774662e0",
+    "MTRand.h": "684560bd01758824",
+    "Population.h": "47bd47a63e7cb628",
+    "SampleDecoder.h": "8f8d56db809f9ab7",
+    "delta_avaliacao.h": "a57fc0396f410231",
+    "run.cpp": "327e80ac3865b46a",
+    "samplecode.cpp": "5459617d6f76a4b2",
+    "sumariza.cpp": "55786b781269c9fe"
+   },
+   "TFT": {
+    "BRKGA.h": "f80acbc6fcd775d7",
+    "Buscas.h": "5f9d0ad31e70f766",
+    "KTNS.h": "7f2d855aaee530aa",
+    "MTRand.h": "684560bd01758824",
+    "Population.h": "47bd47a63e7cb628",
+    "SampleDecoder.h": "043e0315b578a56f",
+    "delta_avaliacao.h": "a57fc0396f410231",
+    "run.cpp": "b4e30602e788afbe",
+    "samplecode.cpp": "ec6217177ae58b91",
+    "sumariza.cpp": "83f76ff25acdf57f"
+   }
+  },
+  "host": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu": ""
+ },
+ "runs": {
+  "fmax": 3,
+  "tft": 10
+ },
+ "threads": {
+  "fmax": 4,
+  "tft": 1
+ },
+ "parallel": {
+  "fmax": 2,
+  "tft": 8
+ },
+ "seed": 20261015,
+ "per_cell": 2,
+ "machine": "minipc",
+ "logical_processors": 16,
+ "python": "3.14.4"
+}

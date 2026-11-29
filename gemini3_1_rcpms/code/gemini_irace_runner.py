@@ -1,3 +1,6 @@
+"""irace target runner of PA+VND: solve one instance with the candidate configuration and print the
+makespan.
+"""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +14,7 @@ sys.path.insert(0, str(PROJECT))
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    """Parse the instance, seed, time limit and candidate parameters passed by irace."""
     parser = argparse.ArgumentParser(description="PA+VND target runner for IRACE.")
     parser.add_argument("--instance", required=True)
     parser.add_argument("--seed", type=int, required=True)
@@ -26,6 +30,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run PA+VND once and print the makespan for irace."""
     args = parse_args(sys.argv[1:] if argv is None else argv)
     from rcpms_pa_vnd import (RCPMSInstance, population_annealing_rcpms,
                               evaluate_makespan)

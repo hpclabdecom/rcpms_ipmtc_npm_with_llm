@@ -1,3 +1,11 @@
+"""Incremental GPCA decoder states and the exact segment repartitioning of PR-EO v2.
+
+GPCAState stores the complete decoder state after a prefix of jobs (last use of each
+tool, position occupancies, last full position, pipe and requirement counts).
+Appending a job updates the state deterministically, so a state can be copied and
+continued with a different suffix and returns exactly the cost of decoding the new
+sequence from scratch (the prefix determinacy proposition of the paper).
+"""
 
 from __future__ import annotations
 
@@ -10,11 +18,12 @@ _popcount = int.bit_count if hasattr(int, "bit_count") else lambda x: bin(x).cou
 
 
 class GPCAState:
-
+    """Complete GPCA decoder state after a prefix of jobs on one machine."""
     __slots__ = ("inst", "capacity", "last_seen", "sizes", "last_full",
                  "pipes", "requirements", "processing", "jobs")
 
     def __init__(self, inst: IPMTCInstance) -> None:
+        """Create the empty state of a machine."""
         self.inst = inst
         self.capacity = inst.capacity
         self.last_seen = [-1] * inst.tools
@@ -26,6 +35,7 @@ class GPCAState:
         self.jobs = 0
 
     def copy(self) -> "GPCAState":
+        """Return an independent copy of the state."""
         clone = GPCAState.__new__(GPCAState)
         clone.inst = self.inst
         clone.capacity = self.capacity
@@ -39,6 +49,7 @@ class GPCAState:
         return clone
 
     def append(self, job: int) -> None:
+        """Append a job to the prefix and update the pipes, occupancies and counts."""
         inst = self.inst
         required = inst.job_tools[job]
         pos = self.jobs
@@ -73,15 +84,18 @@ class GPCAState:
 
     @property
     def switches(self) -> int:
+        """Minimum number of tool insertions of the current prefix."""
         value = self.requirements - self.capacity - self.pipes
         return value if value > 0 else 0
 
     @property
     def completion(self) -> int:
+        """Completion time of the current prefix: processing plus change time times insertions."""
         return self.processing + self.inst.change_cost * self.switches
 
 
 def sequence_cost(sequence: Sequence[int], inst: IPMTCInstance) -> int:
+    """Return the completion time of a job sequence by decoding it from the empty state."""
     if not sequence:
         return 0
     state = GPCAState(inst)
@@ -92,6 +106,7 @@ def sequence_cost(sequence: Sequence[int], inst: IPMTCInstance) -> int:
 
 def prefix_costs(sequence: Sequence[int], inst: IPMTCInstance,
                  limit: Optional[int] = None) -> List[int]:
+    """Return the completion time of every prefix of a sequence up to an optional limit."""
     state = GPCAState(inst)
     horizon = len(sequence) if limit is None else min(limit, len(sequence))
     out = [0] * (horizon + 1)
@@ -104,6 +119,10 @@ def prefix_costs(sequence: Sequence[int], inst: IPMTCInstance,
 def exact_split(permutation: Sequence[int], inst: IPMTCInstance,
                 max_segment: Optional[int] = None
                 ) -> Tuple[int, List[List[int]]]:
+    """Cut a fixed permutation into machine segments of at most max_segment jobs minimizing the
+    makespan (the repartitioning recurrence of the paper); segment costs are tabulated
+    incrementally.
+    """
     n = len(permutation)
     m = inst.machines
     if n < m:
@@ -158,13 +177,18 @@ def exact_split(permutation: Sequence[int], inst: IPMTCInstance,
 
 @dataclass(frozen=True)
 class ToolGeometry:
-
+    """Precomputed tool relations between jobs: tools a job adds to another, overlaps and candidate
+    neighbours.
+    """
     added: Tuple[Tuple[int, ...], ...]
     overlap: Tuple[Tuple[int, ...], ...]
     neighbours: Tuple[Tuple[int, ...], ...]
 
 
 def build_geometry(inst: IPMTCInstance, candidate_list: int = 24) -> ToolGeometry:
+    """Precompute, for every job, the tool overlap with the other jobs and its nearest neighbours by
+    overlap.
+    """
     n = inst.jobs
     signatures = inst.signatures
     sizes = [len(t) for t in inst.job_tools]
@@ -187,6 +211,8 @@ def build_geometry(inst: IPMTCInstance, candidate_list: int = 24) -> ToolGeometr
 
 
 def distinct_tool_floor(jobs: Sequence[int], inst: IPMTCInstance) -> int:
+    """Lower bound on the insertions of a set of jobs: distinct tools required minus the capacity.
+    """
     union = 0
     for job in jobs:
         union |= inst.signatures[job]
@@ -194,5 +220,6 @@ def distinct_tool_floor(jobs: Sequence[int], inst: IPMTCInstance) -> int:
 
 
 def machine_floor(jobs: Sequence[int], inst: IPMTCInstance) -> int:
+    """Lower bound on the completion time of a machine processing a set of jobs."""
     processing = sum(inst.processing[j] for j in jobs)
     return processing + inst.change_cost * distinct_tool_floor(jobs, inst)

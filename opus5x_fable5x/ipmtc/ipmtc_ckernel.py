@@ -1,3 +1,11 @@
+"""Python interface to the compiled IPMTC kernel (ipmtc_kernel.c).
+
+The kernel evaluates a machine sequence with GPCA, runs the within-machine descent
+(relocation of blocks of one to three jobs and inversions) and finds the best
+insertion position of a job. The shared library is built on first import with the
+first available C compiler (cc, gcc, clang or zig cc) and cached with the hash of the
+source; diagnose() reports the build state.
+"""
 
 from __future__ import annotations
 
@@ -20,6 +28,7 @@ _SOURCE = _HERE / "ipmtc_kernel.c"
 
 
 def _machine_tag() -> str:
+    """Return a host tag used in the name of the compiled library."""
     raw = f"{sys.platform}-{platform.machine()}-{platform.node()}"
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in raw).lower()[:60]
 
@@ -34,6 +43,7 @@ _LIB: Optional[ctypes.CDLL] = None
 
 
 def _candidate_commands() -> List[List[str]]:
+    """Return the compiler command lines to try, in order."""
     out: List[List[str]] = []
     windows = sys.platform == "win32"
     shared = ["-shared"] + ([] if windows else ["-fPIC"])
@@ -48,6 +58,7 @@ def _candidate_commands() -> List[List[str]]:
 
 
 def _source_fingerprint() -> str:
+    """Return the SHA-256 prefix of the kernel source."""
     import hashlib
     try:
         return hashlib.sha256(_SOURCE.read_bytes()).hexdigest()[:16]
@@ -56,6 +67,7 @@ def _source_fingerprint() -> str:
 
 
 def _cache_is_current() -> bool:
+    """Tell whether a compiled library exists for the current source."""
     if not _LIBRARY.exists():
         return False
     try:
@@ -74,6 +86,7 @@ def _cache_is_current() -> bool:
 
 
 def _build() -> bool:
+    """Compile the kernel with the first compiler that succeeds and record the build information."""
     if not _SOURCE.exists():
         BUILD_LOG.append(f"missing source {_SOURCE}")
         return False
@@ -102,6 +115,8 @@ def _build() -> bool:
 
 
 def diagnose() -> str:
+    """Return a human-readable report of whether the compiled kernel is active and how it was built.
+    """
     head = f"host tag: {_TAG}"
     if AVAILABLE:
         return (f"compiled kernel ACTIVE ({_LIBRARY.name})\n  {head}\n"
@@ -114,6 +129,7 @@ def diagnose() -> str:
 
 
 def _load() -> bool:
+    """Build if needed and load the shared library with ctypes."""
     global _LIB, AVAILABLE
     if not _cache_is_current() and not _build():
         return False
@@ -138,10 +154,11 @@ def _load() -> bool:
 
 
 class Kernel:
-
+    """Compiled-kernel evaluator bound to one instance."""
     __slots__ = ("inst", "_offsets", "_tools", "_processing", "_args")
 
     def __init__(self, inst: IPMTCInstance) -> None:
+        """Pack the instance data into C arrays for the kernel."""
         if not AVAILABLE:
             raise RuntimeError("compiled kernel unavailable")
         self.inst = inst
@@ -157,6 +174,7 @@ class Kernel:
                       ctypes.c_int(inst.change_cost))
 
     def cost(self, sequence: Sequence[int]) -> int:
+        """Return the completion time of a machine sequence."""
         n = len(sequence)
         if n == 0:
             return 0
@@ -166,6 +184,8 @@ class Kernel:
 
     def descend(self, sequence: Sequence[int], max_block: int = 3,
                 max_evals: int = 0) -> Tuple[List[int], int]:
+        """Run the within-machine descent on a sequence and return the improved sequence and its cost.
+        """
         n = len(sequence)
         if n == 0:
             return [], 0
@@ -178,6 +198,7 @@ class Kernel:
 
     def best_insertion(self, sequence: Sequence[int], job: int
                        ) -> Tuple[int, int]:
+        """Return the best position to insert a job into a sequence and the resulting cost."""
         n = len(sequence)
         buffer = (ctypes.c_int * max(1, n))(*sequence) if n else (ctypes.c_int * 1)()
         position = ctypes.c_int(0)
@@ -188,6 +209,7 @@ class Kernel:
 
 
 def selftest(inst: IPMTCInstance, trials: int = 400, seed: int = 11) -> bool:
+    """Compare kernel costs with the Python decoder on random sequences."""
     if not AVAILABLE:
         return False
     kernel = Kernel(inst)
@@ -217,7 +239,7 @@ if __name__ == "__main__":
     if AVAILABLE:
         from ipmtc_core import load_instance
         root = _HERE.parent.parent
-        probe = next(root.glob("calmels_pt_git/PT-FMS/IPMTC/instance/ipmtc-ii/*/*.PMTC"), None)
+        probe = next(root.glob("calmels_pt_brkga_git/PT-FMS/IPMTC/instance/ipmtc-ii/*/*.PMTC"), None)
         if probe is not None:
             inst = load_instance(str(probe))
             ok = selftest(inst, trials=200)

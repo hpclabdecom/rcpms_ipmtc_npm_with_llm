@@ -2,7 +2,7 @@
 
 ## Problem
 
-RCPMS: identical parallel machines, one copy of each mould (tool) shared by all machines, setup Δ when a machine changes mould; minimise the makespan. Benchmark: the 180 RCPMS-II instances of the PT study (`../calmels_pt_git/PT-FMS/RCPMS/instance/RCPMSII`). This solver was written by the LLM named in the title from the same prompt given to the other panel entries (`../prompts/`); it is one of the three comparison solvers of the RCPMS panel, calibrated with irace and run under the PT wall-clock budgets.
+RCPMS: identical parallel machines, one copy of each mould (tool) shared by all machines, setup Δ when a machine changes mould; minimise the makespan. Benchmark: the 180 RCPMS-II instances of the PT study (`../calmels_pt_brkga_git/PT-FMS/RCPMS/instance/RCPMSII`). This solver was written by the LLM named in the title from the same prompt given to the other panel entries (`../prompts/`); it is one of the three comparison solvers of the RCPMS panel, calibrated with irace and run under the PT wall-clock budgets.
 
 ## Algorithm
 

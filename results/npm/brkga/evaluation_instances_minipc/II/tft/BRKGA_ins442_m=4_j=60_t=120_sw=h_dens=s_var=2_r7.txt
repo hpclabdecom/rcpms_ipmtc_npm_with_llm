@@ -1,0 +1,67 @@
+8426 387 170 8426 417.017 719 12901 10835 0.00129115 0.0259151 0.00741222 63.0467 60.0958 21.2553
+1.91748 2.18754 1.53335 3.63894 2.45051 2.94264 3.07283 2.76397 1.37605 4.04452 4.12838 2.36652 1.70157 4.96535 4.39064 4.64205 3.41269 2.82273 1.38392 3.22154 1.50254 2.82808 4.6518 1.25696 2.24147 3.31072 4.39967 4.39587 1.67356 2.46104 2.39027 1.50217 4.2343 4.63888 4.865 3.93154 4.42651 3.48825 3.51254 2.03671 4.17501 3.2832 2.17253 3.04773 1.45958 2.8145 1.31074 3.03468 4.80795 2.87433 4.18504 1.37502 2.89261 2.02243 3.0251 2.70598 4.14336 3.67184 4.14261 4.18155 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 387
+
+Tempo de execução: 417.017 segundos 
+
+
+Melhor geração: 719
+
+Solução inicial: 12901
+Makespan ao final da 1ª geração: 10835
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00129115
+Número melhorias: 2572
+Melhora média: 63.0467
+Execuções: 11168
+EFB
+Tempo médio: 0.0259151
+Número melhorias: 8018
+Melhora média: 60.0958
+Execuções: 11080
+ONB
+Tempo médio: 0.00741222
+Número melhorias: 3306
+Melhora média: 21.2553
+Execuções: 10119
+
+Melhor solução
+Máquina 1: 23 46 51 8 18 44 31 20 2 28 12 0 
+Trocas: 40
+25 0 0 0 6 6 4 6 3 5 5 5 
+Tempo de processamento: 343
+Máquina 2: 53 39 42 1 24 11 30 4 29 55 7 45 17 21 49 52 5 
+Trocas: 53
+30 0 0 0 2 6 3 4 4 4 4 4 5 3 4 4 6 
+Tempo de processamento: 387
+Máquina 3: 54 47 43 6 19 41 25 16 37 38 3 57 35 
+Trocas: 36
+35 0 0 0 0 4 6 4 4 4 4 4 6 
+Tempo de processamento: 342
+Máquina 4: 9 10 58 56 40 59 50 32 14 27 26 36 33 15 22 48 34 13 
+Trocas: 41
+40 0 0 0 0 0 1 4 5 4 4 3 2 2 3 4 4 5 
+Tempo de processamento: 361
+Total de gerações: 1000
+Total de trocas: 170
+Total Flow Time 8426
+Soma do completion time 1433

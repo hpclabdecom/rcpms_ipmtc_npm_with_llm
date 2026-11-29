@@ -1,0 +1,67 @@
+42515 2046 867 42515 718.757 972 58443 52250 0.00210794 0.0040775 0.0563302 40.3695 53.2033 422.024
+2.34099 2.75207 2.61562 3.06854 3.67237 4.34405 2.85573 3.46371 1.74687 4.21794 2.52827 1.28728 3.23912 4.02343 2.71115 3.50778 3.97177 3.46674 4.20031 4.85926 4.74371 2.63811 2.86041 4.71724 4.96275 4.30027 1.91686 4.76153 2.73449 4.05 4.80608 3.01589 1.148 3.85128 1.49612 4.93782 3.71235 4.92992 3.58283 4.42251 1.90003 1.84519 3.56222 1.91213 2.42033 4.12443 2.47952 1.03588 1.79395 4.68563 3.41083 3.28376 2.69796 4.18816 1.60729 2.60716 2.25887 1.9188 1.36882 3.71362 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 2046
+
+Tempo de execução: 718.757 segundos 
+
+
+Melhor geração: 972
+
+Solução inicial: 58443
+Makespan ao final da 1ª geração: 52250
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00210794
+Número melhorias: 3001
+Melhora média: 40.3695
+Execuções: 9282
+EFB
+Tempo médio: 0.0040775
+Número melhorias: 2947
+Melhora média: 53.2033
+Execuções: 9266
+ONB
+Tempo médio: 0.0563302
+Número melhorias: 8997
+Melhora média: 422.024
+Execuções: 9254
+
+Melhor solução
+Máquina 1: 47 32 11 58 34 54 8 48 41 40 43 26 57 
+Trocas: 170
+25 12 13 15 14 14 13 14 13 16 17 13 16 
+Tempo de processamento: 1082
+Máquina 2: 56 0 44 46 10 55 2 21 52 14 28 1 6 22 
+Trocas: 220
+30 15 13 17 18 17 17 14 18 16 17 20 19 19 
+Tempo de processamento: 1384
+Máquina 3: 31 3 12 51 50 7 17 15 42 38 4 36 59 33 16 
+Trocas: 200
+35 10 12 12 12 10 17 11 15 14 15 16 15 18 23 
+Tempo de processamento: 1482
+Máquina 4: 13 29 45 53 18 9 25 5 39 49 23 20 27 30 19 37 35 24 
+Trocas: 277
+40 10 13 8 13 11 11 17 16 17 20 21 20 19 21 19 19 22 
+Tempo de processamento: 2046
+Total de gerações: 1000
+Total de trocas: 867
+Total Flow Time 42515
+Soma do completion time 5994

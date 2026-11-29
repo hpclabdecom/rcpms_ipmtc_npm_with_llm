@@ -1,0 +1,144 @@
+{
+ "rotulo": "publicado",
+ "descricao": "pxeo6 exatamente como rodou as campanhas totais do SSP-NPM",
+ "constantes": {
+  "TIGHT_MAX_RATIO": {
+   "v": 1.05,
+   "onde": "pxeo2.py:45",
+   "prov": "MEDIDO-NA-AMOSTRA",
+   "modo": "tight/hybrid/classic (deteccao)"
+  },
+  "HYBRID_MAX_RATIO": {
+   "v": 1.4,
+   "onde": "pxeo2.py:697",
+   "prov": "MEDIDO-NA-AMOSTRA",
+   "modo": "tight/hybrid/classic (deteccao)"
+  },
+  "SPARSE_MAX_RATIO": {
+   "v": 1.8,
+   "onde": "pxeo4.py:38",
+   "prov": "MEDIDO-NA-AMOSTRA",
+   "modo": "tftsparse/classic (deteccao)"
+  },
+  "JT_MIN": {
+   "v": 6000,
+   "onde": "pxeo4.py:39",
+   "prov": "MEDIDO-NA-AMOSTRA",
+   "modo": "tftsparse/classic (deteccao)"
+  },
+  "ALPHA0": {
+   "v": 0.45,
+   "onde": "pxeo3.py:48",
+   "prov": "MEDIDO-NA-AMOSTRA",
+   "modo": "hybrid"
+  },
+  "HYBRID_FRAC": {
+   "v": 0.45,
+   "onde": "pxeo3.py:527",
+   "prov": "SEM-REGISTRO",
+   "modo": "hybrid"
+  },
+  "MOTOR": {
+   "v": "tt",
+   "onde": "pxeo3.py:530",
+   "prov": "PROJETO",
+   "modo": "hybrid"
+  },
+  "FRAC_SURR": {
+   "v": 0.85,
+   "onde": "pxeo4.py:43",
+   "prov": "SEM-REGISTRO",
+   "modo": "tftsparse"
+  },
+  "RAJADA": {
+   "v": 6,
+   "onde": "pxeo4.py:539",
+   "prov": "SEM-REGISTRO",
+   "modo": "tftsparse"
+  },
+  "TOL": {
+   "v": 1.01,
+   "onde": "pxeo4.py:540",
+   "prov": "SEM-REGISTRO",
+   "modo": "tftsparse"
+  },
+  "N_REFINO": {
+   "v": 300,
+   "onde": "pxeo4.py:538",
+   "prov": "SEM-REGISTRO",
+   "modo": "tftsparse"
+  },
+  "N_TRIAGEM": {
+   "v": 30,
+   "onde": "pxeo4.py:537",
+   "prov": "SEM-REGISTRO",
+   "modo": "tftsparse"
+  },
+  "PERFIL_PADRAO": {
+   "v": "b",
+   "onde": "pxeo6.py:366",
+   "prov": "SEM-REGISTRO",
+   "modo": "tftsparse"
+  },
+  "PAIR_NODES": {
+   "v": 4000,
+   "onde": "pxeo2.py:46",
+   "prov": "SEM-REGISTRO",
+   "modo": "tight"
+  },
+  "PAIR_NODES_DEEP": {
+   "v": 150000,
+   "onde": "pxeo2.py:47",
+   "prov": "SEM-REGISTRO",
+   "modo": "tight"
+  },
+  "STALL_RESTART": {
+   "v": 60,
+   "onde": "pxeo2.py:48",
+   "prov": "SEM-REGISTRO",
+   "modo": "tight"
+  },
+  "TAU": {
+   "v": 1.4,
+   "onde": "pxeo.py:30",
+   "prov": "PROJETO",
+   "modo": "classic (herdado do PR-EO)"
+  },
+  "STALL": {
+   "v": 40,
+   "onde": "pxeo.py:31",
+   "prov": "PROJETO",
+   "modo": "classic"
+  },
+  "NODE_CAP": {
+   "v": 60000,
+   "onde": "pxeo.py:32",
+   "prov": "PROJETO",
+   "modo": "classic"
+  },
+  "THETA0": {
+   "v": 0.7,
+   "onde": "pxeo4.py:41",
+   "prov": "MEDIDO-NA-AMOSTRA (MORTO no pxeo6)",
+   "modo": "-- pxeo6.py:69 poe theta=[1.0]"
+  }
+ },
+ "hashes": {
+  "pxeo.py": "b498ffb190453568",
+  "pxeo2.py": "d48fe5b5666a07b2",
+  "pxeo3.py": "7c1c3bb20f7f0dfc",
+  "pxeo3_tt.py": "c8f206d91480e53e",
+  "pxeo4.py": "cc0700299968452e",
+  "pxeo5.py": "6095f03c463fa72e",
+  "pxeo6.py": "f0d6ae1c203e9b76"
+ },
+ "hashes_repo": {
+  "pxeo.py": "b498ffb190453568",
+  "pxeo2.py": "d48fe5b5666a07b2",
+  "pxeo3.py": "7c1c3bb20f7f0dfc",
+  "pxeo3_tt.py": "c8f206d91480e53e",
+  "pxeo4.py": "cc0700299968452e",
+  "pxeo5.py": "6095f03c463fa72e",
+  "pxeo6.py": "f0d6ae1c203e9b76"
+ }
+}

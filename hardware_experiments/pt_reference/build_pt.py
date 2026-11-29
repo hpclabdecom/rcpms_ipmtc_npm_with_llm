@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the PT of the authors (calmels_pt_git/PT-FMS, sources unchanged) and harness2 into pt_reference/bin/,
+"""Build the PT of the authors (calmels_pt_brkga_git/PT-FMS, sources unchanged) and harness2 into pt_reference/bin/,
 on Windows, Linux or macOS, with whichever C++ compiler is available - no MSYS2 or bash needed.
 
     python hardware_experiments/pt_reference/build_pt.py             # auto: g++ / clang++ / zig c++ (pip install ziglang)
@@ -7,7 +7,7 @@ on Windows, Linux or macOS, with whichever C++ compiler is available - no MSYS2 
     python hardware_experiments/pt_reference/build_pt.py --target x86_64-windows-gnu   # cross-compile Windows .exe (zig only)
 
 Compile line of the authors (build_pt.sh): <CXX> main.cpp src/*.cpp -std=c++20 -Wshadow -Wall -O3 -Wno-unused-result
--lpthread [-static]; falls back to -std=c++17. Both programs compile from the sources as distributed. Output names
+-lpthread [-static]; falls back to -std=c++17. All four programs compile from the sources as distributed. Output names
 get .exe on Windows (or for a Windows --target), which run_pt.py expects when os.name == "nt".
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-PT = ROOT / "calmels_pt_git" / "PT-FMS"
+PT = ROOT / "calmels_pt_brkga_git" / "PT-FMS"
 BIN = HERE / "bin"
 FLAGS = ["-Wshadow", "-Wall", "-O3", "-Wno-unused-result"]
 
@@ -45,27 +45,26 @@ def find_compiler(force_zig: bool):
 
 
 def compile_one(cxx, label, out: Path, cwd: Path, sources, std_first: str, extra, log: Path) -> bool:
-    # The sources use std::function without including <functional>; standard libraries that do not pull that header
-    # in indirectly (libstdc++ 13 and later) need it named on the command line. The sources are not changed.
-    for more in ([], ["-include", "functional"]):
-        for std in (std_first, "-std=c++17"):
-            cmd = cxx + sources + [std] + FLAGS + more + extra + ["-o", str(out)]
-            res = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
-            log.write_text("$ " + " ".join(cmd) + "\n\n" + res.stdout + res.stderr, encoding="utf-8")
-            if res.returncode == 0 and out.exists():
-                print(f"   ok ({' '.join([std] + more)}, {label})")
-                return True
+    """Compile one PT program with the given compiler and standard, falling back to C++17."""
+    for std in (std_first, "-std=c++17"):
+        cmd = cxx + sources + [std] + FLAGS + extra + ["-o", str(out)]
+        res = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+        log.write_text("$ " + " ".join(cmd) + "\n\n" + res.stdout + res.stderr, encoding="utf-8")
+        if res.returncode == 0 and out.exists():
+            print(f"   ok ({std}, {label})")
+            return True
     print(f"   FAILED, see {log}")
     return False
 
 
 def main(argv=None) -> int:
+    """Command-line entry point: build the PT programs and harness2 into bin/."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--zig", action="store_true", help="use python -m ziglang c++ even if g++/clang++ exist")
     ap.add_argument("--target", default="", help="zig cross-compilation target, e.g. x86_64-windows-gnu or x86_64-linux-gnu")
     ap.add_argument("--static", action="store_true", help="link statically (default on Windows targets and for zig)")
     ap.add_argument("--clean", action="store_true", help="remove the binaries of this target before building")
-    ap.add_argument("--only", default="", help="comma-separated program names to build (e.g. mainRCPMS); skips the others and harness2")
+    ap.add_argument("--only", default="", help="comma-separated program names to build (e.g. mainSSP); skips the others and harness2")
     args = ap.parse_args(argv)
 
     cxx, label = find_compiler(args.zig or bool(args.target))

@@ -1,3 +1,4 @@
+"""Unit checks of the IPMTC evaluation, canonical forms and exact cuts on a synthetic instance."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from ipmtc_core import (
 
 
 def synthetic_instance() -> IPMTCInstance:
+    """Return a six-job, two-machine instance small enough to check by hand."""
     job_tools = ((0, 1), (0, 1), (1, 2), (0,), (2,), (0, 2))
     signatures = tuple(sum(1 << tool for tool in tools) for tools in job_tools)
     return IPMTCInstance(
@@ -22,6 +24,9 @@ def synthetic_instance() -> IPMTCInstance:
 
 
 def run() -> None:
+    """Check GPCA costs, invariance under exchange of identical jobs and the optimality of the exact
+    cuts against enumeration.
+    """
     inst = synthetic_instance()
     sequences = [[0, 2, 1], [3, 4, 5]]
 

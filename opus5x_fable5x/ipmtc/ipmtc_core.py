@@ -1,3 +1,12 @@
+"""IPMTC instance reader, GPCA evaluation and exact building blocks.
+
+A schedule assigns each machine a job sequence; the cost of a machine is its total
+processing time plus the tool-change time multiplied by the minimum number of tool
+insertions of its sequence, computed by GPCA (Greedy Pipe Construction Algorithm).
+The makespan is the largest machine cost. The module also provides the conversion
+to the PT representation (permutation and cut vectors), the exact dynamic program
+that cuts a fixed permutation into machine segments, and a processing lower bound.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +21,9 @@ from typing import Iterable, List, Sequence, Tuple
 
 @dataclass(frozen=True)
 class IPMTCInstance:
+    """IPMTC instance: machines, jobs, tools, magazine capacity, tool-change time, job tools,
+    processing times and tool bit signatures.
+    """
     path: str
     machines: int
     jobs: int
@@ -24,6 +36,7 @@ class IPMTCInstance:
 
 
 def load_instance(path: str | Path) -> IPMTCInstance:
+    """Read an IPMTC instance file (PT format) into an IPMTCInstance."""
     source = Path(path)
     lines = [line.strip() for line in source.read_text(encoding="utf-8").splitlines()
              if line.strip()]
@@ -62,6 +75,9 @@ def load_instance(path: str | Path) -> IPMTCInstance:
 
 
 def gpca_switches(sequence: Sequence[int], inst: IPMTCInstance) -> int:
+    """Return the minimum number of tool insertions of a job sequence under the magazine capacity
+    (GPCA).
+    """
     if not sequence:
         return 0
     last_seen = [-1] * inst.tools
@@ -92,6 +108,7 @@ def gpca_switches(sequence: Sequence[int], inst: IPMTCInstance) -> int:
 
 
 def machine_cost(sequence: Sequence[int], inst: IPMTCInstance) -> int:
+    """Return processing time plus change time times insertions of one machine sequence."""
     if not sequence:
         return 0
     processing = sum(inst.processing[job] for job in sequence)
@@ -100,12 +117,16 @@ def machine_cost(sequence: Sequence[int], inst: IPMTCInstance) -> int:
 
 def evaluate_sequences(sequences: Sequence[Sequence[int]],
                        inst: IPMTCInstance) -> int:
+    """Validate a schedule and return its makespan."""
     validate_sequences(sequences, inst)
     return max((machine_cost(sequence, inst) for sequence in sequences), default=0)
 
 
 def validate_sequences(sequences: Sequence[Sequence[int]],
                        inst: IPMTCInstance, *, require_nonempty: bool = True) -> None:
+    """Check that the sequences form a partition of the jobs over the machines, optionally with no
+    empty machine.
+    """
     if len(sequences) != inst.machines:
         raise ValueError(f"expected {inst.machines} machine sequences")
     if require_nonempty and any(not sequence for sequence in sequences):
@@ -117,6 +138,7 @@ def validate_sequences(sequences: Sequence[Sequence[int]],
 
 def flatten(sequences: Sequence[Sequence[int]], inst: IPMTCInstance
             ) -> Tuple[List[int], List[int], List[int]]:
+    """Convert machine sequences into the PT representation (permutation, cut start, cut end)."""
     validate_sequences(sequences, inst)
     permutation: List[int] = []
     cut_start: List[int] = []
@@ -130,6 +152,7 @@ def flatten(sequences: Sequence[Sequence[int]], inst: IPMTCInstance
 
 def unflatten(permutation: Sequence[int], cut_start: Sequence[int],
               cut_end: Sequence[int], inst: IPMTCInstance) -> List[List[int]]:
+    """Convert the PT representation back into machine sequences."""
     if len(cut_start) != inst.machines or len(cut_end) != inst.machines:
         raise ValueError("invalid number of cuts")
     sequences = [list(permutation[a:b]) for a, b in zip(cut_start, cut_end)]
@@ -139,7 +162,13 @@ def unflatten(permutation: Sequence[int], cut_start: Sequence[int],
 
 def canonicalize_sequences(sequences: Sequence[Sequence[int]],
                            inst: IPMTCInstance) -> List[List[int]]:
+    """Return a canonical form of a schedule in which jobs with identical tool sets are relabeled in a
+    fixed order.
+    """
     def normalize_identities(original: Sequence[int]) -> List[int]:
+        """Relabel the jobs of one sequence so that jobs with the same tool set appear in increasing
+        index order.
+        """
         sequence = list(original)
         by_signature: dict[int, List[int]] = defaultdict(list)
         for job in sequence:
@@ -165,6 +194,9 @@ def canonicalize_sequences(sequences: Sequence[Sequence[int]],
 
 def exact_orbit_size(sequences: Sequence[Sequence[int]],
                      inst: IPMTCInstance) -> int:
+    """Count the schedules equivalent to this one under exchanges of identical jobs and identical
+    machines.
+    """
     within = 1
     canonical_machine_keys = []
     for sequence in sequences:
@@ -184,11 +216,15 @@ def exact_orbit_size(sequences: Sequence[Sequence[int]],
 
 
 def cut_search_space_size(inst: IPMTCInstance) -> int:
+    """Return the number of ways to cut a permutation into the machine segments."""
     return math.comb(inst.jobs - 1, inst.machines - 1)
 
 
 def segment_cost_table(permutation: Sequence[int], inst: IPMTCInstance
                        ) -> List[List[int]]:
+    """Return the cost of every contiguous segment of a permutation, decoding each segment
+    incrementally from its start.
+    """
     if len(permutation) != inst.jobs or sorted(permutation) != list(range(inst.jobs)):
         raise ValueError("permutation must contain every job exactly once")
     n = len(permutation)
@@ -226,6 +262,9 @@ def segment_cost_table(permutation: Sequence[int], inst: IPMTCInstance
 
 def optimal_contiguous_cuts(permutation: Sequence[int], inst: IPMTCInstance
                             ) -> Tuple[int, List[List[int]]]:
+    """Return the least makespan over all cuts of a fixed permutation into non-empty machine segments
+    (dynamic program) and the segments.
+    """
     n, m = inst.jobs, inst.machines
     if m > n:
         raise ValueError("non-empty reference segments require machines <= jobs")
@@ -260,6 +299,9 @@ def optimal_contiguous_cuts(permutation: Sequence[int], inst: IPMTCInstance
 
 
 def processing_lower_bound(inst: IPMTCInstance) -> int:
+    """Lower bound on the makespan from processing times only (largest job, average load and pigeonhole
+    bounds).
+    """
     ordered = sorted(inst.processing, reverse=True)
     bounds = [ordered[0], math.ceil(sum(ordered) / inst.machines)]
     q = 1
@@ -274,6 +316,7 @@ def processing_lower_bound(inst: IPMTCInstance) -> int:
 def solution_record(sequences: Sequence[Sequence[int]], inst: IPMTCInstance,
                     *, runtime: float = 0.0, seed: int = 0,
                     evaluations: int = 0) -> dict:
+    """Build the JSON record of a schedule with per-machine sequences, insertions and costs."""
     validate_sequences(sequences, inst)
     details = []
     for machine, sequence in enumerate(sequences):
@@ -302,12 +345,14 @@ def solution_record(sequences: Sequence[Sequence[int]], inst: IPMTCInstance,
 
 def write_solution(path: str | Path, sequences: Sequence[Sequence[int]],
                    inst: IPMTCInstance, **metadata: object) -> None:
+    """Write the JSON record of a schedule to a file."""
     record = solution_record(sequences, inst, **metadata)
     Path(path).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
 
 def write_oracle_input(path: str | Path, sequences: Sequence[Sequence[int]],
                        inst: IPMTCInstance) -> None:
+    """Write a schedule in the three-line input format of the PT evaluator (harness2)."""
     permutation, cut_start, cut_end = flatten(sequences, inst)
     text = "\n".join(
         " ".join(map(str, values)) for values in (permutation, cut_start, cut_end)

@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""Tables of the SSP-NPM-I study.
+
+Consolidates the exact campaign (values, proofs, times, nodes), the PX-EO runs, Calmels'
+MILP results and the reference values per group, checks KTNS against an exact magazine
+dynamic program on random sequences, and prints the LaTeX tables and macros of the
+paper, or compares them with a given .tex file.
+"""
 from __future__ import annotations
 
 import argparse, csv, glob, json, os, re, statistics, sys
@@ -16,10 +23,12 @@ GRUPOS = []
 
 
 def grupo(i: int) -> int:
+    """Return the group index (0 to 7) of instance i."""
     return (i - 1) // 20
 
 
 def carrega_grupos():
+    """Return the (m, j, t) parameters of the eight groups."""
     G = []
     for g in range(8):
         tr = set()
@@ -33,16 +42,19 @@ def carrega_grupos():
 
 
 def caminho(i: int) -> str:
+    """Return the file of SSP-NPM-I instance i."""
     g = glob.glob(f"{INST_I}/ins{i}_*.csv")
     assert len(g) == 1, (i, g)
     return g[0]
 
 
 def carrega_instancias():
+    """Parse the 160 instances."""
     return {i: parse(caminho(i)) for i in range(1, 161)}
 
 
 def consolida(padrao: str):
+    """Read result lines matching a file pattern, keeping one record per instance."""
     out = {}
     for p in sorted(glob.glob(os.path.join(RES, padrao))):
         for l in open(p, encoding="utf-8"):
@@ -59,6 +71,7 @@ def consolida(padrao: str):
 
 
 def carrega_sequencias(padrao: str):
+    """Read the schedules of the result lines matching a file pattern."""
     out = {}
     for p in sorted(glob.glob(os.path.join(RES, padrao))):
         for l in open(p, encoding="utf-8"):
@@ -75,6 +88,7 @@ TOL_PUB = 1.0
 
 
 def carrega_milp(obj: str):
+    """Read Calmels' MILP value, time and proof status of an objective."""
     out = {}
     for r in csv.DictReader(open(f"{MATH}/results_math_{obj}.csv", encoding="utf-8"), delimiter=";"):
         i = int(r["instance"])
@@ -91,6 +105,7 @@ def carrega_milp(obj: str):
 
 
 def carrega_brkga():
+    """Read the per-instance values of the BRKGA+VND repository for Set-I."""
     n2i = {os.path.basename(f): int(re.match(r"ins(\d+)_", os.path.basename(f)).group(1))
            for f in glob.glob(f"{INST_I}/ins*.csv")}
     out = {}
@@ -104,6 +119,7 @@ def carrega_brkga():
 
 
 def dp_insercoes(inst, k, seq, limite=2_000_000):
+    """Minimum insertions of a machine sequence by an exact dynamic program over magazine states."""
     from itertools import combinations
     cap = inst["cap"][k]
     need = [inst["tools"][j] for j in seq]
@@ -136,6 +152,7 @@ def dp_insercoes(inst, k, seq, limite=2_000_000):
 
 
 def densidade(inst) -> float:
+    """Fraction of nonzero entries of the job-tool matrix."""
     return sum(len(R) for R in inst["tools"]) / float(inst["t"] * inst["j"])
 
 
@@ -146,6 +163,7 @@ from mede_invariancia import ktns_insertions as _ktns
 
 
 def uniao_apertada(inst, seq):
+    """Per machine of a schedule, whether the insertions equal |U| - C."""
     K = Kernel(inst)
     out = []
     for k, S in enumerate(seq):
@@ -159,6 +177,9 @@ def uniao_apertada(inst, seq):
 
 
 def confere_ktns_dp(INST, sorteios=400, semente=7):
+    """Compare KTNS with the exact dynamic program on random sequences and return the number of
+    disagreements.
+    """
     import random
     rng = random.Random(semente)
     n = bad = 0
@@ -177,6 +198,7 @@ def confere_ktns_dp(INST, sorteios=400, semente=7):
 
 
 def pearson(x, y):
+    """Pearson correlation coefficient."""
     n = len(x)
     mx = sum(x) / n
     my = sum(y) / n
@@ -186,15 +208,59 @@ def pearson(x, y):
     return sxy / (sxx * syy) ** 0.5 if sxx > 0 and syy > 0 else 0.0
 
 
+def f1(v):
+    """Format a number with one decimal."""
+    return f"{v:.1f}"
+
+
+def linha_agregada(g, MI_t, NO_t, BR_t, MI_f, NO_f, BR_f):
+    """Build one LaTeX row of the group table with best values marked."""
+    m, j, t = GRUPOS[g]
+    ids = range(20 * g + 1, 20 * g + 21)
+    cel = [f"{m}", f"{j}", f"{t}"]
+    linha_provada = all(NO[i][1] for NO in (NO_t, NO_f) for i in ids)
+    for MI, NO, BR, obj in ((MI_t, NO_t, BR_t, "tft"), (MI_f, NO_f, BR_f, "fmax")):
+        mi = sum(MI[i][0] for i in ids) / 20.0
+        no = sum(NO[i][0] for i in ids) / 20.0
+        bk = sum(BR[(obj, i)]["brkga_best"] for i in ids) / 20.0
+        provadas = sum(1 for i in ids if NO[i][1])
+        melhor = no if linha_provada else None
+        def marca(v):
+            """Format a value and mark it in bold when it is the best of the row."""
+            t = f1(v)
+            if melhor is None:
+                return t
+            if v < melhor - 5e-2:
+                return t + r"$^{\dagger}$"
+            return r"\textbf{" + t + "}" if abs(v - melhor) < 5e-2 else t
+        cel += [marca(mi), str(sum(1 for i in ids if MI[i][1])),
+                marca(no), str(provadas), marca(bk)]
+    return " & ".join(cel) + r"\\"
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Aggregates of the SSP-NPM-I exact study, printed as JSON.")
-    ap.add_argument("--json", action="store_true", help="accepted for compatibility: the output is always JSON")
-    ap.add_argument("--tag", default="final",
-                    help="suffix of the exact campaign to read: setI_<obj>_<tag>.jsonl (default: final)")
+    """Command-line entry point: build the tables and macros, print them or compare them with a .tex
+    file.
+    """
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--confere", metavar="TEX", nargs="?", const="__draft__",
+                    help="nao imprime: gera e COMPARA com o .tex indicado (padrao: "
+                         "../secao_setI_exato.tex), saindo com 1 se algum numero "
+                         "divergir.  E' o que impede a secao de envelhecer em silencio.")
+    ap.add_argument("--tag", default="",
+                    help="sufixo da campanha exata a ler.  Sem --tag, le a consolidacao "
+                         "historica (setI_tft*.jsonl).  Com --tag final, le SO "
+                         "setI_<obj>_final.jsonl -- a campanha sob protocolo unico.")
     a = ap.parse_args()
-    PAD_T = "setI_tft_%s.jsonl" % a.tag
-    PAD_F = "setI_fmax_%s.jsonl" % a.tag
-    UB_ARQ = "setI_ub_tft_abertas.json"
+    PAD_T = "setI_tft_%s.jsonl" % a.tag if a.tag else "setI_tft*.jsonl"
+    PAD_F = "setI_fmax_%s.jsonl" % a.tag if a.tag else "setI_fmax.jsonl"
+    UB_ARQ = "setI_ub_tft_abertas.json" if a.tag else "setI_ub_tft.json"
+    if not a.tag and not os.path.exists(os.path.join(RES, "setI_tft.jsonl")):
+        raise SystemExit(
+            "a consolidacao historica do exato foi movida para old_version/NPM_setI_results/.\n"
+            "Use --tag final, que le a campanha sob protocolo unico "
+            "(3600 s de parede x 16 processos, kernel-time 30 s).")
 
     GRUPOS[:] = carrega_grupos()
     ORDEM = sorted(range(8), key=lambda g: GRUPOS[g])
@@ -386,8 +452,302 @@ def main():
                  ub_melhor=ub_melhor, prot=prot, heur_prot=heur_prot, corrob=corrob,
                  tight=resumo_tight, conc=conc, dp_sorteios=dp_sorteios, dp_dif=dp_dif)
 
-    print(json.dumps(dados, indent=1, default=str))
+    if a.json:
+        print(json.dumps(dados, indent=1, default=str))
+        return
+
+    P = print
+    if getattr(a, "confere", None):
+        import io
+        _buf = io.StringIO()
+        P = lambda *xs: print(*xs, file=_buf)
+    P("% " + "=" * 74)
+    P("% GENERATED BLOCK -- DO NOT EDIT BY HAND")
+    P("% " + "=" * 74)
+    P()
+    P("% ---- macros used in the running text ---------------------------------")
+    mac = [
+        ("SetIProvTFT", prov_t), ("SetIProvFmax", prov_f),
+        ("SetIAbertas", len(abertas)),
+        ("SetIAbertaLo", abertas[0]), ("SetIAbertaHi", abertas[-1]),
+        ("SetIMilpProvTFT", milp_prov_t), ("SetIMilpProvFmax", milp_prov_f),
+        ("SetIVerifTFT", verif["tft"]["total"]), ("SetIVerifFmax", verif["fmax"]["total"]),
+        ("SetIConcordaTFT", verif["tft"]["concordam"]),
+        ("SetIConcordaFmax", verif["fmax"]["concordam"]),
+        ("SetIBRKGAigualaDomTFT", verif["tft"]["brkga_iguala"]),
+        ("SetIBRKGAigualaDomFmax", verif["fmax"]["brkga_iguala"]),
+        ("SetIProtTFTmax", int(round(prot["tft"]["seg_max"]))),
+        ("SetIProtTFTmed", f"{prot['tft']['seg_mediana']:.1f}"),
+        ("SetIProtFmaxMax", int(round(prot["fmax"]["seg_max"]))),
+        ("SetIProtFmaxMed", f"{prot['fmax']['seg_mediana']:.1f}"),
+        ("SetIProtProcessos", prot["tft"]["processos"]),
+        ("SetIProtTFTum", prot["tft"]["um_processo"]),
+        ("SetIProtTFTpar", prot["tft"]["paralelas"]),
+        ("SetIHeurExec", heur_prot["execucoes"]),
+        ("SetIHeurProc", heur_prot["processos"]),
+        ("SetIHeurIguala", iguala), ("SetIHeurMelhora", melhora_ab),
+        ("SetIUBiguala", ub_iguala), ("SetIUBmelhor", ub_melhor),
+        ("SetITightFmax", resumo_tight["fmax"]["inst_apertadas"]),
+        ("SetITightTFT", resumo_tight["tft"]["inst_apertadas"]),
+        ("SetITightFmaxMaq", resumo_tight["fmax"]["maq_apertadas_prov"]),
+        ("SetITightFmaxMaqTot", resumo_tight["fmax"]["maq_prov"]),
+        ("SetITightFmaxMaqN", resumo_tight["fmax"]["n_prov"]),
+        ("SetITightTFTMaq", resumo_tight["tft"]["maq_apertadas_prov"]),
+        ("SetITightTFTMaqTot", resumo_tight["tft"]["maq_prov"]),
+        ("SetITightTFTMaqN", resumo_tight["tft"]["n_prov"]),
+        ("SetITightFmaxMaqTodas", resumo_tight["fmax"]["maq_seq_todas"]),
+        ("SetITightFmaxMaqTodasTot", resumo_tight["fmax"]["maq_todas_seq"]),
+        ("SetITightTFTMaqTodas", resumo_tight["tft"]["maq_seq_todas"]),
+        ("SetITightTFTMaqTodasTot", resumo_tight["tft"]["maq_todas_seq"]),
+        ("SetITightFmaxConjMaq", resumo_tight["fmax"]["maq_conj_prov"]),
+        ("SetITightTFTConjMaq", resumo_tight["tft"]["maq_conj_prov"]),
+        ("SetITightN", resumo_tight["tft"]["n"]),
+        ("SetIAbertaConfM", GRUPOS[grupo(abertas[0])][0]),
+        ("SetIAbertaConfJ", GRUPOS[grupo(abertas[0])][1]),
+        ("SetIAbertaConfT", GRUPOS[grupo(abertas[0])][2]),
+        ("SetICorrobPub", ", ".join(str(d["pub"]) for d in corrob) or "none"),
+        ("SetICorrobSeg", ", ".join(str(int(round(d["pub_seg"]))) for d in corrob) or "none"),
+        ("SetICorrobBRKGA", ", ".join(str(d["brkga"]) for d in corrob) or "none"),
+        ("SetIDPsorteios", dp_sorteios), ("SetIDPdiferencas", dp_dif),
+        ("SetITightExcMaxFmax", resumo_tight["fmax"]["excesso_max"]),
+        ("SetIBRKGAigualaTFT", conc["tft"]["brkga_iguala"]),
+        ("SetIBRKGAigualaFmax", conc["fmax"]["brkga_iguala"]),
+        ("SetIBRKGApiorTFT", conc["tft"]["brkga_pior"]),
+        ("SetIBRKGApiorFmax", conc["fmax"]["brkga_pior"]),
+    ]
+    for nome, v in [
+        ("SetIHeurExcesso", f"{heur_prot['excesso_max']:.1f}"),
+    ]:
+        mac.append((nome, v))
+    for nome, v in mac:
+        P(r"\newcommand{\%s}{%s}" % (nome, v))
+    for nome, v in [
+        ("SetITightCorrFmax", f"{resumo_tight['fmax']['corr_dens']:.2f}"),
+        ("SetITightCorrTFT", f"{resumo_tight['tft']['corr_dens']:.2f}"),
+        ("SetITightDensApFmax", f"{resumo_tight['fmax']['dens_apertadas']:.3f}"),
+        ("SetITightDensFrFmax", f"{resumo_tight['fmax']['dens_frouxas']:.3f}"),
+        ("SetITightCorrIntraFmax", f"{resumo_tight['fmax']['corr_dens_intra']:.2f}"),
+        ("SetITightCorrIntraTFT", f"{resumo_tight['tft']['corr_dens_intra']:.2f}"),
+        ("SetITightExcFmax", f"{resumo_tight['fmax']['excesso_medio']:.2f}"),
+        ("SetITightExcTFT", f"{resumo_tight['tft']['excesso_medio']:.2f}"),
+    ]:
+        P(r"\newcommand{\%s}{%s}" % (nome, v))
+    P()
+
+    P(r"\begin{table}[t]")
+    P(r"\centering\footnotesize\setlength{\tabcolsep}{3pt}")
+    P((r"\caption{SSP-NPM-I, %d instances, in the format of Table~8 of \cite{calmels2022}. "
+       r"Each row is one configuration of twenty instances; $\bar{z}$ is the mean best value over "
+       r"the group and \#Opt the number of instances proven optimal. MILP is the published exact "
+       r"model of \citet{calmels2022}: CPLEX with a %d\,s budget per instance, and \#Opt counts the "
+       r"runs that returned before that budget was exhausted, which is the criterion its own "
+       r"published table uses (the `gap' column of the distributed result files is not used: it is "
+       r"zero on the contiguous block of instances 1--62 in both objectives, identically in the two "
+       r"files, and does not follow the run; the time criterion reproduces the published counts). "
+       r"Ours is the partition search of Section~\ref{sec:setI-exact}, which "
+       r"returns a proof or a time-out; its proofs took a median of \SetIProtFmaxMed\,s and at "
+       r"most \SetIProtFmaxMax\,s under makespan, all in a single process, and a median of "
+       r"\SetIProtTFTmed\,s and at most \SetIProtTFTmax\,s under flow time, \SetIProtTFTum{} of "
+       r"them in a single process and \SetIProtTFTpar{} over \SetIProtProcessos{}. "
+       r"On a row whose \#Opt is below twenty, "
+       r"our $\bar{z}$ averages the proven optima together with the best value we can exhibit a "
+       r"schedule for on the instances still open, so it is a best-known mean, not an optimal one. "
+       r"BRKGA is the BRKGA+VND of \citet{soares2024}, the best of its ten published runs per "
+       r"instance; it certifies nothing and is "
+       r"shown to make the point that the best value and the proof are different achievements. "
+       r"A row is set in bold only where every one of its twenty instances is proven under both "
+       r"objectives, so that a bold mean is a mean of optima; on a row with an instance still "
+       r"open no column is highlighted. A dagger marks a mean strictly below the mean of the "
+       r"optima we prove for that configuration, hence a value no schedule attains.}")
+      % (len(NO_t), int(LIMITE_PUB)))
+    P(r"\label{tab:setI-exact}")
+    P(r"\begin{tabular}{ccc rr rr r @{\quad} rr rr r}")
+    P(r"\toprule")
+    P(r"&&& \multicolumn{5}{c}{Total flow time} & \multicolumn{5}{c}{Makespan}\\")
+    P(r"\cmidrule(lr){4-8}\cmidrule(lr){9-13}")
+    P(r"&&& \multicolumn{2}{c}{MILP} & \multicolumn{2}{c}{ours} & "
+      r"\multicolumn{1}{c}{BRKGA} & "
+      r"\multicolumn{2}{c}{MILP} & \multicolumn{2}{c}{ours} & "
+      r"\multicolumn{1}{c}{BRKGA}\\")
+    P(r"$|M|$ & $|J|$ & $|T|$ & $\bar{z}$ & \#Opt & $\bar{z}$ & \#Opt & $\bar{z}$ & "
+      r"$\bar{z}$ & \#Opt & $\bar{z}$ & \#Opt & $\bar{z}$\\")
+    P(r"\midrule")
+    for g in ORDEM:
+        P(linha_agregada(g, MI_t, NO_t, BR, MI_f, NO_f, BR))
+    P(r"\midrule")
+    P(r"\multicolumn{3}{c}{total \#Opt of %d} & & %d & & %d & & & %d & & %d &\\"
+      % (len(NO_t), milp_prov_t, prov_t, milp_prov_f, prov_f))
+    P(r"\bottomrule")
+    P(r"\end{tabular}")
+    P(r"\end{table}")
+    P()
+
+    P(r"\begin{table}[t]")
+    P(r"\centering\small\setlength{\tabcolsep}{4pt}")
+    P((r"\caption{Where the proof changes the published value. For each configuration, "
+       r"\#Opt is the number of instances we prove optimal, `$<$' the number of those on which the "
+       r"value reported by the exact model of \citet{calmels2022} is strictly larger than the "
+       r"optimum, and $\Delta$ the mean of that difference over the instances counted in `$<$'. "
+       r"Every one of the %d runs counted in a `$<$' column had exhausted its %d\,s budget when it "
+       r"reported, so none of them carries an optimality claim; the column says what the value is "
+       r"worth, not what the model claimed. `$>$' counts instances where our proven optimum is "
+       r"larger than the published value, which would refute one of the two: it is empty. Each of "
+       r"our values is certified by an explicit job sequence.}")
+      % (len(melhora["tft"]) + len(melhora["fmax"]), int(LIMITE_PUB)))
+    P(r"\label{tab:setI-dom}")
+    P(r"\begin{tabular}{ccc rrrr @{\qquad} rrrr}")
+    P(r"\toprule")
+    P(r"&&& \multicolumn{4}{c}{Total flow time} & \multicolumn{4}{c}{Makespan}\\")
+    P(r"\cmidrule(lr){4-7}\cmidrule(lr){8-11}")
+    P(r"$|M|$ & $|J|$ & $|T|$ & \#Opt & $<$ & $>$ & $\Delta$ & \#Opt & $<$ & $>$ & $\Delta$\\")
+    P(r"\midrule")
+    tot = {}
+    for g in ORDEM:
+        ids = list(range(20 * g + 1, 20 * g + 21))
+        cel = [str(x) for x in GRUPOS[g]]
+        for obj, NO, MI in (("tft", NO_t, MI_t), ("fmax", NO_f, MI_f)):
+            prov = [i for i in ids if NO[i][1]]
+            L = dom_grupo[obj][g]
+            pior = [i for i in prov if MI[i][0] is not None and NO[i][0] > MI[i][0]]
+            d = sum(x["pub"] - x["nosso"] for x in L) / len(L) if L else None
+            cel += [str(len(prov)), str(len(L)), str(len(pior)),
+                    f1(d) if d is not None else "---"]
+            acc = tot.setdefault(obj, [0, 0, 0])
+            acc[0] += len(prov); acc[1] += len(L); acc[2] += len(pior)
+        P(" & ".join(cel) + r"\\")
+    P(r"\midrule")
+    cel = [r"\multicolumn{3}{c}{total}"]
+    for obj in ("tft", "fmax"):
+        acc = tot[obj]
+        L = melhora[obj]
+        cel += [str(acc[0]), str(acc[1]), str(acc[2]),
+                f1(sum(x["pub"] - x["nosso"] for x in L) / len(L)) if L else "---"]
+    P(" & ".join(cel) + r"\\")
+    P(r"\bottomrule")
+    P(r"\end{tabular}")
+    P(r"\end{table}")
+    P()
+
+    P(r"\begin{table}[t]")
+    P(r"\centering\small")
+    P((r"\caption{The union-tight regime. A machine is union-tight on its set when its exact "
+       r"switch count equals the union bound, $z^*_k(S_k)=(|U(S_k)|-C_k)^+$; an instance is "
+       r"union-tight when every one of its machines is. `mach.' counts union-tight machines out of "
+       r"$20|M|$ and `inst.' counts instances out of twenty. $\bar{d}$ is the mean density of the "
+       r"tool--job matrix in the configuration. The partitions measured are the proven optimal ones "
+       r"wherever a proof exists --- all %d under makespan and %d of the %d under total flow time "
+       r"--- and, on the %d instances still open under flow time, the best known partition, which "
+       r"is not certified optimal. Each $z^*_k(S_k)$ is recomputed exactly by the single-machine "
+       r"branch and bound under a %g\,s limit per subset; every call returned a proof, so no entry "
+       r"rests on a truncated search.}")
+      % (prov_f, prov_t, len(NO_t), len(abertas), LIMITE_TIGHT))
+    P(r"\label{tab:setI-tight}")
+    P(r"\begin{tabular}{cccc rr @{\qquad} rr}")
+    P(r"\toprule")
+    P(r"&&&& \multicolumn{2}{c}{Makespan} & \multicolumn{2}{c}{Total flow time}\\")
+    P(r"\cmidrule(lr){5-6}\cmidrule(lr){7-8}")
+    P(r"$|M|$ & $|J|$ & $|T|$ & $\bar{d}$ & mach. & inst. & mach. & inst.\\")
+    P(r"\midrule")
+    for g in ORDEM:
+        f = resumo_tight["fmax"]["por_grupo"][g]
+        t = resumo_tight["tft"]["por_grupo"][g]
+        m, j, tt = GRUPOS[g]
+        P(f"{m} & {j} & {tt} & {f['dens']:.2f} & "
+          f"{f['maq_apertadas']}/{f['maq']} & {f['inst_apertadas']}/{f['n']} & "
+          f"{t['maq_apertadas']}/{t['maq']} & {t['inst_apertadas']}/{t['n']}" + r"\\")
+    P(r"\midrule")
+    rf, rt = resumo_tight["fmax"], resumo_tight["tft"]
+    P(r"\multicolumn{4}{c}{total} & %d/%d & %d/%d & %d/%d & %d/%d\\"
+      % (rf["maq_apertadas_prov"], rf["maq_prov"],
+         sum(x["inst_apertadas"] for x in rf["por_grupo"]), rf["n_prov"],
+         rt["maq_apertadas_prov"], rt["maq_prov"],
+         sum(x["inst_apertadas"] for x in rt["por_grupo"]), rt["n_prov"]))
+    P(r"\bottomrule")
+    P(r"\end{tabular}")
+    P(r"\end{table}")
+    P()
+
+    P(r"\begin{table}[t]")
+    P(r"\centering\small\setlength{\tabcolsep}{4pt}")
+    ca = GRUPOS[grupo(abertas[0])]
+    assert all(GRUPOS[grupo(i)] == ca for i in abertas)
+    P((r"\caption{The %d instances of the $%d/%d/%d$ configuration that remain open under total "
+       r"flow time. `ours' is the best of ten independent runs of the heuristic under a fixed "
+       r"wall-clock allowance per instance; the runs stop at the "
+       r"first check after the allowance, so all %d of them overran it, by %.1f\,s at worst and "
+       r"%.2f\,s on average, and each used %d parallel walkers. $t_{\mathrm{ours}}$ is our mean "
+       r"wall-clock time over the ten runs; BRKGA is the best of the ten published runs of "
+       r"\citet{soares2024} and $t_{\mathrm{B}}$ their mean time. `known' is the best value we "
+       r"can certify by exhibiting a schedule; no proof of optimality is claimed for any of these.}")
+      % ((len(abertas),) + ca + (heur_prot["execucoes"], heur_prot["excesso_max"],
+         heur_prot["seg_medio"] - heur_prot["orcamento_medio"], heur_prot["processos"])))
+    P(r"\label{tab:setI-open}")
+    P(r"\begin{tabular}{r rr rr r @{\qquad} r rr rr r}")
+    P(r"\toprule")
+    P(r"ins & $t_{\mathrm{B}}$ & $t_{\mathrm{ours}}$ & BRKGA & ours & known & "
+      r"ins & $t_{\mathrm{B}}$ & $t_{\mathrm{ours}}$ & BRKGA & ours & known\\")
+    P(r"\midrule")
+    half = (len(ab) + 1) // 2
+    for r in range(half):
+        cel = []
+        for d in (ab[r], ab[r + half] if r + half < len(ab) else None):
+            if d is None:
+                cel += [""] * 6
+            else:
+                cel += [str(d["i"]), f"{d['brkga_tempo']:.1f}", f"{d['seg_media']:.1f}",
+                        str(d["brkga_best"]), str(d["nosso_best"]), str(d["ub"])]
+        P(" & ".join(cel) + r"\\")
+    P(r"\bottomrule")
+    P(r"\end{tabular}")
+    P(r"\end{table}")
+
+    if getattr(a, "confere", None):
+        alvo = a.confere
+        if alvo == "__draft__":
+            alvo = os.path.join(AQUI, "secao_setI_exato.tex")
+        return _confere(_buf.getvalue(), alvo)
     return 0
+
+
+
+def _confere(gerado: str, caminho: str) -> int:
+    """Compare generated macros and tables with those of a .tex file and report differences."""
+    import re
+    alvo = open(caminho, encoding="utf-8").read()
+
+    def macros(s):
+        """Extract \\newcommand macros from LaTeX text."""
+        return dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", s))
+
+    def tabelas(s):
+        """Extract the tables of LaTeX text by label."""
+        out = {}
+        for m in re.finditer(r"\\begin\{table\}.*?\\end\{table\}", s, re.S):
+            lab = re.search(r"\\label\{(tab:[^}]+)\}", m.group(0))
+            if lab:
+                out[lab.group(1)] = re.sub(r"\s+", " ", m.group(0)).strip()
+        return out
+
+    g, a = macros(gerado), macros(alvo)
+    dif = [(k, a[k], g[k]) for k in g if k in a and a[k] != g[k]]
+    ausentes = [k for k in g if k not in a]
+    tg, ta = tabelas(gerado), tabelas(alvo)
+    tdif = [k for k in tg if k in ta and tg[k] != ta[k]]
+    tfalta = [k for k in tg if k not in ta]
+
+    for k, no_tex, novo in dif:
+        print(f"  MACRO   {k}: no .tex {no_tex!r}, gerado {novo!r}")
+    for k in ausentes:
+        print(f"  MACRO   {k}: ausente no .tex (gerado {g[k]!r})")
+    for k in tdif:
+        print(f"  TABELA  {k}: conteudo diferente do gerado")
+    for k in tfalta:
+        print(f"  TABELA  {k}: ausente no .tex")
+
+    n = len(dif) + len(ausentes) + len(tdif) + len(tfalta)
+    print(f"{caminho}: {len(g)} macros e {len(tg)} tabelas conferidas; "
+          f"{n} divergencia(s)")
+    return 1 if n else 0
 
 
 if __name__ == "__main__":

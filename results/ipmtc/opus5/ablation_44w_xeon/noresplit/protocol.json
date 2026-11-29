@@ -1,0 +1,25 @@
+{
+ "method": "preo2-ablation",
+ "fields": {
+  "arm": "noresplit",
+  "budgets": "PT-matched group budgets",
+  "config": "{}",
+  "runs": 3,
+  "sample": "ablation_sample_48.json",
+  "seed": 20260801,
+  "workers": 44
+ },
+ "code": {
+  "ablation_preo.py": "a429fda18dfd0dd8",
+  "ablation_preo_arms.py": "10236db07807b7a8",
+  "ipmtc_final_campaign.py": "ed947eea91d1906d",
+  "ipmtc_preo2.py": "619c841925ffa678",
+  "ipmtc_pool.py": "9b4f69c369f29fa7",
+  "ipmtc_fast.py": "79f21e7f7b7fd9b9",
+  "ipmtc_kernel.c": "58ceb4441fee9774"
+ },
+ "git": "7c44fd312c1f",
+ "python": "3.14.6",
+ "platform": "Windows AMD64",
+ "hash": "f38a0d7c8c6af1e1"
+}

@@ -1,3 +1,10 @@
+/*
+ * Compiled kernel of PR-EO v2 (IPMTC), loaded by ipmtc_ckernel.py.
+ *
+ * Evaluates machine sequences with GPCA (minimum tool insertions under the magazine capacity),
+ * runs the within-machine descent (relocation of blocks of one to three jobs and inversions)
+ * and finds the best insertion position of a job. Every candidate is decoded in full.
+ */
 
 
 #include <stdlib.h>
@@ -19,6 +26,7 @@ typedef struct {
     int  capacity_jobs;
 } Scratch;
 
+/* Minimum number of tool insertions of a sequence (GPCA, pipe construction). */
 static int gpca_switches(const Instance *inst, const int *seq, int len,
                          Scratch *scratch)
 {
@@ -56,6 +64,7 @@ static int gpca_switches(const Instance *inst, const int *seq, int len,
     return value > 0 ? value : 0;
 }
 
+/* Completion time of a sequence: processing time plus change time times insertions. */
 static int completion(const Instance *inst, const int *seq, int len,
                       Scratch *scratch)
 {
@@ -64,6 +73,7 @@ static int completion(const Instance *inst, const int *seq, int len,
     return total + inst->delta * gpca_switches(inst, seq, len, scratch);
 }
 
+/* Exported: completion time of one machine sequence. */
 int ipmtc_cost(int tools, int capacity, int delta, const int *offsets,
                const int *tool_list, const int *processing,
                const int *seq, int len)
@@ -78,6 +88,8 @@ int ipmtc_cost(int tools, int capacity, int delta, const int *offsets,
     return value;
 }
 
+/* Exported: first-improvement descent over block relocations and inversions of one machine
+      sequence; writes the improved sequence back and returns its completion time. */
 int ipmtc_descend(int tools, int capacity, int delta, const int *offsets,
                   const int *tool_list, const int *processing,
                   int *seq, int len, int max_block, long max_evals)
@@ -166,6 +178,7 @@ int ipmtc_descend(int tools, int capacity, int delta, const int *offsets,
     return best;
 }
 
+/* Exported: best position to insert a job into a sequence and the resulting completion time. */
 int ipmtc_best_insertion(int tools, int capacity, int delta,
                          const int *offsets, const int *tool_list,
                          const int *processing, const int *seq, int len,

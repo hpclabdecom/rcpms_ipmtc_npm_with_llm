@@ -1,3 +1,11 @@
+"""PX-EO/6: the SSP-NPM-II campaign engine (the method called PX-EO in the paper).
+
+Re-implements the relaxed state of the prefix-guided TFT search with explicit
+machine orders (class PR), so that relaxed costs follow the sequence actually
+evaluated, and dispatches every instance to the procedure chosen by the detector of
+the earlier layers: set-guided, hybrid or direct sequence search for makespan, and
+prefix-guided or direct sequence search for TFT.
+"""
 from __future__ import annotations
 import os, random, sys, time
 from typing import List, Optional
@@ -17,14 +25,17 @@ from pxeo4 import (Seqr, seq_prefix, descend_hat, kick_hat, move_cacho_tool, des
 
 
 def _pc(x: int) -> int:
+    """Number of set bits of an integer."""
     return bin(x).count("1")
 
 
 class PR:
+    """Assignment state with explicit machine orders and relaxed prefix costs."""
     __slots__ = ("m", "n", "T", "cap", "sw", "proc", "tl", "R", "elig", "seq", "pos",
                  "asg", "jobs", "cost", "nk", "theta", "Uc", "Pc", "Hc")
 
     def __init__(self, inst):
+        """Prepare the instance data, tool bit masks and empty machines."""
         self.m, self.n, self.T = inst["m"], inst["j"], inst["t"]
         self.cap, self.sw, self.proc = inst["cap"], inst["sw"], inst["proc"]
         self.tl = [tuple(sorted(r)) for r in inst["tools"]]
@@ -43,6 +54,7 @@ class PR:
         self.Hc = [[0] for _ in range(self.m)]
 
     def _rcost(self, k: int, seq) -> int:
+        """Relaxed TFT cost of a machine order from cumulative unions and processing times."""
         cap, sw, p, R = self.cap[k], self.sw[k], self.proc[k], self.R
         U = 0; P = 0; tot = 0
         for j in seq:
@@ -52,6 +64,7 @@ class PR:
         return tot
 
     def _refresh(self, k: int):
+        """Recompute the cumulative union, processing and cost arrays of machine k."""
         cap, sw, p, R = self.cap[k], self.sw[k], self.proc[k], self.R
         Uc = [0]; Pc = [0]; Hc = [0]
         U = 0; P = 0; tot = 0
@@ -64,12 +77,15 @@ class PR:
         self.cost[k] = tot
 
     def chat(self, k: int) -> float:
+        """Relaxed cost of machine k."""
         return float(self.cost[k])
 
     def total_hat(self) -> float:
+        """Sum of the relaxed machine costs."""
         return float(sum(self.cost))
 
     def _cands(self, j: int, k: int):
+        """Candidate insertion positions of job j in machine k."""
         s = self.seq[k]; n = len(s)
         c = {n}
         p = self.proc[k]; pj = p[j]
@@ -87,6 +103,7 @@ class PR:
         return c
 
     def _cost_with(self, k: int, j: int, q: int) -> int:
+        """Relaxed cost of machine k with job j inserted at position q."""
         s = self.seq[k]
         cap, sw, p, R = self.cap[k], self.sw[k], self.proc[k], self.R
         U = self.Uc[k][q]; P = self.Pc[k][q]; tot = self.Hc[k][q]; i = q; n = len(s)
@@ -96,6 +113,7 @@ class PR:
         return tot
 
     def _best_insert(self, j: int, k: int):
+        """Best insertion position of job j in machine k and its relaxed cost."""
         bc, bq = None, None
         for q in self._cands(j, k):
             c = self._cost_with(k, j, q)
@@ -104,10 +122,12 @@ class PR:
         return bc, bq
 
     def d_add(self, j: int, k: int) -> float:
+        """Change of the relaxed cost of machine k when job j is inserted at its best position."""
         bc, _ = self._best_insert(j, k)
         return float(bc - self.cost[k])
 
     def d_rem(self, j: int, k: int) -> float:
+        """Change of the relaxed cost of machine k when job j is removed."""
         s = self.seq[k]; q = s.index(j)
         cap, sw, p, R = self.cap[k], self.sw[k], self.proc[k], self.R
         U = self.Uc[k][q]; P = self.Pc[k][q]; tot = self.Hc[k][q]
@@ -116,6 +136,7 @@ class PR:
         return float(tot - self.cost[k])
 
     def add(self, j: int, k: int):
+        """Insert job j at its best position in machine k."""
         bc, bq = self._best_insert(j, k)
         self.seq[k].insert(bq, j)
         self._refresh(k)
@@ -123,6 +144,7 @@ class PR:
         self.asg[j] = k; self.jobs[k].add(j); self.nk[k] += 1
 
     def rem(self, j: int) -> int:
+        """Remove job j from its machine and return that machine."""
         k = self.asg[j]
         self.seq[k].remove(j)
         self._refresh(k)
@@ -130,6 +152,7 @@ class PR:
         return k
 
     def load(self, asg: List[int], seqs=None):
+        """Load an assignment and, optionally, machine orders."""
         self.seq = [[] for _ in range(self.m)]
         self.asg = list(asg)
         self.jobs = [set() for _ in range(self.m)]
@@ -145,13 +168,16 @@ class PR:
             self.nk[k] = len(S)
 
     def snapshot(self) -> List[int]:
+        """Return a copy of the assignment."""
         return list(self.asg)
 
     def orders(self) -> List[List[int]]:
+        """Return the machine orders."""
         return [list(s) for s in self.seq]
 
 
 def _greedy_prefix(st: PR, k: int, S) -> List[int]:
+    """Order a job set greedily so that the cumulative union grows slowly."""
     S = list(S)
     if len(S) < 2:
         return S
@@ -171,6 +197,7 @@ def _greedy_prefix(st: PR, k: int, S) -> List[int]:
 
 
 def build_greedy(st: PR, rng: random.Random, ruido: float = 0.0):
+    """Greedy construction with best insertion on relaxed costs."""
     st.load([st.elig[j][0] for j in range(st.n)])
     st.seq = [[] for _ in range(st.m)]; st.nk = [0] * st.m
     st.asg = [-1] * st.n; st.jobs = [set() for _ in range(st.m)]
@@ -189,6 +216,7 @@ def build_greedy(st: PR, rng: random.Random, ruido: float = 0.0):
 def sparse_tft_run(inst, seed: int, time_limit: float, K: Optional[Kernel] = None,
                    shared=None, wid: int = 0, log=None, frac_surr: float = FRAC_SURR,
                    perfil: str = "b"):
+    """Prefix-guided TFT search on the explicit-order state."""
     t0 = time.time(); dl = t0 + time_limit
     K = K or Kernel(inst)
     rng = random.Random(seed)
@@ -197,6 +225,7 @@ def sparse_tft_run(inst, seed: int, time_limit: float, K: Optional[Kernel] = Non
     PF = PERFIS.get(perfil, PERFIS["a"])
 
     def avalia(asg, nivel, seed_seqs=None):
+        """Sequence an assignment at a refinement level."""
         return SQ.todas(asg, nivel, seed_seqs)
 
     best_val, best_seqs, best_asg = None, None, None
@@ -304,6 +333,7 @@ def sparse_tft_run(inst, seed: int, time_limit: float, K: Optional[Kernel] = Non
 
 
 def _sparse_worker(args):
+    """Process entry point of one prefix-guided worker."""
     path, seed, tl, wid, shared, verbose, perfil = args
     inst = parse(path)
     log = (lambda s: print(s, flush=True)) if (verbose and wid == 0) else None
@@ -316,6 +346,8 @@ decide_mode = pxeo4.decide_mode
 
 def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int = 0,
                  iters=None, mode: Optional[str] = None, verbose: bool = True, perfil: str = "b"):
+    """Run the procedure selected for the instance with cooperative workers and return the best result.
+    """
     import multiprocessing as mp
     import npmx
     npmx.build()
@@ -337,6 +369,7 @@ def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int
 
 
 def main(argv=None):
+    """Command-line entry point for a single instance."""
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="II")

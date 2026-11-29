@@ -1,3 +1,8 @@
+"""Exact repacking of two machines, added to the BS-EO move set.
+
+Importing this module extends solver_v3.candidates with move F: the blocks of the
+critical machine and of another machine are re-partitioned between the two.
+"""
 import random, time, sys, os, pickle, itertools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcpms_core import load_instance
@@ -8,6 +13,9 @@ INF = float("inf")
 
 
 def repack_two(cur, i, j, tax, ch):
+    """Re-partition the blocks of machines i and j between the two machines, optionally slicing one
+    block, and return the candidates.
+    """
     out = []
     pool = {}
     for mach in (i, j):
@@ -19,6 +27,9 @@ def repack_two(cur, i, j, tax, ch):
     weights = {f: sum(tax[x] for x in pool[f]) for f in tools}
 
     def make(sideA, sliced=None):
+        """Build the candidate solution that puts the blocks of sideA on machine i and the others on
+        machine j.
+        """
         s2 = cur.clone()
         for mach in (i, j):
             for b in list(s2.mseq[mach]):
@@ -77,6 +88,7 @@ def repack_two(cur, i, j, tax, ch):
 _orig_candidates = v3.candidates
 
 def candidates(cur, fin, idle, rng, wide=False):
+    """Candidate moves of solver_v3 plus the two-machine repacking of the critical machine."""
     out = _orig_candidates(cur, fin, idle, rng, wide)
     inst = cur.inst
     m, ch, tax = inst["m"], inst["change"], inst["tax"]

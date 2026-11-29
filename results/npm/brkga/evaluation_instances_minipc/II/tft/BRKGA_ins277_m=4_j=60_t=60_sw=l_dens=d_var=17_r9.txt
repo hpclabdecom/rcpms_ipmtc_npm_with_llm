@@ -1,0 +1,67 @@
+15777 853 481 15777 203.771 897 23889 21546 0.00133079 0.0022805 0.0110274 25.1346 28.2137 203.999
+1.3898 3.20043 2.25331 2.14127 3.72059 3.8387 4.5938 4.55947 4.40907 4.81322 3.25875 4.71768 4.91743 3.4429 1.74415 1.91598 4.93692 3.54439 4.59796 2.89166 4.71564 2.13941 3.30334 4.77201 3.15996 2.77543 4.45447 1.09244 4.8851 3.70922 4.98797 1.0652 1.59256 4.88742 2.06935 2.55312 3.57967 1.77379 4.15552 4.82902 4.33592 4.02472 1.72885 1.136 3.42864 4.49316 4.36572 4.16202 2.05747 2.65183 3.45994 2.46683 4.61063 1.52794 2.68655 3.16661 4.20476 1.55837 2.37007 2.38122 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 853
+
+Tempo de execução: 203.771 segundos 
+
+
+Melhor geração: 897
+
+Solução inicial: 23889
+Makespan ao final da 1ª geração: 21546
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00133079
+Número melhorias: 4726
+Melhora média: 25.1346
+Execuções: 9336
+EFB
+Tempo médio: 0.0022805
+Número melhorias: 3767
+Melhora média: 28.2137
+Execuções: 9290
+ONB
+Tempo médio: 0.0110274
+Número melhorias: 9001
+Melhora média: 203.999
+Execuções: 9256
+
+Melhor solução
+Máquina 1: 31 27 43 0 53 57 32 42 14 37 15 
+Trocas: 88
+25 6 8 8 9 10 9 10 7 7 14 
+Tempo de processamento: 316
+Máquina 2: 48 34 21 3 2 58 59 51 35 49 54 25 19 
+Trocas: 102
+30 7 8 8 7 5 8 9 7 12 11 7 13 
+Tempo de processamento: 461
+Máquina 3: 24 55 1 10 22 44 13 50 17 36 29 4 5 
+Trocas: 110
+35 6 9 8 6 5 6 10 11 8 14 12 15 
+Tempo de processamento: 498
+Máquina 4: 41 38 47 56 40 46 8 26 45 7 6 18 52 20 11 23 9 39 28 33 12 16 30 
+Trocas: 181
+40 7 3 5 3 5 6 9 8 7 8 9 10 8 10 10 11 8 11 10 10 11 12 
+Tempo de processamento: 853
+Total de gerações: 1000
+Total de trocas: 481
+Total Flow Time 15777
+Soma do completion time 2128

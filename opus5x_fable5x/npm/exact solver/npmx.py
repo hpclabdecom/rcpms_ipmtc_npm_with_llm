@@ -1,3 +1,10 @@
+"""Python interface to the compiled SSP-NPM kernel (npmx.c).
+
+The kernel computes KTNS insertions of a machine sequence, sequence costs under the
+three objectives, best insertions, a local search, and exact single-machine
+solutions for tool switches and total flow time used as machine subproblems. The
+shared library is built on first use with the first available C compiler.
+"""
 from __future__ import annotations
 import ctypes, os, sys
 from typing import List, Optional, Sequence, Tuple
@@ -7,6 +14,7 @@ _LIB = None
 
 
 def _tag() -> str:
+    """Return a host and source tag used in the name of the compiled library."""
     import platform, socket, hashlib
     src = hashlib.sha1(open(os.path.join(_HERE, "npmx.c"), "rb").read()).hexdigest()[:8]
     host = "".join(ch for ch in socket.gethostname() if ch.isalnum())[:16]
@@ -14,6 +22,7 @@ def _tag() -> str:
 
 
 def build(verboso: bool = False) -> str:
+    """Compile npmx.c into a shared library if it is not present and return its path."""
     import subprocess, shutil
     win = sys.platform.startswith("win")
     ext = ".dll" if win else ".so"
@@ -54,6 +63,7 @@ def build(verboso: bool = False) -> str:
 
 
 def _load():
+    """Build if needed and load the shared library with ctypes."""
     global _LIB
     if _LIB is not None:
         return _LIB
@@ -67,11 +77,15 @@ def _load():
 
 
 class _Bits(ctypes.Structure):
+    """128-bit tool set passed to the kernel."""
     _fields_ = [("lo", ctypes.c_uint64), ("hi", ctypes.c_uint64)]
 
 
 class Kernel:
+    """Compiled-kernel evaluator bound to one SSP-NPM instance."""
     def __init__(self, inst):
+        """Pack the instance data (tools, processing times, capacities, switch times) into C arrays.
+        """
         self.lib = _load()
         self.inst = inst
         self.T = inst["t"]
@@ -88,6 +102,7 @@ class Kernel:
         self.tools = arr
 
     def ktns(self, seq: Sequence[int], m: int) -> List[int]:
+        """Return the KTNS insertions before each job of a sequence on machine m."""
         n = len(seq)
         if n == 0:
             return []
@@ -97,6 +112,7 @@ class Kernel:
         return list(ins)
 
     def cost(self, seq: Sequence[int], m: int) -> Tuple[int, int, int]:
+        """Return (completion time, total flow time, tool switches) of a sequence on machine m."""
         ins = self.ktns(seq, m)
         p = self.inst["proc"][m]; sw = self.inst["sw"][m]
         c = 0; tft = 0
@@ -108,6 +124,9 @@ class Kernel:
     def ssp_exact(self, subset: Sequence[int], m: int, time_limit: float = 1.0,
                   ub: Optional[int] = None, seq0: Optional[Sequence[int]] = None,
                   node_limit: int = 0):
+        """Solve the tool-switch minimization of a job set on machine m exactly within a time limit;
+        return value, sequence, proof flag and nodes.
+        """
         n = len(subset)
         if n == 0:
             return 0, [], True, 0
@@ -132,6 +151,9 @@ class Kernel:
     def tft_exact(self, subset: Sequence[int], m: int, time_limit: float = 1.0,
                   ub: Optional[int] = None, seq0: Optional[Sequence[int]] = None,
                   node_limit: int = 0):
+        """Solve the total-flow-time minimization of a job set on machine m exactly within a time
+        limit; return value, sequence, proof flag and nodes.
+        """
         n = len(subset)
         if n == 0:
             return 0, [], True, 0
@@ -159,6 +181,8 @@ OBJ = {"ts": 0, "fmax": 1, "tft": 2}
 
 
 def _ext(self):
+    """Declare the return types of the extended kernel entry points and cache the processing arrays.
+    """
     self.lib.seq_cost.restype = ctypes.c_longlong
     self.lib.best_insertion.restype = ctypes.c_longlong
     self.lib.local_search_seq.restype = ctypes.c_longlong
@@ -166,6 +190,7 @@ def _ext(self):
 
 
 def seq_cost(self, seq, m, obj):
+    """Return the cost of a sequence on machine m under objective obj."""
     if not hasattr(self, "_p"): _ext(self)
     n = len(seq)
     if n == 0: return 0
@@ -174,6 +199,7 @@ def seq_cost(self, seq, m, obj):
 
 
 def best_insertion(self, seq, m, obj, job):
+    """Return the best insertion position of a job into a sequence and the resulting cost."""
     if not hasattr(self, "_p"): _ext(self)
     n = len(seq)
     s = (ctypes.c_int * max(n, 1))(*seq) if n else (ctypes.c_int * 1)()
@@ -183,6 +209,7 @@ def best_insertion(self, seq, m, obj, job):
 
 
 def local_search(self, seq, m, obj, max_iter=50):
+    """Improve a machine sequence by the kernel local search and return it with its cost."""
     if not hasattr(self, "_p"): _ext(self)
     n = len(seq)
     if n < 3: return list(seq), self.seq_cost(seq, m, obj)
@@ -197,6 +224,7 @@ Kernel.local_search = local_search
 
 
 def selftest(n_tests: int = 200, seed: int = 1) -> bool:
+    """Compare kernel KTNS insertions with the Python evaluator on random sequences."""
     import glob, random
     from fable_eval import parse, ktns_insertions
     from paths import INST_I, INST_II

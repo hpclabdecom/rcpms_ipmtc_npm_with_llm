@@ -1,0 +1,67 @@
+15843 803 487 15843 211.11 972 23889 22459 0.00138838 0.00208643 0.0116634 25.4479 30.5094 206.735
+1.80475 3.49406 1.64213 1.70275 3.11508 3.99019 4.43537 3.80051 4.23067 4.05844 2.61607 4.6382 4.14135 2.56644 1.01436 1.82839 4.21604 3.21383 4.59175 2.87838 4.61256 2.54765 3.66401 4.57964 3.01742 2.05336 4.41919 1.21919 4.95729 3.80334 4.75087 1.24007 2.41581 4.31242 2.49535 3.18786 3.66108 1.06595 3.5218 4.9939 2.36955 4.79694 2.33418 1.17004 4.13461 4.43012 4.30956 4.85764 2.44595 3.39646 3.7405 2.14302 4.59282 1.70667 1.94093 3.06258 2.43067 2.70214 1.38584 4.18762 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 803
+
+Tempo de execução: 211.11 segundos 
+
+
+Melhor geração: 972
+
+Solução inicial: 23889
+Makespan ao final da 1ª geração: 22459
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00138838
+Número melhorias: 5140
+Melhora média: 25.4479
+Execuções: 9439
+EFB
+Tempo médio: 0.00208643
+Número melhorias: 3180
+Melhora média: 30.5094
+Execuções: 9388
+ONB
+Tempo médio: 0.0116634
+Número melhorias: 9065
+Melhora média: 206.735
+Execuções: 9362
+
+Melhor solução
+Máquina 1: 14 37 43 27 31 58 2 3 53 0 15 54 
+Trocas: 102
+25 7 10 7 7 10 10 10 9 9 11 12 
+Tempo de processamento: 366
+Máquina 2: 25 51 42 40 32 56 48 34 21 13 10 57 19 
+Trocas: 92
+30 5 7 5 6 7 8 8 8 12 10 6 10 
+Tempo de processamento: 436
+Máquina 3: 24 55 4 35 17 49 1 38 36 22 50 7 29 5 
+Trocas: 121
+35 6 8 7 9 8 7 11 8 10 10 13 11 13 
+Tempo de processamento: 554
+Máquina 4: 9 44 12 59 16 8 46 33 26 45 6 23 18 52 20 11 30 41 47 28 39 
+Trocas: 172
+40 2 10 5 8 8 6 9 10 8 9 8 10 10 8 10 10 11 8 11 11 
+Tempo de processamento: 803
+Total de gerações: 1000
+Total de trocas: 487
+Total Flow Time 15843
+Soma do completion time 2159

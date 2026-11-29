@@ -1,3 +1,11 @@
+"""Exact branch-and-bound over job assignments for SSP-NPM (base version).
+
+Machine costs are separable given the assignment: the optimal cost of a machine
+depends only on its job set. The search assigns jobs to machines in decreasing order
+of tool count, bounds partial assignments with per-machine relaxations (union of
+tools minus capacity, spanning-tree bound of Crama et al., assignment bound for TFT,
+minimum-union bound) and memoizes the optimum of every (machine, job set) pair.
+"""
 from __future__ import annotations
 import argparse, glob, json, os, sys, time
 from typing import Dict, FrozenSet, List, Optional, Tuple
@@ -21,7 +29,9 @@ from paths import INST_I, INST_II, NPM_DIR, inst_file
 
 
 class Particao:
+    """Branch-and-bound over assignments of jobs to machines with memoized machine optima."""
     def __init__(self, inst, obj: str, kernel_time: float = 2.0, log=None, exact_bound: int = 0):
+        """Prepare the instance data, kernel, memo tables and statistics for one objective."""
         self.inst = inst; self.obj = obj; self.K = Kernel(inst)
         self.exact_bound = exact_bound
         self.lbmemo: Dict[Tuple[int, FrozenSet[int]], int] = {}
@@ -34,6 +44,9 @@ class Particao:
         self.w = [[[max(0, len(self.tools[a] | self.tools[b]) - self.cap[k]) for b in range(self.n)] for a in range(self.n)] for k in range(self.m)]
 
     def lb_machine(self, k: int, S: List[int], U: set) -> int:
+        """Lower bound on the tool insertions of a job set on machine k: distinct tools minus capacity
+        and the spanning-tree bound.
+        """
         lb = max(0, len(U) - self.cap[k])
         if len(S) >= 2:
             w = self.w[k]; inT = [S[0]]; key = {v: w[S[0]][v] for v in S[1:]}; tot = 0
@@ -45,6 +58,9 @@ class Particao:
         return lb
 
     def zstar(self, k: int, S: List[int]) -> Tuple[int, list, bool]:
+        """Return the optimal tool-switch value of a job set on machine k (memoized), its sequence and
+        whether it is proved.
+        """
         key = (k, frozenset(S))
         r = self.memo.get(key)
         if r is None:
@@ -55,6 +71,9 @@ class Particao:
         return r
 
     def greedy_seq(self, k: int, S: List[int]) -> List[int]:
+        """Order a job set greedily by tool overlap, used as initial sequence of the exact machine
+        solver.
+        """
         if not S: return []
         rem = set(S); cur = max(rem, key=lambda j: len(self.tools[j])); seq = [cur]; rem.remove(cur)
         while rem:
@@ -63,6 +82,9 @@ class Particao:
         return seq
 
     def tftstar(self, k: int, S: List[int]) -> Tuple[int, list, bool]:
+        """Return the optimal total flow time of a job set on machine k (memoized), its sequence and
+        whether it is proved.
+        """
         key = (k, frozenset(S))
         r = self.memo.get(key)
         if r is None:
@@ -76,6 +98,9 @@ class Particao:
         return r
 
     def lb_tft(self, k: int, S: List[int], U: set) -> int:
+        """Lower bound on the total flow time of a job set on machine k: shortest-processing-time order
+        plus switch bound.
+        """
         if not S: return 0
         ps = sorted(self.proc[k][j] for j in S); n = len(ps)
         lb = sum((n - i) * ps[i] for i in range(n))
@@ -85,6 +110,7 @@ class Particao:
         return lb
 
     def leaf_cost(self, parts: List[List[int]]) -> int:
+        """Return the objective of a complete assignment from the machine optima."""
         if self.obj == "ts":
             return sum(self.zstar(k, parts[k])[0] for k in range(self.m))
         if self.obj == "tft":
@@ -96,6 +122,8 @@ class Particao:
         return tot
 
     def lb_exact_or_weak(self, k, S, U) -> int:
+        """Return the exact machine optimum for small job sets and the relaxation bound otherwise.
+        """
         if self.obj == "tft": weak = self.lb_tft(k, S, U)
         else: weak = self.lb_machine(k, S, U) * (self.sw[k] if self.obj == "fmax" else 1) + (sum(self.proc[k][j] for j in S) if self.obj == "fmax" else 0)
         if len(S) < 2 or len(S) > self.exact_bound: return weak
@@ -112,6 +140,9 @@ class Particao:
         return v
 
     def _min_union_tables(self):
+        """Precompute, for every machine, the minimum number of distinct tools of any i jobs
+        (minimum-union table).
+        """
         import numpy as np
         if hasattr(self, "_g"): return self._g
         self._g = []
@@ -136,11 +167,15 @@ class Particao:
         return self._g
 
     def lb_switch_abel(self, k, S) -> int:
+        """Switch lower bound of a job set from the minimum-union table (positional bound)."""
         g = self._min_union_tables()[k]
         if g is None: return 0
         return self.sw[k] * sum(max(0, g[i] - self.cap[k]) for i in range(1, len(S) + 1))
 
     def lb_tft_assign(self, parts, U) -> int:
+        """Total-flow-time lower bound of a partial assignment by a linear assignment of jobs to
+        machine positions.
+        """
         import numpy as np
         from scipy.optimize import linear_sum_assignment
         n, m = self.n, self.m
@@ -164,6 +199,7 @@ class Particao:
         return lb
 
     def bound(self, parts, U, P) -> int:
+        """Lower bound of a partial assignment under the current objective."""
         if self.obj == "tft" and getattr(self, "assign_bound", True) and _TEM_SCIPY:
             return self.lb_tft_assign(parts, U)
         if self.exact_bound:
@@ -176,6 +212,7 @@ class Particao:
         return max(P[k] + self.sw[k] * self.lb_machine(k, parts[k], U[k]) for k in range(self.m))
 
     def solve(self, ub: int, time_limit: float, ub_solution=None):
+        """Run the branch-and-bound from an upper bound within a time limit."""
         order = sorted(range(self.n), key=lambda j: -len(self.tools[j]))
         self.deadline = time.time() + time_limit
         self.best = ub; self.best_parts = ub_solution; self.root_lb = None
@@ -184,6 +221,7 @@ class Particao:
         return self.best, self.best_parts
 
     def _rec(self, d, order, parts, U, P):
+        """Assign the job at depth d to every machine in turn, pruning by the bound."""
         if self.timed_out: return
         self.nodes += 1
         if (self.nodes & 4095) == 0 and time.time() > self.deadline:
@@ -209,6 +247,7 @@ class Particao:
 
 
 def main(argv=None):
+    """Command-line entry point of the base search."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--obj", default="ts"); ap.add_argument("--ids", default="1-160")
     ap.add_argument("--time", type=float, default=300.0); ap.add_argument("--kernel-time", type=float, default=2.0)

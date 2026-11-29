@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""Initial upper bounds of the SSP-NPM-I exact campaign for makespan and TFT.
+
+Collects, per instance, the best of the ten PX-EO runs under the fixed group
+allowances and writes reference/setI_ub_<objective>_heur.json, the incumbents from
+which exato16.py starts.
+"""
 from __future__ import annotations
 import argparse, glob, json, os, re, sys
 
@@ -13,6 +19,7 @@ CAMPANHA = os.path.join(_ROOT, "results", "npm", "ssp-npm-set-i")
 
 
 def main():
+    """Command-line entry point: read the PX-EO runs and write the upper-bound file."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--obj", required=True, choices=["fmax", "tft"])
     ap.add_argument("--dir", default=None)

@@ -32,10 +32,12 @@ CLASSES = [(4, 40, 60), (4, 40, 120), (4, 60, 60), (4, 60, 120), (6, 80, 120), (
 
 
 def celula(nome: str):
+    """Return the (switch-time, density) cell of an instance name."""
     return tuple(re.search(r"sw=(\w)_dens=(\w)", nome).groups())
 
 
 def carrega_calmels(obj: str):
+    """Read Calmels' ILS reference values for Set-II, if available."""
     out = {}
     p = os.path.join(NPM_DIR, "reference_calmels_setii.csv")
     for r in csv.DictReader(open(p, encoding="utf-8"), delimiter=";"):
@@ -46,6 +48,7 @@ def carrega_calmels(obj: str):
 
 
 def carrega_resultados(dirp: Path, algo: str, obj: str):
+    """Read the run records of a campaign and count damaged, foreign and duplicate files."""
     R, aviso = {}, dict(danificados=0, outro_obj=0, outro_algo=0, duplicados=0, arquivos=0,
                         erros=0, manifesto=None)
     if not dirp.is_dir():
@@ -80,6 +83,7 @@ def carrega_resultados(dirp: Path, algo: str, obj: str):
 
 
 def justeza(inst, seqs):
+    """Count prefixes and machines of a schedule that attain the cumulative union bound."""
     pj = pt = mj = mt = 0
     for k, seq in enumerate(seqs):
         if not seq:
@@ -98,6 +102,7 @@ def justeza(inst, seqs):
 
 
 def verifica(R, obj: str):
+    """Re-evaluate every recorded schedule with fable_eval and count agreements."""
     ok = tot = sem_arquivo = 0
     cache = {}
     for nome, runs in R.items():
@@ -122,6 +127,7 @@ def verifica(R, obj: str):
 
 
 def protocolo(R, obj: str, manifesto=None):
+    """Check that budgets, seeds, source hashes and procedures agree with the protocol manifest."""
     workers = {}
     orc_dif = seed_dif = hash_dif = modo_dif = 0
     hashes = set(); mestras = set()
@@ -158,6 +164,7 @@ def protocolo(R, obj: str, manifesto=None):
 
 
 def carrega_brkga(obj: str):
+    """Read the per-instance values of the BRKGA+VND repository for Set-II."""
     out = {}
     with open(BRKGA_CSV, encoding="utf-8") as fh:
         for r in csv.DictReader(fh, delimiter=";"):
@@ -167,10 +174,12 @@ def carrega_brkga(obj: str):
 
 
 def gap(a: float, b: float) -> float:
+    """Percentage difference of a over b."""
     return 100.0 * (a - b) / b
 
 
 def sinais(pos: int, neg: int) -> float:
+    """Exact two-sided sign test p-value."""
     n = pos + neg
     if n == 0:
         return 1.0
@@ -179,12 +188,14 @@ def sinais(pos: int, neg: int) -> float:
 
 
 def boot(xs, reps=10000, seed=20260910):
+    """Percentile bootstrap 95% interval of a mean."""
     rng = random.Random(seed); n = len(xs)
     ms = sorted(sum(rng.choice(xs) for _ in range(n)) / n for _ in range(reps))
     return ms[int(0.025 * reps)], ms[int(0.975 * reps) - 1]
 
 
 def resumo_dif(d):
+    """Summarize a list of differences: mean, interval and counts lower and higher."""
     lo, hi = boot(d)
     w, l = sum(x < 0 for x in d), sum(x > 0 for x in d)
     return dict(n=len(d), media=statistics.mean(d), ic95=[lo, hi], mediana=statistics.median(d), melhor=w,
@@ -192,6 +203,7 @@ def resumo_dif(d):
 
 
 def agrega(R, BR, CAL, obj: str):
+    """Aggregate the campaign by group and cell and compare with the reference values."""
     tab = GRUPO_FMAX if obj == "fmax" else GRUPO_TFT
     grupos = []
     for c in CLASSES:
@@ -229,6 +241,7 @@ def agrega(R, BR, CAL, obj: str):
 
 
 def main():
+    """Command-line entry point: check, aggregate and print the Set-II tables."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--obj", required=True, choices=["fmax", "tft"])
     ap.add_argument("--algo", default="px-eo6", help="solver label in the file names")

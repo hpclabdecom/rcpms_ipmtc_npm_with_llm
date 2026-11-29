@@ -1,3 +1,10 @@
+"""PX-EO hybrid procedure: second phase on evaluated sequence costs.
+
+After the set-guided phase (45% of the allowance), the search descends on evaluated
+machine costs: candidate relocations and swaps are ranked by the corrected relaxed
+model of pxeo3, and the best-ranked ones (14 relocations and, if needed, 10 swaps)
+receive full evaluation with the kernel.
+"""
 from __future__ import annotations
 import random, time
 from typing import Optional
@@ -16,12 +23,16 @@ KICK_STALL = 12
 
 
 def _vec(cost):
+    """Decreasing cost vector used for lexicographic comparison."""
     return tuple(sorted(cost, reverse=True))
 
 
 def tt_run(inst, obj: str, seed: int, time_limit: float, K: Optional[Kernel] = None,
            log=None, init_seqs=None, cand: int = CAND, alpha: float = pxeo3.ALPHA0,
            wid: int = 0, shared=None):
+    """Descent on evaluated costs guided by the corrected model, with kicks and restarts, from the
+    injected schedules.
+    """
     t0 = time.time()
     deadline = t0 + time_limit
     K = K or Kernel(inst)
@@ -31,6 +42,7 @@ def tt_run(inst, obj: str, seed: int, time_limit: float, K: Optional[Kernel] = N
     E = pxeo.Estado(inst, K, obj)
 
     def anchor(k):
+        """Reset the correction of machine k so that the model matches its evaluated cost."""
         S = st.jobs[k]
         if not S or not st.sw[k]:
             st.kk[k] = 0.0
@@ -41,6 +53,7 @@ def tt_run(inst, obj: str, seed: int, time_limit: float, K: Optional[Kernel] = N
         st.kk[k] = (E.cost[k] - st.P[k]) / st.sw[k] - z - st.alpha * len(S)
 
     def load(seqs, resequence=False):
+        """Load machine sequences into the state, optionally re-sequencing them."""
         asg = [0] * inst["j"]
         for k, s in enumerate(seqs):
             for j in s:
@@ -215,6 +228,7 @@ def tt_run(inst, obj: str, seed: int, time_limit: float, K: Optional[Kernel] = N
 
 
 def _kick(st, E, K, obj, rng, T, anchor):
+    """Move jobs from machines above the target (or from the critical machine) to other machines."""
     cost = E.cost
     viol = [k for k in range(E.m) if cost[k] > T] or [max(range(E.m), key=lambda k: cost[k])]
     k = rng.choice(viol)
@@ -245,6 +259,7 @@ def _kick(st, E, K, obj, rng, T, anchor):
 
 
 def hybrid_worker(args):
+    """Hybrid worker: corrected set-guided phase for a fraction of the allowance, then tt_run."""
     path, obj, seed, time_limit, wid, shared, verbose, frac, alpha = args
     inst = parse(path)
     t0 = time.time()

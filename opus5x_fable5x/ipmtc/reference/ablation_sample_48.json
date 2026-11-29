@@ -1,0 +1,59 @@
+{
+ "rule": "16 instances per job count, at regular steps of the development sample (calibration_instances/ipmtc/manifest_ipmtc.csv) ordered by (l, C, delta, stem)",
+ "instances": {
+  "50": [
+   "instanceLarge150_m=4_n=50_l=30_c=10_s=2",
+   "instanceLarge129_m=4_n=50_l=30_c=10_s=2",
+   "instanceLarge253_m=5_n=50_l=30_c=10_s=0",
+   "instanceLarge137_m=4_n=50_l=30_c=10_s=1",
+   "instanceLarge26_m=3_n=50_l=30_c=10_s=1",
+   "instanceLarge45_m=3_n=50_l=30_c=20_s=2",
+   "instanceLarge34_m=3_n=50_l=30_c=20_s=0",
+   "instanceLarge43_m=3_n=50_l=30_c=20_s=0",
+   "instanceLarge44_m=3_n=50_l=30_c=20_s=1",
+   "instanceLarge207_m=4_n=50_l=40_c=30_s=2",
+   "instanceLarge75_m=3_n=50_l=40_c=30_s=2",
+   "instanceLarge112_m=3_n=50_l=40_c=30_s=0",
+   "instanceLarge208_m=4_n=50_l=40_c=30_s=0",
+   "instanceLarge226_m=4_n=50_l=40_c=30_s=0",
+   "instanceLarge188_m=4_n=50_l=40_c=30_s=1",
+   "instanceLarge77_m=3_n=50_l=40_c=30_s=1"
+  ],
+  "100": [
+   "instanceLarge729_m=7_n=100_l=30_c=10_s=2",
+   "instanceLarge745_m=7_n=100_l=30_c=10_s=0",
+   "instanceLarge488_m=5_n=100_l=30_c=10_s=1",
+   "instanceLarge740_m=7_n=100_l=30_c=10_s=1",
+   "instanceLarge531_m=5_n=100_l=30_c=20_s=2",
+   "instanceLarge766_m=7_n=100_l=30_c=20_s=0",
+   "instanceLarge395_m=4_n=100_l=30_c=20_s=1",
+   "instanceLarge776_m=7_n=100_l=30_c=20_s=1",
+   "instanceLarge556_m=5_n=100_l=40_c=20_s=0",
+   "instanceLarge667_m=6_n=100_l=40_c=20_s=0",
+   "instanceLarge557_m=5_n=100_l=40_c=20_s=1",
+   "instanceLarge459_m=4_n=100_l=40_c=30_s=2",
+   "instanceLarge825_m=7_n=100_l=40_c=30_s=2",
+   "instanceLarge586_m=5_n=100_l=40_c=30_s=0",
+   "instanceLarge703_m=6_n=100_l=40_c=30_s=0",
+   "instanceLarge815_m=7_n=100_l=40_c=30_s=1"
+  ],
+  "200": [
+   "instanceLarge1092_m=8_n=200_l=30_c=10_s=2",
+   "instanceLarge849_m=6_n=200_l=30_c=10_s=2",
+   "instanceLarge847_m=6_n=200_l=30_c=10_s=0",
+   "instanceLarge967_m=7_n=200_l=30_c=10_s=0",
+   "instanceLarge964_m=7_n=200_l=30_c=10_s=0",
+   "instanceLarge1229_m=9_n=200_l=30_c=10_s=1",
+   "instanceLarge986_m=7_n=200_l=30_c=10_s=1",
+   "instanceLarge879_m=6_n=200_l=30_c=20_s=2",
+   "instanceLarge1246_m=9_n=200_l=30_c=20_s=0",
+   "instanceLarge1372_m=10_n=200_l=30_c=20_s=0",
+   "instanceLarge1032_m=7_n=200_l=40_c=20_s=2",
+   "instanceLarge1265_m=9_n=200_l=40_c=20_s=1",
+   "instanceLarge1296_m=9_n=200_l=40_c=30_s=2",
+   "instanceLarge949_m=6_n=200_l=40_c=30_s=0",
+   "instanceLarge1184_m=8_n=200_l=40_c=30_s=1",
+   "instanceLarge938_m=6_n=200_l=40_c=30_s=1"
+  ]
+ }
+}

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""Our SSP-NPM subsets: the 48 SSP-NPM-II development instances (two per cell of the factorial
+design) and the 16 SSP-NPM-I instances of the adaptation check (two per group).
+
+Copies the instances listed in opus5x_fable5x/npm/reference/sample_10pct*.json into
+calibration_instances/npm and writes the manifests; --check verifies them.
+"""
 from __future__ import annotations
 import argparse, csv, json, os, random, re, shutil, sys
 from pathlib import Path
@@ -8,7 +14,7 @@ AQUI = Path(__file__).resolve().parent
 REPO = AQUI.parent
 NPM = REPO / "opus5x_fable5x" / "npm" / "reference"
 TREINO = AQUI / "npm"
-INST = REPO / "calmels_pt_git" / "ILS_SSP-NPM" / "Heuristics" / "instances"
+INST = REPO / "calmels_pt_brkga_git" / "ILS_SSP-NPM" / "Heuristics" / "instances"
 
 FONTES = {
     "setI": dict(json_amostra=NPM / "sample_10pct_setI.json", origem=INST / "SSP-NPM-I",
@@ -23,6 +29,7 @@ RE_II = re.compile(r"ins(\d+)_m=(\d+)_j=(\d+)_t=(\d+)_sw=(\w+)_dens=(\w+)_var=(\
 
 
 def campos(nome):
+    """Parse m, j, t, switch level, density and variant from an SSP-NPM-II instance name."""
     m = RE_II.match(nome)
     if m:
         return dict(num=int(m.group(1)), m=int(m.group(2)), j=int(m.group(3)), t=int(m.group(4)),
@@ -36,10 +43,12 @@ def campos(nome):
 
 
 def nomes(payload):
+    """List the instance names of a subset in cell order."""
     return [n for c in sorted(payload["cells"]) for n in payload["cells"][c]]
 
 
 def confere(chave, f):
+    """Verify a stored subset: two instances per cell and byte identity with the originals."""
     p = json.loads(f["json_amostra"].read_text(encoding="utf-8"))
     pop = [x.name for x in f["origem"].glob("ins*.csv")]
     pop = sorted(pop, key=(lambda n: campos(n)["num"]) if f["ordem"] == "numero" else None)
@@ -64,6 +73,7 @@ def confere(chave, f):
 
 
 def escreve(chave, f, p):
+    """Copy the instances of a subset and write its manifest."""
     f["destino"].mkdir(parents=True, exist_ok=True)
     linhas = []
     for nome in nomes(p):
@@ -83,6 +93,7 @@ def escreve(chave, f, p):
 
 
 def main():
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true"); ap.add_argument("--write", action="store_true")
     a = ap.parse_args()

@@ -1,3 +1,12 @@
+"""Campaign driver of PX-EO on SSP-NPM-II and SSP-NPM-I.
+
+Each (instance, run) receives the fixed group allowance of campanha_setII.py (Set-II)
+or of ALLOW_I_* (Set-I) as nominal wall-clock budget, is solved by the selected engine
+(pxeo6 in the campaigns) with 16 cooperative workers and a seed derived from the
+master seed and the run number, is re-evaluated by fable_eval and is written as one
+JSON record. A protocol manifest records the parameters and source hashes; re-running
+resumes.
+"""
 from __future__ import annotations
 import argparse, glob, importlib, json, os, re, statistics, sys, time
 from pathlib import Path
@@ -26,6 +35,7 @@ ALLOW_I_TFT = {(2, 10, 10): 5.50, (2, 10, 15): 5.87, (2, 15, 10): 6.25, (2, 15, 
 
 
 def inst_dir(conj: str) -> str:
+    """Return the instance folder of Set-I or Set-II."""
     return INST_I if conj == "I" else INST_II
 
 
@@ -34,6 +44,7 @@ _BRKGA_I = None
 
 
 def _brkga_setI():
+    """Read the published BRKGA+VND group times of Set-I."""
     global _BRKGA_I
     if _BRKGA_I is None:
         import csv
@@ -45,6 +56,9 @@ def _brkga_setI():
 
 
 def orcamento(obj: str, nome: str, override=None, conj: str = "II") -> float:
+    """Return the nominal budget of an instance: override, BRKGA+VND time (Set-I option) or the fixed
+    group allowance.
+    """
     if override: return float(override)
     if conj == "I" and REF_ORCAMENTO == "brkga":
         return _brkga_setI()[tuple(classe(nome)) + (obj,)]
@@ -59,6 +73,7 @@ OBJ_DIR = {"fmax": "makespan", "tft": "tft"}
 
 
 def out_dir(obj: str, tag: str, conj: str = "II") -> Path:
+    """Return the output folder of a campaign."""
     from paths import ROOT as _ROOT
     conjunto = "ssp-npm-set-ii" if conj == "II" else "ssp-npm-set-i"
     if tag and tag.startswith("smoke"):
@@ -68,10 +83,12 @@ def out_dir(obj: str, tag: str, conj: str = "II") -> Path:
 
 
 def nome_arquivo(algo: str, nome: str, u: int) -> str:
+    """Return the record file name of an (engine, instance, run)."""
     return f"{algo}_{nome[:-4]}_r{u}.json"
 
 
 def instancias(select: str, conj: str = "II"):
+    """List the instances of a selection: all, our development subset or a given list."""
     if select == "amostra":
         if conj == "I":
             d = json.load(open(os.path.join(NPM_DIR, "sample_10pct_setI.json"), encoding="utf-8"))
@@ -85,6 +102,7 @@ def instancias(select: str, conj: str = "II"):
 
 def roda_uma(motor_nome: str, nome: str, obj: str, u: int, tl: float, workers: int, mestra: int,
              algo: str, phash: str, conj: str = "II", partida: float = 0.0):
+    """Solve one (instance, run), re-evaluate the schedule and write its JSON record."""
     motor = importlib.import_module(motor_nome)
     caminho = os.path.join(inst_dir(conj), nome)
     r_seed = semente_run(mestra, u)
@@ -110,6 +128,7 @@ def roda_uma(motor_nome: str, nome: str, obj: str, u: int, tl: float, workers: i
 
 
 def mede_partida(motor_nome: str, conj: str, obj: str, workers: int, amostras: int = 3) -> float:
+    """Measure the start-up overhead of the engine on a few instances."""
     import importlib, statistics as _st
     motor = importlib.import_module(motor_nome)
     todas = sorted(os.path.basename(x) for x in glob.glob(os.path.join(inst_dir(conj), "ins*.csv")))
@@ -127,6 +146,7 @@ def mede_partida(motor_nome: str, conj: str, obj: str, workers: int, amostras: i
 
 
 def _limiares():
+    """Return the TFT detector thresholds of pxeo4, if available."""
     try:
         import pxeo4
         return pxeo4.JT_MIN, pxeo4.SPARSE_MAX_RATIO
@@ -135,6 +155,7 @@ def _limiares():
 
 
 def estado(a, dirp: Path, algo: str, nomes):
+    """Report completed, damaged and pending runs of a campaign."""
     feitos, danificados = {}, []
     for path in sorted(dirp.glob(f"{algo}_*.json")):
         v = load_valid_json(path, CAMPOS)
@@ -158,6 +179,7 @@ def estado(a, dirp: Path, algo: str, nomes):
 
 
 def main():
+    """Command-line entry point: plan the runs in run-major order and execute them."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--obj", default="tft", choices=["fmax", "tft"])
     ap.add_argument("--motor", default="pxeo6", choices=list(ETIQUETA))

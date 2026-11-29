@@ -1,3 +1,9 @@
+"""Cross-entropy model for the BS-EO+CEM variant.
+
+Local optima are summarized by mold pairings (molds sharing a machine), split molds
+and solo molds; a cross-entropy model learned from elite local optima samples new
+block structures used as restart points.
+"""
 import random, time, sys, os, pickle, itertools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcpms_core import load_instance
@@ -13,10 +19,14 @@ BETA = 0.7
 
 
 def signature(st):
+    """Return a canonical signature of the mold sets of the machines, used to detect repeated local
+    optima.
+    """
     return tuple(sorted(tuple(sorted(st.tool[b] for b in seq)) for seq in st.mseq))
 
 
 def extract_stats(st):
+    """Extract mold pairings, split molds and solo molds from a solution."""
     pairs, splits, solos = set(), {}, set()
     cnt = {}
     for seq in st.mseq:
@@ -35,7 +45,10 @@ def extract_stats(st):
 
 
 class Model:
+    """Cross-entropy model over mold pairings (A), split probabilities (q) and solo probabilities (s).
+    """
     def __init__(self, inst):
+        """Initialize uniform pairing weights and default split and solo probabilities."""
         t = inst["t"]
         self.t = t
         self.A = [[1.0] * t for _ in range(t)]
@@ -43,6 +56,7 @@ class Model:
         self.s = [0.25] * t
 
     def update(self, elites):
+        """Smooth the model towards the statistics of the elite local optima."""
         if not elites:
             return
         t = self.t
@@ -66,6 +80,7 @@ class Model:
 
 
 def sample_structure(inst, model, rng, c_target):
+    """Sample a block structure from the model and pack it onto the machines."""
     t, m, ch, tax = inst["t"], inst["m"], inst["change"], inst["tax"]
     W = tool_weights(inst)
     jb = jobs_by_tool(inst)
@@ -165,6 +180,9 @@ def sample_structure(inst, model, rng, c_target):
 
 
 def solve(inst_path, budget, seed=1, tau=1.15, stall=40, verbose=True, ckpt=None, used_before=0.0):
+    """Sequential BS-EO+CEM: BS-EO search whose restarts are sampled from the cross-entropy model
+    learned from elites.
+    """
     inst = load_instance(inst_path)
     rng = random.Random(seed * 7919 + int(used_before * 131))
     t0 = time.perf_counter()
@@ -186,6 +204,8 @@ def solve(inst_path, budget, seed=1, tau=1.15, stall=40, verbose=True, ckpt=None
             model.A, model.q, model.s = d["model"]
 
     def log_local_opt(st, mk):
+        """Record a local optimum as an elite if it is within RHO of the best and not seen before.
+        """
         if mk > gbest_mk * (1 + RHO) and gbest_mk < INF:
             return
         sig = signature(st)

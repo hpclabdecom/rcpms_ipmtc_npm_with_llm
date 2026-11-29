@@ -1,3 +1,14 @@
+"""PX-EO, layer 2: set-guided makespan search ('tight') and the hybrid procedure.
+
+The set-guided procedure searches assignments with the relaxed machine cost
+P_k(S) + sw_k (|U(S)| - C_k)+, minimizing the penalty sum_k [(c_k - T)+]^2 for a
+decreasing integer target T; tool multiplicities give fast relocation and swap
+evaluation, and pair_split repartitions two machines by bounded depth-first search.
+Candidate assignments are sequenced and evaluated before they replace the feasible
+incumbent. decide_mode selects the procedure of an instance from the ratio between
+evaluated and relaxed costs of tool-affinity constructions (thresholds
+TIGHT_MAX_RATIO and HYBRID_MAX_RATIO).
+"""
 from __future__ import annotations
 import argparse, json, os, random, sys, time
 from typing import List, Optional, Tuple
@@ -20,6 +31,9 @@ STALL_RESTART = 60
 
 
 def tight_ratio(inst, K: Kernel, seed: int = 7) -> float:
+    """Ratio of summed evaluated machine costs to summed relaxed costs over two tool-affinity
+    constructions (machines with at least two jobs).
+    """
     num = den = 0
     for s_ in (seed, seed + 1):
         E = pxeo.Estado(inst, K, "fmax")
@@ -36,11 +50,12 @@ def tight_ratio(inst, K: Kernel, seed: int = 7) -> float:
 
 
 class TS:
-
+    """Assignment state with tool multiplicities and relaxed machine costs."""
     __slots__ = ("m", "n", "T", "cap", "sw", "proc", "tl", "elig", "eligset",
                  "cnt", "usz", "P", "asg", "jobs")
 
     def __init__(self, inst):
+        """Prepare the instance data, eligibility and empty machines."""
         self.m, self.n, self.T = inst["m"], inst["j"], inst["t"]
         self.cap, self.sw, self.proc = inst["cap"], inst["sw"], inst["proc"]
         self.tl = [tuple(sorted(r)) for r in inst["tools"]]
@@ -54,13 +69,17 @@ class TS:
         self.jobs = [[] for _ in range(self.m)]
 
     def c(self, k: int) -> int:
+        """Relaxed cost of machine k: processing plus switch time times (distinct tools - capacity)+.
+        """
         e = self.usz[k] - self.cap[k]
         return self.P[k] + self.sw[k] * e if e > 0 else self.P[k]
 
     def costs(self) -> List[int]:
+        """Relaxed costs of all machines."""
         return [self.c(k) for k in range(self.m)]
 
     def add(self, j: int, k: int):
+        """Assign job j to machine k and update the tool counts."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -73,6 +92,7 @@ class TS:
         self.jobs[k].append(j)
 
     def rem(self, j: int) -> int:
+        """Remove job j from its machine and return that machine."""
         k = self.asg[j]
         cn = self.cnt[k]
         u = 0
@@ -87,6 +107,7 @@ class TS:
         return k
 
     def c_rem(self, j: int, k: int) -> int:
+        """Relaxed cost of machine k after removing job j, without changing the state."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -97,6 +118,7 @@ class TS:
         return P + self.sw[k] * e if e > 0 else P
 
     def c_add(self, j: int, k: int) -> int:
+        """Relaxed cost of machine k after adding job j, without changing the state."""
         cn = self.cnt[k]
         u = 0
         for t in self.tl[j]:
@@ -107,6 +129,7 @@ class TS:
         return P + self.sw[k] * e if e > 0 else P
 
     def load(self, asg: List[int]):
+        """Load a complete assignment."""
         for k in range(self.m):
             self.cnt[k] = [0] * self.T
             self.usz[k] = 0
@@ -117,10 +140,12 @@ class TS:
             self.add(j, k)
 
     def snapshot(self) -> List[int]:
+        """Return a copy of the assignment."""
         return list(self.asg)
 
 
 def build_greedy(st: TS, rng: random.Random, ruido: float = 0.0, key: str = "p") -> None:
+    """Greedy construction on relaxed costs, optionally noisy, by processing time or tool count."""
     st.load([st.elig[j][0] for j in range(st.n)])
     for k in range(st.m):
         st.cnt[k] = [0] * st.T
@@ -144,10 +169,14 @@ def build_greedy(st: TS, rng: random.Random, ruido: float = 0.0, key: str = "p")
 
 
 class _Stop(Exception):
+    """Raised to stop pair_split when its node budget is exhausted."""
     pass
 
 
 def pair_split(st: TS, a: int, b: int, T: int, node_cap: int = PAIR_NODES, cache=None) -> bool:
+    """Repartition the jobs of machines a and b so that both relaxed costs are at most T, by
+    depth-first search with a node cap.
+    """
     J = st.jobs[a] + st.jobs[b]
     n = len(J)
     if n == 0:
@@ -186,10 +215,12 @@ def pair_split(st: TS, a: int, b: int, T: int, node_cap: int = PAIR_NODES, cache
     T2 = 2 * T
 
     def ck(P, u, C, sw):
+        """Relaxed machine cost from processing, distinct tools, capacity and switch time."""
         e = u - C
         return P + sw * e if e > 0 else P
 
     def dfs(i, Pa, ua, Pb, ub):
+        """Assign the i-th job to machine a or b, pruning by the target."""
         nodes[0] += 1
         if nodes[0] > node_cap:
             raise _Stop
@@ -255,6 +286,7 @@ def pair_split(st: TS, a: int, b: int, T: int, node_cap: int = PAIR_NODES, cache
 
 
 def _phi(cost: List[int], T: int) -> int:
+    """Penalty sum of squared excesses of the machine costs over the target T."""
     s = 0
     for c in cost:
         if c > T:
@@ -265,6 +297,9 @@ def _phi(cost: List[int], T: int) -> int:
 
 def descend_target(st: TS, T: int, deadline: float, rng: random.Random,
                    use_pair: bool = True, pair_cap: int = PAIR_NODES, cache=None) -> bool:
+    """Descend on the penalty by relocations, swaps and pair repartitions until every machine meets T
+    or no move improves.
+    """
     cost = st.costs()
     ph = _phi(cost, T)
     guard = 0
@@ -352,6 +387,7 @@ def descend_target(st: TS, T: int, deadline: float, rng: random.Random,
 
 
 def perturb(st: TS, T: int, rng: random.Random):
+    """Move a random job from a machine above the target to an eligible machine."""
     cost = st.costs()
     viol = [k for k in range(st.m) if cost[k] > T]
     if not viol:
@@ -377,12 +413,17 @@ def perturb(st: TS, T: int, rng: random.Random):
 
 
 class Sequencer:
+    """Evaluation of an assignment by sequencing its machines."""
     def __init__(self, inst, K: Kernel, obj: str):
+        """Bind the instance, kernel and objective."""
         self.inst, self.K, self.obj = inst, K, obj
         self.base = pxeo.Estado(inst, K, obj)
         self.memo = {}
 
     def value(self, asg: List[int], exato: bool = False) -> Tuple[int, List[List[int]]]:
+        """Sequence every machine of an assignment (optionally exactly) and return the objective and
+        sequences.
+        """
         m = self.inst["m"]
         parts = [[] for _ in range(m)]
         for j, k in enumerate(asg):
@@ -418,6 +459,9 @@ class Sequencer:
 
 def tight_run(inst, obj: str, seed: int, time_limit: float, shared=None, wid: int = 0, log=None,
               init_asg: Optional[List[int]] = None, K: Optional[Kernel] = None):
+    """Set-guided search: decrease T while the penalty reaches zero, sequence candidate assignments and
+    keep the best evaluated schedule.
+    """
     t0 = time.time()
     deadline = t0 + time_limit
     K = K or Kernel(inst)
@@ -490,6 +534,7 @@ def tight_run(inst, obj: str, seed: int, time_limit: float, shared=None, wid: in
 
 
 def _polish_true(inst, obj, seed, seqs, val, deadline):
+    """Improve a sequenced schedule by the direct sequence search in the remaining time."""
     if time.time() >= deadline:
         return val, seqs
     W = pxeo.Walker(inst, obj, seed)
@@ -504,6 +549,7 @@ def _polish_true(inst, obj, seed, seqs, val, deadline):
 
 
 def _tight_worker(args):
+    """Process entry point of one set-guided worker."""
     path, obj, seed, time_limit, wid, shared, verbose = args
     inst = parse(path)
     log = (lambda s: print(s, flush=True)) if (wid == 0 and verbose) else None
@@ -515,12 +561,14 @@ def _tight_worker(args):
 
 
 class SeededWalker(pxeo.Walker):
-
+    """Direct sequence walker that starts from injected schedules."""
     def __init__(self, inst, obj, seed, K=None, log=None, inject=None):
+        """Create the walker with the schedules to inject."""
         super().__init__(inst, obj, seed, K=K, log=log)
         self.inject = inject or []
 
     def run(self, time_limit=60.0, iters=None, shared=None, wid=0):
+        """Run the direct sequence search starting from the injected schedules."""
         t0 = time.time()
         deadline = t0 + time_limit
         seeds = []
@@ -597,6 +645,9 @@ class SeededWalker(pxeo.Walker):
 
 
 def _hybrid_worker(args):
+    """Hybrid worker: set-guided search for a fraction of the allowance, then direct sequence search
+    from its result.
+    """
     path, obj, seed, time_limit, wid, shared, verbose, frac = args
     inst = parse(path)
     t0 = time.time()
@@ -615,6 +666,7 @@ HYBRID_FRAC = 0.30
 
 
 def decide_mode(path: str, obj: str) -> str:
+    """Return the procedure of an instance and objective: tight, hybrid or classic."""
     if obj != "fmax":
         return "classic"
     inst = parse(path)
@@ -629,6 +681,7 @@ def decide_mode(path: str, obj: str) -> str:
 
 def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int = 0,
                  iters=None, mode: Optional[str] = None, verbose: bool = True):
+    """Run the selected procedure with cooperative workers and return the best result."""
     import multiprocessing as mp
     import npmx
     npmx.build()
@@ -654,6 +707,7 @@ def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int
 
 
 def main(argv=None):
+    """Command-line entry point for a single instance."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="II")
     ap.add_argument("--name", required=True)

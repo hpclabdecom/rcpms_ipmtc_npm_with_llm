@@ -1,3 +1,8 @@
+"""BS-EO: block-structured extremal optimization for RCPMS (sequential core).
+
+Combines the move set of solver_v3 and solver_v4 with fine re-slicing of blocks
+to balance the critical machine with machines that are almost as loaded.
+"""
 import random, time, sys, os, pickle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcpms_core import load_instance
@@ -9,6 +14,9 @@ _v4_candidates = v3.candidates
 
 
 def candidates(cur, fin, idle, rng, wide=False):
+    """Candidate moves of solver_v4 plus fine re-slices that shift a subset of a critical block to a
+    machine with a small finishing-time gap.
+    """
     out = _v4_candidates(cur, fin, idle, rng, wide)
     inst = cur.inst
     m, tax = inst["m"], inst["tax"]

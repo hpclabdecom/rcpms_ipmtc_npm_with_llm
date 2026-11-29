@@ -1,0 +1,51 @@
+{
+ "method": "px-eo6",
+ "fields": {
+  "budget": "PT mean wall-clock per class (Tables 5/7), FULL",
+  "budget_scale": 1.0,
+  "conjunto": "II",
+  "constante": "HYBRID_FRAC",
+  "controle": "NPM/setII/resultados/final_fmax",
+  "escopo": "nossa",
+  "experimento": "confirmacao, a orcamento cheio, da adocao de HYBRID_FRAC=0.45 na varredura de sensibilidade",
+  "instancias": [
+   "ins575_m=6_j=120_t=120_sw=l_dens=s_var=15",
+   "ins579_m=6_j=120_t=120_sw=l_dens=s_var=19",
+   "ins610_m=6_j=120_t=120_sw=h_dens=s_var=10",
+   "ins615_m=6_j=120_t=120_sw=h_dens=s_var=15"
+  ],
+  "limiares_publicados": {
+   "TIGHT_MAX_RATIO": 1.05,
+   "HYBRID_MAX_RATIO": 1.4,
+   "SPARSE_MAX_RATIO": 1.8,
+   "JT_MIN": 6000,
+   "ALPHA0": 0.45
+  },
+  "master_seed": 20260910,
+  "modos": [
+   "hybrid"
+  ],
+  "n_instancias": 4,
+  "nivel": 0.45,
+  "objective": "fmax",
+  "publicado": 0.45,
+  "runs": 10,
+  "seed_rule": "r=(master%100000)+u; walker=10^4*r+w",
+  "startup_correction": "0.0, as in the 480 campaign (campanha_final.py:220)",
+  "workers": 16
+ },
+ "code": {
+  "pxeo.py": "b498ffb190453568",
+  "pxeo2.py": "d48fe5b5666a07b2",
+  "pxeo3.py": "7c1c3bb20f7f0dfc",
+  "pxeo3_tt.py": "c8f206d91480e53e",
+  "pxeo4.py": "cc0700299968452e",
+  "pxeo5.py": "6095f03c463fa72e",
+  "pxeo6.py": "f0d6ae1c203e9b76",
+  "npmx.c": "eadb44c7cfdc0075"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "645364e984b7aaa1"
+}

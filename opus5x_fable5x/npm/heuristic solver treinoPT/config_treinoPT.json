@@ -1,0 +1,111 @@
+{
+ "rotulo": "treinoPT",
+ "descricao": "pxeo6 com os parametros LIDOS DA AMOSTRA relidos nas 48 do PT; as constantes sem registro de proveniencia ficam identicas",
+ "regra_limiares": "ponto medio do intervalo admissivel na amostra",
+ "regra_alpha0": "mediana das inclinacoes (trocas KTNS - z)/|S_k|, sementes (7, 8); validada na nossa amostra (0.4460 contra 0.45 publicado)",
+ "arvore": "NPM/setII_treinoPT",
+ "relidos": {
+  "TIGHT_MAX_RATIO": 1.0555868448960761,
+  "HYBRID_MAX_RATIO": 1.4696720483631274,
+  "SPARSE_MAX_RATIO": 2.0279728951680767,
+  "JT_MIN": 6000.0,
+  "ALPHA0": 0.41843501326259946
+ },
+ "limiares_detalhe": {
+  "TIGHT_MAX_RATIO": {
+   "publicado": 1.05,
+   "intervalo": [
+    1.0075853350189634,
+    1.1035883547731888
+   ],
+   "relido": 1.0555868448960761,
+   "n": 48
+  },
+  "HYBRID_MAX_RATIO": {
+   "publicado": 1.4,
+   "intervalo": [
+    1.1481481481481481,
+    1.7911959485781068
+   ],
+   "relido": 1.4696720483631274,
+   "n": 48
+  },
+  "SPARSE_MAX_RATIO": {
+   "publicado": 1.8,
+   "intervalo": [
+    1.4268656716417911,
+    2.629080118694362
+   ],
+   "relido": 2.0279728951680767,
+   "n": 26
+  },
+  "JT_MIN": {
+   "publicado": 6000.0,
+   "intervalo": [
+    4800,
+    7200
+   ],
+   "relido": 6000.0,
+   "n": 48
+  }
+ },
+ "alpha_detalhe": {
+  "instancias_hybrid": [
+   565,
+   577,
+   580,
+   602,
+   611,
+   618
+  ],
+  "por_instancia": {
+   "565": {
+    "mediana": 0.2857142857142857,
+    "min": 0.05,
+    "max": 0.8888888888888888,
+    "n": 12
+   },
+   "577": {
+    "mediana": 0.4642857142857143,
+    "min": 0.0,
+    "max": 0.7857142857142857,
+    "n": 12
+   },
+   "580": {
+    "mediana": 0.3735632183908046,
+    "min": 0.0,
+    "max": 1.0384615384615385,
+    "n": 12
+   },
+   "602": {
+    "mediana": 0.42857142857142855,
+    "min": 0.0,
+    "max": 0.7272727272727273,
+    "n": 12
+   },
+   "611": {
+    "mediana": 0.37422360248447206,
+    "min": 0.25,
+    "max": 0.8666666666666667,
+    "n": 12
+   },
+   "618": {
+    "mediana": 0.4392857142857143,
+    "min": 0.0,
+    "max": 0.9523809523809523,
+    "n": 12
+   }
+  },
+  "relido": 0.41843501326259946,
+  "n": 72
+ },
+ "hashes": {
+  "pxeo.py": "b498ffb190453568",
+  "pxeo2.py": "c8b5e41ee396f976",
+  "pxeo3.py": "fc4fdc766451cd3a",
+  "pxeo3_tt.py": "c8f206d91480e53e",
+  "pxeo4.py": "f370fec6889fb124",
+  "pxeo5.py": "6095f03c463fa72e",
+  "pxeo6.py": "f0d6ae1c203e9b76"
+ }
+}

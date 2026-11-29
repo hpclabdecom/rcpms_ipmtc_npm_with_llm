@@ -1,3 +1,11 @@
+/*
+ * Compiled kernel of the SSP-NPM solvers, loaded by npmx.py.
+ *
+ * KTNS evaluation of machine sequences, sequence costs under makespan, TFT and tool switches,
+ * best insertion, a local search, and exact single-machine solvers for tool switches and total
+ * flow time (depth-first search with the spanning-tree bound), used as machine subproblems by
+ * the exact method and PX-EO. Tool sets are 128-bit masks.
+ */
 
 
 #include <stdint.h>
@@ -23,6 +31,7 @@ static inline void bclr(bits*a,int t){ if(t<64) a->lo&=~(1ULL<<t); else a->hi&=~
 
 static double now_sec(void){ return (double)clock()/(double)CLOCKS_PER_SEC; }
 
+/* Exported: KTNS insertions before each job of a sequence for a magazine of capacity cap. */
 NPMX_API int ktns_eval(const bits *tools, int T, const int *seq, int n, int cap, int *ins)
 {
     if (n==0) return 0;
@@ -65,6 +74,7 @@ NPMX_API int ktns_eval(const bits *tools, int T, const int *seq, int n, int cap,
     return total;
 }
 
+/* Lower bound on the insertions still needed to complete a partial sequence. */
 static int extra_insertions_lb(const bits *tools, int T, int cap, const int *jobs, int n, const int *seq, int d,
                                bits used, bits Tpref, bits Tall, int zprefix)
 {
@@ -116,6 +126,7 @@ typedef struct {
     int *w;
 } ssp_ctx;
 
+/* Spanning-tree lower bound of Crama et al. on the remaining insertions. */
 static int mst_bound(ssp_ctx *c, int last_pos)
 {
     int n=c->n; int cnt=0; int idx[130];
@@ -134,6 +145,7 @@ static int mst_bound(ssp_ctx *c, int last_pos)
     return tot;
 }
 
+/* Depth-first extension of a partial sequence for the tool-switch problem, with bounds. */
 static void ssp_rec(ssp_ctx *c, int zprefix, bits Tpref)
 {
     if (c->timed_out) return;
@@ -174,6 +186,8 @@ static void ssp_rec(ssp_ctx *c, int zprefix, bits Tpref)
     }
 }
 
+/* Exported: exact minimum tool switches of a job set on one machine within a time limit;
+      returns the value, the sequence and whether optimality was proved. */
 NPMX_API int ssp_exact(const bits *tools, int T, int cap, const int *jobs, int n,
               int ub_in, const int *seq_in, double time_limit, long long node_limit,
               int *seq_out, int *status, long long *nodes_out)
@@ -203,6 +217,7 @@ typedef struct {
     int *ins; int *psorted;
 } tft_ctx;
 
+/* Depth-first extension of a partial sequence for total flow time, with bounds. */
 static void tft_rec(tft_ctx *c, long long cost_prefix, bits Tpref)
 {
     if (c->timed_out) return;
@@ -244,6 +259,7 @@ static void tft_rec(tft_ctx *c, long long cost_prefix, bits Tpref)
     }
 }
 
+/* Exported: exact minimum total flow time of a job set on one machine within a time limit. */
 NPMX_API long long tft_exact(const bits *tools, int T, int cap, int sw, const int *p, const int *jobs, int n,
                     long long ub_in, const int *seq_in, double time_limit, long long node_limit,
                     int *seq_out, int *status, long long *nodes_out)
@@ -261,6 +277,7 @@ NPMX_API long long tft_exact(const bits *tools, int T, int cap, int sw, const in
     long long r=c.ub; free(c.seq); free(c.best); free(c.ins); return r;
 }
 
+/* Exported: cost of a sequence under objective obj (0 tool switches, 1 completion time, 2 total flow time). */
 NPMX_API long long seq_cost(const bits *tools, int T, const int *seq, int n, int cap, int sw, const int *p, int obj)
 {
     if (n==0) return 0;
@@ -273,6 +290,7 @@ NPMX_API long long seq_cost(const bits *tools, int T, const int *seq, int n, int
     free(ins); return r;
 }
 
+/* Exported: best position to insert a job into a sequence under objective obj. */
 NPMX_API long long best_insertion(const bits *tools, int T, const int *seq, int n, int cap, int sw, const int *p, int obj,
                          int job, int *pos_out)
 {
@@ -286,6 +304,8 @@ NPMX_API long long best_insertion(const bits *tools, int T, const int *seq, int 
     free(tmp); *pos_out=bpos; return best;
 }
 
+/* Exported: first-improvement local search of one machine sequence over relocations of blocks of one
+   to three jobs and inversions of subsequences. */
 NPMX_API long long local_search_seq(const bits *tools, int T, int *seq, int n, int cap, int sw, const int *p, int obj, int max_iter)
 {
     if (n<3) return seq_cost(tools,T,seq,n,cap,sw,p,obj);

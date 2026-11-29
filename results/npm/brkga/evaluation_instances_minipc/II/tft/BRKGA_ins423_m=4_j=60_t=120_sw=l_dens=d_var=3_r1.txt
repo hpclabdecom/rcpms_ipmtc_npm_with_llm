@@ -1,0 +1,67 @@
+29804 1555 933 29804 718.782 702 41064 37367 0.0030148 0.005445 0.0535209 32.4886 43.3508 250.425
+4.09335 2.39548 4.35351 3.59941 4.33938 3.70193 4.67993 2.4473 1.93198 4.98561 2.31392 2.22802 4.95368 3.03392 2.77406 4.78172 1.46008 3.67146 1.72139 1.14079 4.47824 4.33912 1.86559 1.63757 4.61964 4.40145 2.67606 3.21304 2.90198 2.34083 3.3749 4.99382 4.11057 4.00875 3.32455 1.6269 2.5027 1.49162 4.07656 1.3214 3.00603 3.51617 4.13533 1.63021 3.54479 1.82329 3.70061 2.5006 2.30522 2.94614 2.49444 3.91819 1.22276 4.43463 3.02251 3.98448 4.73866 3.46769 4.20451 4.95365 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 1555
+
+Tempo de execução: 718.782 segundos 
+
+
+Melhor geração: 702
+
+Solução inicial: 41064
+Makespan ao final da 1ª geração: 37367
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.0030148
+Número melhorias: 3725
+Melhora média: 32.4886
+Execuções: 9303
+EFB
+Tempo médio: 0.005445
+Número melhorias: 2192
+Melhora média: 43.3508
+Execuções: 9272
+ONB
+Tempo médio: 0.0535209
+Número melhorias: 7071
+Melhora média: 250.425
+Execuções: 9262
+
+Melhor solução
+Máquina 1: 19 52 39 16 37 35 43 23 18 45 22 8 
+Trocas: 165
+25 14 14 14 12 13 13 16 20 15 16 18 
+Tempo de processamento: 716
+Máquina 2: 11 48 10 29 1 7 50 47 36 26 14 28 49 
+Trocas: 179
+30 13 11 9 15 10 15 19 17 17 18 19 16 
+Tempo de processamento: 800
+Máquina 3: 40 54 13 27 34 30 57 41 44 3 17 46 5 51 55 
+Trocas: 224
+35 13 14 13 13 12 11 12 17 18 17 19 20 24 21 
+Tempo de processamento: 985
+Máquina 4: 33 38 0 32 42 58 21 4 2 25 53 20 24 6 56 15 59 12 9 31 
+Trocas: 365
+40 6 15 16 16 18 19 19 19 23 22 22 20 22 20 20 20 22 24 22 
+Tempo de processamento: 1555
+Total de gerações: 1000
+Total de trocas: 933
+Total Flow Time 29804
+Soma do completion time 4056

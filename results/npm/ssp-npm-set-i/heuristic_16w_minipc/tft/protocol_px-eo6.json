@@ -1,0 +1,30 @@
+{
+ "method": "px-eo6",
+ "fields": {
+  "budget": "PT mean wall-clock per class (Tables 5/7)",
+  "budget_setI": "PT mean wall-clock per group (Tables 4/6)",
+  "conjunto": "I",
+  "jt_min": 6000,
+  "master_seed": 20260910,
+  "objective": "tft",
+  "seed_rule": "r=(master%100000)+u; walker=10^4*r+w",
+  "select": "todas",
+  "sparse_max_ratio": 1.8,
+  "startup_correction": "measured per machine at campaign start",
+  "workers": 16
+ },
+ "code": {
+  "pxeo.py": "b498ffb190453568",
+  "pxeo2.py": "d48fe5b5666a07b2",
+  "pxeo3.py": "7c1c3bb20f7f0dfc",
+  "pxeo3_tt.py": "c8f206d91480e53e",
+  "pxeo4.py": "cc0700299968452e",
+  "pxeo6.py": "f0d6ae1c203e9b76",
+  "npmx.c": "eadb44c7cfdc0075",
+  "campanha_setII.py": "d9ff6967386a1506"
+ },
+ "git": "143abcbb1ec2",
+ "python": "3.14.7",
+ "platform": "Windows AMD64",
+ "hash": "798286e4c6a8cbee"
+}

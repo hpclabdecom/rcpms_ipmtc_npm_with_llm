@@ -1,0 +1,24 @@
+{
+ "method": "exato/calmels2022a",
+ "fields": {
+  "instances": "calmels_pt_brkga_git/MIP_SSP-NPM_instances, groups 02-05-10,02-05-15,02-10-10,02-10-15,02-15-15,03-15-15,03-25-15",
+  "kernel_time": 30.0,
+  "objective": "fmax",
+  "por_processo": 20,
+  "time_limit_wall_s": 3600.0,
+  "ub_source": "best of 3 PX-EO runs of 10 s, same processes",
+  "workers": 16
+ },
+ "code": {
+  "campanha_exata_calmels2022a.py": "f660eed4aac273a6",
+  "exato16.py": "7e707793576a0ced",
+  "particao_exata.py": "6b21da1398d9dd60",
+  "npmx.c": "20308a31c22324d8",
+  "fable_eval.py": "88c13160baa5c93c",
+  "pxeo6.py": "360fa422cf603980"
+ },
+ "git": "unavailable",
+ "python": "3.14.5",
+ "platform": "Windows AMD64",
+ "hash": "78b719258373cfed"
+}

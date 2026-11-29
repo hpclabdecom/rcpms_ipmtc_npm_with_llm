@@ -1,29 +1,19 @@
-# Evaluation instances (the held-out 10 % samples of the hardware campaign)
+# Evaluation samples of the hardware control
 
-The hardware experiment (`hardware_experiments/README.md`) runs the PT of the authors on the machine of each of our campaigns, on a 10 % sample of the RCPMS-II and IPMTC-II benchmarks. That sample is drawn here, with the stratification of our calibration samples, from the instances that belong to **neither** calibration sample (ours, `calibration_instances/<problem>/ours`, nor the PT authors', `calibration_instances/<problem>/pt`): no instance that any method inspected before its campaign enters the comparison. The instance files are byte-identical copies of the originals in `calmels_pt_git/`; the manifests are what every script reads.
+The reference methods were re-run on the machines of our campaigns over these samples, drawn with seed 20261015 before the runs.
 
-## Layout
+| folder | instances | rule | used by |
+|---|---|---|---|
+| `rcpms/` | 18 of 180 RCPMS-II | stratified as our development subset, from the instances outside both calibration subsets | PT on the mini-PC |
+| `ipmtc/` | 144 of 1,440 IPMTC-II | idem | PT on the Xeon |
+| `npm/ssp-npm-set-ii/` | 48 of 480 SSP-NPM-II | two per cell of the factorial design, outside our development subset | BRKGA+VND on the mini-PC |
+| `npm/ssp-npm-set-i/` | 16 of 160 SSP-NPM-I | two per group, outside the 16 instances of the adaptation check | BRKGA+VND on the mini-PC |
 
-```
-rcpms/                 18 of 180 RCPMS-II      manifest_rcpms.csv
-ipmtc/                 144 of 1440 IPMTC-II    manifest_ipmtc.csv
-make_evaluation_split.py   draws (default) / checks (--check) the two samples
-COMPOSITION.md             population, excluded and drawn instances per cell, written by the draw
-```
-
-## Rule (seed 20261015, fixed before the draw)
-
-* **Exclusion.** The union of the two calibration samples is removed from the population first: 34 of 180 RCPMS-II instances (ours 18 + PT 18, overlap 2), and 273 of 1440 IPMTC-II (144 + 144, overlap 15).
-* **RCPMS-II and IPMTC-II** (`draw_cells`, the rule of `calibration_instances/make_training_split.py` applied to the remaining population): cells are `(job size, δ band)` with the drivers' bands; every non-empty cell gets at least one instance; the remaining slots are distributed proportionally to the unallocated mass of each cell (largest remainder, then larger cell) so that the total is exactly 10 % of the full set; inside a cell the draw is uniform without replacement under `random.Random(20261015)`. Three RCPMS-II cells (50/mid, 100/low, 100/mid: 1, 1 and 2 instances) are entirely inside the calibration samples and therefore have no evaluation instance.
-
-The manifests have the columns of the corresponding calibration manifests (`stem, n, m, l, C, delta, band, source` for RCPMS/IPMTC) plus `role = evaluation`; `source` is relative to `calmels_pt_git/`.
-
-## Commands
+Each folder holds the instance files (copies of the originals in `calmels_pt_brkga_git/`) and a manifest whose `source` column gives the original path. `COMPOSITION.md` lists population, exclusions and draws per cell for RCPMS-II and IPMTC-II.
 
 ```bash
 cd evaluation_instances
-python make_evaluation_split.py --check     # redraws from the seed; compares with the manifests, the files and the exclusion (5 s)
-python make_evaluation_split.py             # rewrites the two folders, the manifests and COMPOSITION.md
+python make_evaluation_split.py --check     # redraws RCPMS-II, IPMTC-II and SSP-NPM-II from the seed and compares
 ```
 
-Readers: `hardware_experiments/pt_reference/run_pt.py --sample evaluation` (default), `rcpms_final_campaign.py --select evaluation`, `ipmtc_final_campaign.py --select evaluation`, and the analysis scripts `parse_pt_logs.py` / `analyze_hardware.py` (`--sample evaluation`, default).
+The SSP-NPM-I sample is drawn and checked by `hardware_experiments/brkga_reference/run_brkga.py`.

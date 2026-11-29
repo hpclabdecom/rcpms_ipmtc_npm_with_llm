@@ -1,3 +1,13 @@
+"""Exact method for SSP-NPM-I with parallel subtrees (the campaign solver of the paper).
+
+Extends particao_exata.Particao with incremental bitmask memoization of machine
+bounds, the minimum switch count over machines by dynamic programming over the
+minimum-union tables, and the assignment bound for TFT. The search tree is split at a
+fixed depth into prefixes that worker processes solve independently from a common
+upper bound (initial incumbents from PX-EO). An instance is proved optimal when every
+prefix closes without timeout and every machine optimum at the leaves is proved.
+Results are appended to results/npm/ssp-npm-set-i/.../setI_<objective>.jsonl.
+"""
 from __future__ import annotations
 import argparse, glob, json, os, sys, time
 
@@ -23,18 +33,24 @@ BIG = 10 ** 6
 
 
 class ParticaoRapida(Particao):
-
+    """Branch-and-bound of the campaign: Particao with incremental bounds and prefix decomposition.
+    """
     def zstar(self, k, S):
+        """Machine tool-switch optimum; records whether any leaf remains unproven."""
         r = Particao.zstar(self, k, S)
         if not r[2]: self.unproven_leaf = True
         return r
 
     def tftstar(self, k, S):
+        """Machine total-flow-time optimum; records whether any leaf remains unproven."""
         r = Particao.tftstar(self, k, S)
         if not r[2]: self.unproven_leaf = True
         return r
 
     def _prep_troca(self):
+        """Precompute per machine the cumulative switch bound h_k(i) for i jobs from the minimum-union
+        table.
+        """
         g = self._min_union_tables()
         self._h = []
         for k in range(self.m):
@@ -50,6 +66,9 @@ class ParticaoRapida(Particao):
         self._memo_troca = {}
 
     def troca_min(self, conta):
+        """Least total switch bound over the ways to complete the machine job counts (dynamic program,
+        memoized).
+        """
         if any(h is None for h in self._h): return 0
         v = self._memo_troca.get(conta)
         if v is not None: return v
@@ -69,6 +88,7 @@ class ParticaoRapida(Particao):
         return v
 
     def prepara(self):
+        """Initialize the bitmasks and memo tables of the incremental bounds."""
         n, m = self.n, self.m
         self._mask = [0] * m
         self._memo_lbm = getattr(self, '_memo_persistente', None)
@@ -86,6 +106,7 @@ class ParticaoRapida(Particao):
         self._W = C0.copy()
 
     def _lbm(self, k, S, U):
+        """Memoized machine lower bound keyed by the job bitmask."""
         key = (k, self._mask[k])
         v = self._memo_lbm.get(key)
         if v is None:
@@ -93,6 +114,7 @@ class ParticaoRapida(Particao):
         return v
 
     def _abel(self, k, nS):
+        """Memoized positional switch bound for a job count."""
         key = (k, nS)
         v = self._memo_abel.get(key)
         if v is None:
@@ -100,6 +122,9 @@ class ParticaoRapida(Particao):
         return v
 
     def bound(self, parts, U, P):
+        """Lower bound of a partial assignment; for TFT uses the linear assignment bound with the
+        switch terms.
+        """
         if self.obj != "tft" or self._C0 is None:
             return Particao.bound(self, parts, U, P)
         rows, cols = linear_sum_assignment(self._W)
@@ -115,6 +140,7 @@ class ParticaoRapida(Particao):
         return proc + troca
 
     def _rec(self, d, order, parts, U, P):
+        """Depth-first assignment with incremental bitmasks and pruning."""
         if self.timed_out: return
         self.nodes += 1
         if (self.nodes & 1023) == 0 and time.time() > self.deadline:
@@ -142,6 +168,8 @@ class ParticaoRapida(Particao):
             if self.timed_out: return
 
     def resolve_prefixo(self, ub, time_limit, prefixo, deadline=None):
+        """Solve the subtree below a fixed assignment prefix from an upper bound until a deadline.
+        """
         self.prepara()
         order = sorted(range(self.n), key=lambda j: -len(self.tools[j]))
         self.deadline = deadline if deadline is not None else time.time() + time_limit
@@ -160,6 +188,7 @@ class ParticaoRapida(Particao):
 
 
 def prefixos(inst, obj, d0):
+    """Enumerate the assignment prefixes of depth d0 that split the search tree."""
     m = inst["m"]; tools = inst["tools"]; cap = inst["cap"]
     order = sorted(range(inst["j"]), key=lambda j: -len(tools[j]))
     out = [[]]
@@ -176,6 +205,7 @@ _CACHE = {}
 
 
 def _trab(args):
+    """Worker: solve one prefix and return its best value, solution, proof flag and node count."""
     caminho, obj, kt, ub, fim, pref, ct = args
     inst = parse(caminho)
     P = ParticaoRapida(inst, obj, kt); P.cota_trocas = ct
@@ -187,11 +217,15 @@ def _trab(args):
 
 
 def carrega_ub(obj):
+    """Read the stored upper bounds of an objective."""
     p = os.path.join(RESULTS, f"setI_ub_{obj}.json")
     return {int(k): v for k, v in json.load(open(p)).items()} if os.path.exists(p) else {}
 
 
 def melhor_publicado(obj):
+    """Read the best values reported in the BRKGA+VND repository per Set-I instance, used only for
+    display.
+    """
     import csv as _csv, re as _re
     from paths import BRKGA_CSV as p
     if not os.path.exists(p): return {}
@@ -205,6 +239,7 @@ def melhor_publicado(obj):
 
 
 def exatos(obj):
+    """Read the instances already proved under an objective from the results files."""
     out = {}
     for p in sorted(glob.glob(os.path.join(RESULTS, f"setI_{obj}.jsonl")) +
                     glob.glob(os.path.join(RESULTS, f"setI_{obj}_*.jsonl"))):
@@ -220,6 +255,9 @@ def exatos(obj):
 
 
 def main():
+    """Command-line entry point: select instances, distribute the prefixes over workers and record
+    proofs.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--obj", default="tft", choices=["tft", "fmax", "ts"])
     ap.add_argument("--ids", default="abertas",

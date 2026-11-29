@@ -68,6 +68,7 @@ print("RESULT %s %s %s" % (val, round(wall, 1), detectado), flush=True)
 
 
 def _setup():
+    """Import the campaign driver and return its helpers."""
     p = str(HERE)
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -80,11 +81,14 @@ def _setup():
 
 
 def alvos() -> List[int]:
+    """Return the instance numbers of our development subset."""
     with MANIFEST.open(encoding="utf-8") as h:
         return sorted({int(r["num"]) for r in csv.DictReader(h)})
 
 
 def detectados(nm, A, obj) -> Dict[int, str]:
+    """Return the procedure the detector selects for each development instance under an objective.
+    """
     sys.path.insert(0, str(HERE))
     import pxeo6
     from paths import INST_II
@@ -92,6 +96,7 @@ def detectados(nm, A, obj) -> Dict[int, str]:
 
 
 def campanha(obj: str, nome: str, u: int) -> Optional[dict]:
+    """Return the campaign record of an (instance, run), or None."""
     f = CAMPANHA[obj] / f"px-eo6_{nome[:-4]}_r{u}.json"
     if not f.exists():
         return None
@@ -102,14 +107,19 @@ def campanha(obj: str, nome: str, u: int) -> Optional[dict]:
 
 
 def arquivo(obj: str, modo: str, nome: str, u: int) -> Path:
+    """Return the record path of a forced-procedure run."""
     return SAIDA / obj / modo / f"px-eo6_{nome[:-4]}_r{u}.json"
 
 
 def objetivos(obj: str):
+    """Expand 'both' into the two objectives."""
     return ("fmax", "tft") if obj == "both" else (obj,)
 
 
 def tarefas(obj: str, runs: int, arms: str, nm, A):
+    """List the forced-procedure runs: every procedure the detector did not select, per instance and
+    run.
+    """
     det = detectados(nm, A, obj)
     use = [m for m in MODOS[obj] if not arms or m in arms.split(",")]
     out = []
@@ -122,6 +132,7 @@ def tarefas(obj: str, runs: int, arms: str, nm, A):
 
 
 def preflight(a) -> int:
+    """Check inputs and print the plan without running."""
     CF, semente_run, nm = _setup()
     A = alvos()
     ok = True
@@ -145,6 +156,7 @@ def preflight(a) -> int:
 
 
 def roda(a) -> int:
+    """Run the pending forced-procedure runs with the campaign protocol."""
     CF, semente_run, nm = _setup()
     A = alvos()
     for obj in objetivos(a.obj):
@@ -178,6 +190,7 @@ def roda(a) -> int:
 
 
 def _sinais(pos: int, neg: int) -> float:
+    """Exact two-sided sign test p-value."""
     import math
     n = pos + neg
     if n == 0:
@@ -187,6 +200,7 @@ def _sinais(pos: int, neg: int) -> float:
 
 
 def _boot(xs, reps=10000, seed=20260910):
+    """Percentile bootstrap 95% interval of a mean."""
     import random
     if len(xs) < 2:
         return float("nan"), float("nan")
@@ -200,6 +214,7 @@ def _resumo(obj: str, linhas: List[dict], A: List[int]) -> List[dict]:
     procedure on all the instances, with difference 0 where it is the detector's choice. Counts and sign test per run
     (pior/igual/melhor, p_sinal) and per instance, by the sign of its mean paired difference (inst_*, p_sinal_inst)."""
     def linha(d, m, ds, L):
+        """Build one summary row for a pair of procedures."""
         mu = sum(ds) / len(ds); lo, hi = _boot(ds)
         pos, ig, neg = (sum(int(r[k]) for r in L) for k in ("pior", "igual", "melhor"))
         ip, im = sum(1 for x in ds if x > 0), sum(1 for x in ds if x < 0)
@@ -220,6 +235,7 @@ def _resumo(obj: str, linhas: List[dict], A: List[int]) -> List[dict]:
 
 
 def _mostra_e_grava(obj: str, resumo: List[dict]) -> None:
+    """Print the summary and write it to CSV."""
     print(f"\n  {'detectado -> forcado':<28}{'inst':>5}{'runs':>6}{'mean dif%':>11}{'95% CI':>22}{'runs +/=/-':>12}{'inst +/=/-':>12}{'p inst':>9}")
     for r in resumo:
         ci = f"[{r['ic95_inf']:+.3f}, {r['ic95_sup']:+.3f}]"
@@ -247,6 +263,8 @@ def resumo_csv(a) -> int:
 
 
 def relatorio(a) -> int:
+    """Pair every forced run with the campaign run of the same instance and seed and write the tables.
+    """
     CF, semente_run, nm = _setup()
     A = alvos()
     for obj in objetivos(a.obj):
@@ -290,6 +308,7 @@ def relatorio(a) -> int:
 
 
 def main(argv=None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--preflight", action="store_true")
     ap.add_argument("--roda", action="store_true")

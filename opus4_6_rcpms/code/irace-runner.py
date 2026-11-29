@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""irace target runner of GRASP-PT/AC: solve one instance with the candidate configuration and print
+the makespan.
+"""
 from __future__ import annotations
 
 import sys
@@ -14,6 +17,7 @@ MAX_TIME_BENCHMARK: float = float(os.environ.get("RCPMS_BENCHMARK_TIME", 272.0))
 
 
 def _import_solver():
+    """Import grasp_pt_rcpms.py from this folder."""
     import importlib.util
     if "grasp_pt_rcpms" in sys.modules:
         return sys.modules["grasp_pt_rcpms"]
@@ -25,6 +29,7 @@ def _import_solver():
 
 
 def _parse_irace_argv(argv: list[str]) -> tuple[str, int, dict]:
+    """Parse the instance, seed and candidate parameters from the irace command line."""
     flag_start = None
     for i, a in enumerate(argv):
         if a.startswith("--"):
@@ -59,6 +64,7 @@ def _parse_irace_argv(argv: list[str]) -> tuple[str, int, dict]:
 
 
 def _parse_args_file(args_file: str, instance: str) -> tuple[str, int, dict]:
+    """Parse the instance, seed and parameters from an arguments file."""
     path = Path(args_file)
     if not path.exists():
         raise FileNotFoundError(f"Arquivo de args nao encontrado: {args_file}")
@@ -87,6 +93,7 @@ def _parse_args_file(args_file: str, instance: str) -> tuple[str, int, dict]:
 
 def _run_solver(instance: str, seed: int, hyperparams: dict,
                 max_time: float = MAX_TIME_TUNING):
+    """Run the solver once within the time limit and return the best schedule and makespan."""
     solver = _import_solver()
     inst   = solver.load_instance(instance)
 
@@ -130,6 +137,7 @@ def _run_solver(instance: str, seed: int, hyperparams: dict,
 
 def _save_log(solver, inst: dict, best_sol, best_ms: int,
               instance_path: str, out_dir: str = "resultados") -> str:
+    """Write the schedule of a run in the PT result format."""
     instance_name = Path(instance_path).stem
 
     Path(out_dir).mkdir(parents=True, exist_ok=True)
@@ -175,6 +183,7 @@ def _save_log(solver, inst: dict, best_sol, best_ms: int,
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run GRASP-PT/AC once and print the makespan for irace."""
     args = list(sys.argv[1:] if argv is None else argv)
 
     if len(args) >= 2 and args[0] == "--args-file":

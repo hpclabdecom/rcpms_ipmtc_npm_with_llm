@@ -1,0 +1,49 @@
+{
+ "format": "ssp-npm-i/1",
+ "conjunto": "I",
+ "instance": "ins9_m=2_j=10_t=10_var=9.csv",
+ "run": 5,
+ "objective": "fmax",
+ "value": 30,
+ "all": {
+  "ts": 6,
+  "tft": 180,
+  "fmax": 30
+ },
+ "sequence": [
+  [
+   0,
+   7,
+   3,
+   2
+  ],
+  [
+   8,
+   4,
+   6,
+   5,
+   1,
+   9
+  ]
+ ],
+ "requested_budget": 29.28,
+ "budget_passed": 27.35,
+ "startup_correction": 1.93,
+ "wall_seconds": 28.25,
+ "overrun_pct": -3.523,
+ "workers": 16,
+ "seed": 60915,
+ "master_seed": 20260910,
+ "walker_seed_rule": "10^4*r+w",
+ "evals": 0,
+ "mode": "tight",
+ "algo": "px-eo6",
+ "motor": "pxeo6",
+ "protocol_hash": "75e7d82d0c2bc815",
+ "classe": [
+  2,
+  10,
+  10
+ ],
+ "finished_at": "2026-09-15 12:10:44"
+}

@@ -1,0 +1,75 @@
+5470 195 210 5470 563.516 999 9980 8024 0.00194239 0.0216739 0.0141199 71.7447 66.5311 17.8318
+1.8462 5.00964 5.01653 4.65674 2.30394 2.05657 4.33287 3.40965 6.62416 4.99513 5.32827 5.79079 6.02059 1.08862 4.18419 3.92809 5.11924 1.04409 6.77958 2.05696 6.99085 3.20188 4.449 5.96754 3.68666 2.79345 5.10737 5.57304 4.00051 5.55304 3.72744 5.80897 4.09909 2.1664 3.02931 6.99773 1.72924 4.77559 6.29559 4.02621 6.04681 6.52348 2.27385 3.30105 1.89254 3.63896 6.56962 5.05736 2.72325 5.86128 3.00397 4.80939 1.23085 4.24142 2.77781 5.2599 1.2176 6.102 3.5736 5.15187 6.34041 2.61995 3.05244 3.73954 1.73144 6.46779 5.75525 2.1181 5.6704 5.15238 4.64707 6.46158 1.23482 5.53253 6.01122 3.0961 3.39697 4.34186 2.14168 6.08169 
+Parametros do Algoritmo
+Tamanho da população: 800
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 80
+Máquinas: 6
+Ferramentas: 120
+
+
+Makespan: 195
+
+Tempo de execução: 563.516 segundos 
+
+
+Melhor geração: 999
+
+Solução inicial: 9980
+Makespan ao final da 1ª geração: 8024
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00194239
+Número melhorias: 3592
+Melhora média: 71.7447
+Execuções: 13208
+EFB
+Tempo médio: 0.0216739
+Número melhorias: 6805
+Melhora média: 66.5311
+Execuções: 13085
+ONB
+Tempo médio: 0.0141199
+Número melhorias: 4411
+Melhora média: 17.8318
+Execuções: 12811
+
+Melhor solução
+Máquina 1: 17 13 56 52 72 36 64 0 44 
+Trocas: 33
+45 0 0 2 7 5 7 5 7 
+Tempo de processamento: 171
+Máquina 2: 5 19 67 78 33 42 4 61 48 54 25 
+Trocas: 37
+50 0 0 0 0 6 6 6 7 6 6 
+Tempo de processamento: 186
+Máquina 3: 50 34 62 75 21 43 76 7 58 45 24 30 63 15 
+Trocas: 38
+55 0 0 0 0 1 4 4 5 4 4 5 4 7 
+Tempo de processamento: 190
+Máquina 4: 28 39 32 14 53 6 77 22 70 3 37 51 9 
+Trocas: 34
+60 0 0 0 0 2 3 7 5 5 4 5 3 
+Tempo de processamento: 183
+Máquina 5: 1 2 47 26 16 59 69 55 10 73 29 27 68 66 11 31 49 23 
+Trocas: 36
+65 0 0 0 0 0 0 1 3 4 4 3 4 4 5 2 2 4 
+Tempo de processamento: 195
+Máquina 6: 74 12 40 79 57 38 60 71 65 41 46 8 18 20 35 
+Trocas: 32
+70 0 0 0 0 0 0 4 4 6 4 4 2 4 4 
+Tempo de processamento: 192
+Total de gerações: 1000
+Total de trocas: 210
+Total Flow Time 5470
+Soma do completion time 1117

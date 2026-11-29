@@ -1,3 +1,12 @@
+"""PX-EO, layer 1: direct sequence search for SSP-NPM (the procedure called 'classic').
+
+Cooperative extremal optimization over explicit machine sequences evaluated by the
+compiled KTNS kernel: relocations and swaps between machines with best-insertion
+sequencing, descent on the decreasing vector of machine costs (makespan) or on their
+sum (TFT, TS), rank-based perturbations (exponent TAU), moves of clusters of
+similar jobs, and bounded exact machine subproblems. The later layers (pxeo2 to
+pxeo6) reuse this state and walker.
+"""
 from __future__ import annotations
 import argparse, glob, json, math, os, random, sys, time
 from typing import Dict, FrozenSet, List, Optional, Tuple
@@ -13,8 +22,9 @@ NODE_CAP = 60000
 
 
 class Estado:
-
+    """Search state: machine sequences, their evaluated costs and the job assignment."""
     def __init__(self, inst, K: Kernel, obj: str):
+        """Bind the instance, kernel and objective and prepare eligibility and memo tables."""
         self.inst, self.K, self.obj = inst, K, obj
         self.m, self.n = inst["m"], inst["j"]
         self.cap, self.sw, self.proc, self.tools = inst["cap"], inst["sw"], inst["proc"], inst["tools"]
@@ -25,14 +35,17 @@ class Estado:
         self.memo: Dict[Tuple[int, FrozenSet[int]], Tuple[int, List[int], bool]] = {}
 
     def total(self) -> int:
+        """Objective value: largest machine cost (makespan) or sum of machine costs (TFT, TS)."""
         return max(self.cost) if self.obj == "fmax" else sum(self.cost)
 
     def vetor(self) -> Tuple:
+        """Comparison key: decreasing cost vector for makespan, the sum otherwise."""
         if self.obj == "fmax":
             return tuple(sorted(self.cost, reverse=True))
         return (sum(self.cost),)
 
     def cota_uniao(self, k: int, S) -> int:
+        """Union lower bound of a job set on machine k under the current objective."""
         U = set().union(*(self.tools[j] for j in S)) if S else set()
         z = max(0, len(U) - self.cap[k])
         if self.obj == "ts": return z
@@ -41,15 +54,20 @@ class Estado:
         return sum((n - i) * ps[i] for i in range(n)) + self.sw[k] * z
 
     def set_seq(self, k: int, seq: List[int]):
+        """Set the sequence of machine k and update its cost and the assignment."""
         self.seqs[k] = list(seq)
         self.cost[k] = self.K.seq_cost(seq, k, self.obj) if seq else 0
         for j in seq: self.assign[j] = k
 
     def marginal(self, k: int, j: int) -> int:
+        """Cost reduction of machine k when job j is removed."""
         seq = [x for x in self.seqs[k] if x != j]
         return self.cost[k] - (self.K.seq_cost(seq, k, self.obj) if seq else 0)
 
     def exato_maquina(self, k: int, time_limit: float = 0.5, node_cap: int = NODE_CAP) -> bool:
+        """Re-sequence machine k exactly (bounded nodes and time, memoized by job set) and keep the
+        result if it improves.
+        """
         S = self.seqs[k]
         if len(S) < 3: return False
         key = (k, frozenset(S)); r = self.memo.get(key)
@@ -67,12 +85,14 @@ class Estado:
         return False
 
     def copy(self) -> "Estado":
+        """Return an independent copy of the state."""
         e = Estado.__new__(Estado)
         e.__dict__.update(self.__dict__)
         e.seqs = [list(s) for s in self.seqs]; e.cost = list(self.cost); e.assign = list(self.assign)
         return e
 
     def check(self):
+        """Assert that every job is assigned once to a machine whose magazine can hold its tools."""
         seen = sorted(j for s in self.seqs for j in s)
         assert seen == list(range(self.n)), "cobertura"
         for k, s in enumerate(self.seqs):
@@ -81,6 +101,9 @@ class Estado:
 
 
 def construir_afinidade(E: Estado, rng: random.Random, ruido: float = 0.0) -> Estado:
+    """Construction by tool affinity: assign jobs in decreasing tool count to the machine with the
+    smallest union growth.
+    """
     E = E.copy(); parts = [[] for _ in range(E.m)]
     U = [set() for _ in range(E.m)]; P = [0] * E.m
     order = sorted(range(E.n), key=lambda j: (-len(E.tools[j]), rng.random()))
@@ -103,6 +126,7 @@ def construir_afinidade(E: Estado, rng: random.Random, ruido: float = 0.0) -> Es
 
 
 def seq_afinidade(E: Estado, k: int, S: List[int]) -> List[int]:
+    """Order a job set: shortest processing time for TFT, greedy tool overlap otherwise."""
     if not S: return []
     if E.obj == "tft":
         return sorted(S, key=lambda j: E.proc[k][j])
@@ -114,6 +138,7 @@ def seq_afinidade(E: Estado, k: int, S: List[int]) -> List[int]:
 
 
 def construir_lpt(E: Estado, rng: random.Random) -> Estado:
+    """Construction by longest processing time with best insertion."""
     E = E.copy()
     for k in range(E.m): E.set_seq(k, [])
     order = sorted(range(E.n), key=lambda j: (-min(E.proc[k][j] for k in E.elig[j]), rng.random()))
@@ -129,6 +154,7 @@ def construir_lpt(E: Estado, rng: random.Random) -> Estado:
 
 
 def construir_concentrada(E: Estado, rng: random.Random) -> Estado:
+    """Construction that concentrates jobs on the larger machines first."""
     E = E.copy()
     for k in range(E.m): E.set_seq(k, [])
     order = sorted(range(E.n), key=lambda j: rng.random())
@@ -142,7 +168,9 @@ def construir_concentrada(E: Estado, rng: random.Random) -> Estado:
 
 
 class Walker:
+    """One cooperative worker of the direct sequence search."""
     def __init__(self, inst, obj: str, seed: int, K: Optional[Kernel] = None, log=None):
+        """Create the worker with its random stream, kernel and base state."""
         self.inst, self.obj = inst, obj
         self.rng = random.Random(seed)
         self.K = K or Kernel(inst)
@@ -152,6 +180,8 @@ class Walker:
         self.evals = 0
 
     def realoca(self, E: Estado, j: int, k2: int) -> Optional[Tuple[Tuple, int, List[int], int, List[int]]]:
+        """Evaluate the relocation of job j to machine k2 with best insertion; return the move or None.
+        """
         k1 = E.assign[j]
         if k2 == k1 or k2 not in E.elig[j]: return None
         seq1 = [x for x in E.seqs[k1] if x != j]
@@ -164,10 +194,14 @@ class Walker:
         return vec, k1, seq1, k2, seq2
 
     def aplica(self, E: Estado, mv):
+        """Apply a relocation or swap move."""
         _, k1, seq1, k2, seq2 = mv
         E.set_seq(k1, seq1); E.set_seq(k2, seq2)
 
     def troca(self, E: Estado, j: int, j2: int):
+        """Evaluate the swap of jobs j and j2 between their machines with best insertion; return the
+        move or None.
+        """
         k1, k2 = E.assign[j], E.assign[j2]
         if k1 == k2 or k2 not in E.elig[j] or k1 not in E.elig[j2]: return None
         s1 = [x for x in E.seqs[k1] if x != j]; s2 = [x for x in E.seqs[k2] if x != j2]
@@ -179,6 +213,9 @@ class Walker:
         return vec, k1, s1, k2, s2
 
     def polish(self, E: Estado, deadline: float, max_rounds: int = 200) -> Estado:
+        """Descent over relocations and swaps until no move improves the comparison key or the deadline
+        passes.
+        """
         rounds = 0
         while rounds < max_rounds and time.time() < deadline:
             rounds += 1; cur = E.vetor(); improved = False
@@ -210,9 +247,13 @@ class Walker:
         return E
 
     def rank_pick(self, n: int) -> int:
+        """Draw a rank in [0, n) biased towards the top by the exponent TAU."""
         return min(n - 1, int(n * (self.rng.random() ** TAU)))
 
     def kick(self, E: Estado):
+        """Extremal-optimization perturbation: choose a machine by cost rank and move part of its jobs
+        to other machines.
+        """
         ms = sorted(range(E.m), key=lambda k: -E.cost[k])
         k = ms[self.rank_pick(E.m)]
         if len(E.seqs[k]) <= 1: k = ms[0]
@@ -237,6 +278,7 @@ class Walker:
             s = E.seqs[k2]; s.insert(pos, j); E.set_seq(k2, s)
 
     def move_cacho(self, E: Estado):
+        """Move a cluster of two or three jobs that share tools from the critical machine."""
         k = max(range(E.m), key=lambda k: E.cost[k])
         if len(E.seqs[k]) < 4: return
         j0 = self.rng.choice(E.seqs[k])
@@ -251,6 +293,7 @@ class Walker:
         E.set_seq(k2, s)
 
     def intensifica(self, E: Estado, deadline: float):
+        """Run the kernel local search on every machine, most loaded first."""
         for k in sorted(range(E.m), key=lambda k: -E.cost[k]):
             if time.time() > deadline: break
             seq, c = self.K.local_search(E.seqs[k], k, self.obj)
@@ -258,6 +301,9 @@ class Walker:
             E.exato_maquina(k, time_limit=0.5)
 
     def run(self, time_limit: float = 60.0, iters: Optional[int] = None, shared=None, wid: int = 0) -> Estado:
+        """Search loop from several constructions with polish, kicks, intensification and restarts;
+        shares incumbents when cooperative.
+        """
         t0 = time.time(); deadline = t0 + time_limit
         seeds = [construir_afinidade(self.base, self.rng), construir_lpt(self.base, self.rng),
                  construir_afinidade(self.base, self.rng, ruido=0.3), construir_concentrada(self.base, self.rng)]
@@ -304,12 +350,14 @@ class Walker:
         return self.best
 
     def from_shared(self, rec) -> Estado:
+        """Rebuild a state from a shared incumbent record."""
         E = self.base.copy()
         for k, s in enumerate(rec[1]): E.set_seq(k, s)
         return E
 
 
 def _worker(args):
+    """Process entry point of one walker."""
     path, obj, seed, time_limit, iters, wid, shared = args
     inst = parse(path)
     w = Walker(inst, obj, seed, log=(lambda s: print(s, flush=True)) if wid == 0 else None)
@@ -318,6 +366,7 @@ def _worker(args):
 
 
 def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int = 0, iters=None):
+    """Run cooperative walkers on one instance and return the best result."""
     import multiprocessing as mp
     import npmx; npmx.build()
     if workers <= 1:
@@ -331,6 +380,7 @@ def run_parallel(path: str, obj: str, time_limit: float, workers: int, seed: int
 
 
 def main(argv=None):
+    """Command-line entry point for a single instance."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="II"); ap.add_argument("--name", required=True)
     ap.add_argument("--obj", default="fmax"); ap.add_argument("--time", type=float, default=60.0)

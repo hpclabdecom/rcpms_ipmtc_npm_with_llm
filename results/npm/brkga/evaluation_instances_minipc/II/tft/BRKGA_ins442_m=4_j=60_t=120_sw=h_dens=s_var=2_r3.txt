@@ -1,0 +1,67 @@
+8318 375 171 8318 460.268 203 12901 10468 0.00139197 0.0272232 0.00728675 65.0556 53.3378 19.9999
+3.92959 3.00285 1.95212 4.95841 2.43913 2.88763 3.20764 4.44637 2.23165 4.01692 4.13797 3.71857 2.79863 2.90531 4.68553 4.73282 4.48075 2.66549 1.9897 1.40656 1.78748 3.87312 1.79163 3.29515 3.4253 4.46737 2.38936 2.53863 1.34128 4.39934 3.25502 1.16941 2.30123 2.6094 2.03726 3.84941 4.50183 4.77262 3.83523 3.28634 2.40238 3.42453 2.55693 3.04464 1.90398 4.79604 2.14431 1.54292 2.19871 1.24468 4.43304 2.18747 4.82174 3.59095 3.01789 1.44367 4.10433 1.05178 4.19138 4.26972 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 375
+
+Tempo de execução: 460.268 segundos 
+
+
+Melhor geração: 203
+
+Solução inicial: 12901
+Makespan ao final da 1ª geração: 10468
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00139197
+Número melhorias: 2390
+Melhora média: 65.0556
+Execuções: 12107
+EFB
+Tempo médio: 0.0272232
+Número melhorias: 9696
+Melhora média: 53.3378
+Execuções: 12066
+ONB
+Tempo médio: 0.00728675
+Número melhorias: 8008
+Melhora média: 19.9999
+Execuções: 10620
+
+Melhor solução
+Máquina 1: 57 31 49 28 19 55 47 20 22 44 2 18 
+Trocas: 42
+25 0 0 2 5 4 5 4 5 5 6 6 
+Tempo de processamento: 363
+Máquina 2: 34 46 51 48 8 32 26 40 4 27 42 33 17 12 5 13 
+Trocas: 53
+30 0 0 0 1 5 5 6 4 4 4 5 4 5 4 6 
+Tempo de processamento: 368
+Máquina 3: 1 54 43 6 30 39 23 41 24 53 11 38 35 21 0 
+Trocas: 37
+35 0 0 0 0 1 4 4 5 3 3 4 4 4 5 
+Tempo de processamento: 375
+Máquina 4: 9 56 10 58 59 29 50 7 25 16 36 14 15 37 45 52 3 
+Trocas: 39
+40 0 0 0 0 0 0 4 4 5 4 4 3 4 4 3 4 
+Tempo de processamento: 356
+Total de gerações: 1000
+Total de trocas: 171
+Total Flow Time 8318
+Soma do completion time 1462

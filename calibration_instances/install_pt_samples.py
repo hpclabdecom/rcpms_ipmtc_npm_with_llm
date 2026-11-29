@@ -1,3 +1,10 @@
+"""The PT authors' 10% calibration subsets of RCPMS-II and IPMTC-II.
+
+--from-list installs a list of instance names (pt_lists/) as calibration_instances/<problem>/pt with
+a
+manifest; --check (the default) verifies that the manifests and the copied files match the benchmark
+originals.
+"""
 from __future__ import annotations
 
 import argparse
@@ -19,10 +26,11 @@ POPULATION = {"rcpms": 180, "ipmtc": 1440}
 PT_DIR = {"rcpms": HERE / "rcpms" / "pt", "ipmtc": HERE / "ipmtc" / "pt"}
 PT_MANIFEST = {"rcpms": HERE / "rcpms" / "pt" / "manifest_rcpms.csv",
                "ipmtc": HERE / "ipmtc" / "pt" / "manifest_ipmtc.csv"}
-SOURCE_BASE = ROOT / "calmels_pt_git"
+SOURCE_BASE = ROOT / "calmels_pt_brkga_git"
 
 
 def inventory(problem: str) -> Dict[str, dict]:
+    """Index the instances of a problem with their attributes."""
     records = rcpms_inventory() if problem == "rcpms" else ipmtc_inventory()
     if len(records) != POPULATION[problem]:
         raise SystemExit(f"unexpected {problem} inventory: {len(records)} instances")
@@ -30,19 +38,23 @@ def inventory(problem: str) -> Dict[str, dict]:
 
 
 def placeholder_draw(problem: str, inv: Dict[str, dict]) -> List[str]:
+    """Uniform draw of the subset size with a fixed seed."""
     return sorted(random.Random(PLACEHOLDER_SEED).sample(sorted(inv), SIZE[problem]))
 
 
 def row_of(rec: dict) -> dict:
+    """Manifest row of an instance."""
     return {k: rec.get(k, "") for k in FIELDS[:-1]} | {
         "source": rec["path"].relative_to(SOURCE_BASE).as_posix()}
 
 
 def ordered(stems: Sequence[str], inv: Dict[str, dict]) -> List[str]:
+    """Order stems by job count, band and name."""
     return sorted(stems, key=lambda s: (inv[s]["n"], inv[s]["band"], s))
 
 
 def write(problem: str, stems: Sequence[str], inv: Dict[str, dict]) -> None:
+    """Copy the instances of a subset into its folder and write the manifest."""
     target = PT_DIR[problem]
     target.mkdir(parents=True, exist_ok=True)
     keep = {inv[s]["path"].name for s in stems}
@@ -63,6 +75,7 @@ def write(problem: str, stems: Sequence[str], inv: Dict[str, dict]) -> None:
 
 
 def check(problem: str, inv: Dict[str, dict]) -> bool:
+    """Verify the manifest and the byte identity of every copied file."""
     manifest = PT_MANIFEST[problem]
     if not manifest.exists():
         print(f"  {problem}: manifest missing ({manifest})")
@@ -101,6 +114,7 @@ def check(problem: str, inv: Dict[str, dict]) -> bool:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description="The PT authors' 10 % calibration samples of RCPMS-II and IPMTC-II: "
                                              "--from-list installs a list (pt_lists/); --check (the default) verifies the folders.")
     ap.add_argument("--problem", choices=("rcpms", "ipmtc", "both"), default="both")

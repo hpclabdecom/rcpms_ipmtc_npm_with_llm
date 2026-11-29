@@ -39,35 +39,42 @@ DEFAULT_IDS = "1,2,21,22,41,42,61,62,81,82,101,102,121,122,141,142"   # two per 
 
 
 class Ablacao(exato16.ParticaoRapida):
+    """Exact search with one mechanism switched off according to arm."""
     arm = "full"
 
     def zstar(self, k, S):
+        """Machine tool-switch optimum, without memoization in the no-memo arm."""
         if self.arm == "no-memo":
             self.memo.pop((k, frozenset(S)), None)
         return exato16.ParticaoRapida.zstar(self, k, S)
 
     def tftstar(self, k, S):
+        """Machine total-flow-time optimum, without memoization in the no-memo arm."""
         if self.arm == "no-memo":
             self.memo.pop((k, frozenset(S)), None)
         return exato16.ParticaoRapida.tftstar(self, k, S)
 
     def _lbm(self, k, S, U):
+        """Machine bound, without memoization in the no-memo arm."""
         if self.arm == "no-memo":
             return self.lb_machine(k, S, U)
         return exato16.ParticaoRapida._lbm(self, k, S, U)
 
     def _abel(self, k, nS):
+        """Positional switch bound, without memoization in the no-memo arm."""
         if self.arm == "no-memo":
             return self.lb_switch_abel(k, list(range(nS)))
         return exato16.ParticaoRapida._abel(self, k, nS)
 
     def prepara(self):
+        """Initialize the search; the bound arms drop the assignment bound."""
         exato16.ParticaoRapida.prepara(self)
         if self.arm in ("weak-bound", "no-bound"):
             self._C0 = None; self._W = None          # no assignment bound
             self.assign_bound = False
 
     def bound(self, parts, U, P):
+        """Lower bound of the arm: none, workload and union bounds only, or the full bound."""
         if self.arm == "no-bound":
             return 0
         if self.arm == "weak-bound":
@@ -76,6 +83,7 @@ class Ablacao(exato16.ParticaoRapida):
 
 
 def optima(obj):
+    """Read the proven optima and proof flags of an objective."""
     out = {}
     for line in FINAL[obj].open(encoding="utf-8"):
         if line.strip():
@@ -85,6 +93,7 @@ def optima(obj):
 
 
 def run_one(i, obj, arm, limit, kernel_time):
+    """Run one arm on one instance from the optimum plus one and return proof, time and nodes."""
     inst = parse(inst_file("I", i))
     opt, proved = optima(obj)[i]
     P = Ablacao(inst, obj, kernel_time)
@@ -100,6 +109,7 @@ def run_one(i, obj, arm, limit, kernel_time):
 
 
 def main() -> int:
+    """Command-line entry point: run the arms on the selected instances and write the CSV."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--obj", default="fmax,tft,ts")
     ap.add_argument("--ids", default=DEFAULT_IDS)

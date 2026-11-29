@@ -1,3 +1,9 @@
+"""Upper bounds for the tool-switch objective of SSP-NPM-I from the schedules proved for makespan and
+TFT.
+
+Evaluates the tool switches of every proved makespan and TFT schedule, keeps the
+smaller per instance and writes reference/setI_ub_ts_agendas.json.
+"""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +26,7 @@ CALMELS = os.path.join(_MATH, "results_math_ts.csv")
 
 
 def agendas_provadas(obj: str) -> dict:
+    """Read the proved schedules of an objective from the final results file."""
     caminho = os.path.join(RES, f"setI_{obj}_final.jsonl")
     if not os.path.exists(caminho):
         raise SystemExit(f"ausente: {caminho} (rode a campanha exata de {obj})")
@@ -34,6 +41,7 @@ def agendas_provadas(obj: str) -> dict:
 
 
 def calmels() -> dict:
+    """Read Calmels' MILP tool-switch values and times per instance, if available."""
     if not os.path.exists(CALMELS):
         return {}
     return {int(r["instance"]): (int(float(r["ts"].replace(",", "."))),
@@ -43,6 +51,8 @@ def calmels() -> dict:
 
 
 def main(argv=None) -> int:
+    """Command-line entry point: evaluate the proved schedules under TS and write the upper-bound file.
+    """
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--saida", default=os.path.join(REF, "setI_ub_ts_agendas.json"))

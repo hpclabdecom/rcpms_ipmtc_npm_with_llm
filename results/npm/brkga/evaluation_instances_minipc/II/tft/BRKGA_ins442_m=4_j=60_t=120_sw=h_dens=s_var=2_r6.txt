@@ -1,0 +1,67 @@
+8325 368 166 8325 364.311 432 12901 11031 0.00145399 0.0258955 0.00614191 28.3265 92.0275 20.3904
+4.79507 1.90002 3.84744 3.06221 2.1057 2.60912 1.45882 4.27785 2.55914 4.68362 4.15409 4.52974 3.63719 2.54857 4.53469 2.74092 3.28245 2.59867 3.97578 4.21534 3.68245 1.62627 4.99206 2.34067 1.8088 3.40415 2.30226 4.93556 4.05166 4.44047 4.11813 3.11868 2.25771 2.68396 2.34761 1.9504 4.46315 3.42073 1.91243 1.49572 2.32778 3.06821 1.62102 1.08327 2.95048 4.30247 1.3127 3.84715 2.23964 3.19918 4.50145 2.13659 2.46916 1.81854 1.61235 4.27128 4.66585 3.07655 4.12071 2.35185 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 368
+
+Tempo de execução: 364.311 segundos 
+
+
+Melhor geração: 432
+
+Solução inicial: 12901
+Makespan ao final da 1ª geração: 11031
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00145399
+Número melhorias: 5941
+Melhora média: 28.3265
+Execuções: 10053
+EFB
+Tempo médio: 0.0258955
+Número melhorias: 4805
+Melhora média: 92.0275
+Execuções: 9796
+ONB
+Tempo médio: 0.00614191
+Número melhorias: 3835
+Melhora média: 20.3904
+Execuções: 9569
+
+Melhor solução
+Máquina 1: 43 46 6 39 54 42 21 24 53 1 38 35 
+Trocas: 39
+25 0 0 2 6 5 5 4 4 3 5 5 
+Tempo de processamento: 349
+Máquina 2: 4 51 48 32 26 40 23 34 59 52 13 8 17 5 33 15 44 
+Trocas: 52
+30 0 0 0 1 6 4 5 4 5 3 3 4 4 3 4 6 
+Tempo de processamento: 368
+Máquina 3: 3 41 57 31 49 16 25 37 12 20 47 2 18 
+Trocas: 36
+35 0 0 0 0 5 4 4 5 5 4 4 5 
+Tempo de processamento: 354
+Máquina 4: 28 30 58 10 19 55 7 45 29 36 50 11 14 56 9 0 27 22 
+Trocas: 39
+40 0 0 0 0 0 0 2 4 4 4 4 4 4 3 2 4 4 
+Tempo de processamento: 347
+Total de gerações: 1000
+Total de trocas: 166
+Total Flow Time 8325
+Soma do completion time 1418

@@ -7,7 +7,7 @@ Run it on the machine where the campaign will run, from anywhere (paths are reso
     python hardware_experiments/smoke_pt_campaign.py --plan     # checks and plan only, runs no PT
     python hardware_experiments/smoke_pt_campaign.py --build    # also compile the PT binaries first (needs bash + g++)
 
-The machine is detected from the hardware thread count (16 -> mini-PC: RCPMS; 44 -> Xeon: IPMTC);
+The machine is detected from the hardware thread count (16 -> mini-PC: RCPMS and SSP-NPM; 44 -> Xeon: IPMTC);
 pass --machine minipc|xeon to override the detection (the campaign commands themselves still refuse a mismatch
 unless --machine is given to run_pt.py, see pt_reference/README.md). Exit status 0 = GO, 1 = NO-GO.
 
@@ -15,9 +15,9 @@ What it does, in order:
   1. evaluation_instances/make_evaluation_split.py --check   (the committed sample is the one described)
   2. PT binaries present in pt_reference/bin (or --build)
   3. for each problem of this machine: run_pt.py --smoke --limit 1 (fresh smoke folder), then
-     validate_pt_log.py on the smoke log
+     validate_pt_log.py on the smoke log (RCPMS, IPMTC) or the 'Best sol' and feasibility check (SSP-NPM)
   4. run_pt.py --dry-run for each problem: pending runs and published PT hours
-  5. parse_pt_logs.py --include-smoke and analyze_hardware.py --include-smoke on the smoke logs
+  5. parse_pt_logs.py --include-smoke on the smoke logs
   6. prints GO / NO-GO and the exact campaign commands for this machine
 """
 from __future__ import annotations
@@ -32,17 +32,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "pt_reference"))
-from pt_common import (BIN_DIR, CONFIGS, DEFAULT_MACHINE, EXE, EXPECTED_THREADS, ROOT, SMOKE,  # noqa: E402
+from pt_common import (BIN_DIR, CONFIGS, DEFAULT_MACHINE, EXE, EXPECTED_THREADS, ROOT, RUN_RE, SMOKE, npm_log_valid, parse_log,  # noqa: E402
                        read_manifest)
 
 PY = sys.executable
 PT_REF = HERE / "pt_reference"
 PROBLEMS_OF = {"minipc": ["rcpms"], "xeon": ["ipmtc"]}
-OBJECTIVES_OF = {"rcpms": ["makespan"], "ipmtc": ["makespan"]}
+OBJECTIVES_OF = {"rcpms": ["makespan"], "ipmtc": ["makespan"], "npm": ["makespan", "tft"]}
 MACHINE_NAME = {"minipc": "mini-PC (Ryzen 7 5700, 16 threads)", "xeon": "Xeon E5-2696 v4 (22 cores, 44 threads)"}
 
 
 def rel(p: Path) -> str:
+    """Return a path relative to the repository root when possible."""
     try:
         return p.relative_to(ROOT).as_posix()
     except ValueError:
@@ -50,6 +51,7 @@ def rel(p: Path) -> str:
 
 
 def run(cmd, cwd=ROOT, capture=False):
+    """Run a command, echoing it, and return the completed process."""
     print("$ " + " ".join(str(c) for c in cmd), flush=True)
     res = subprocess.run([str(c) for c in cmd], cwd=str(cwd), text=True,
                          stdout=subprocess.PIPE if capture else None, stderr=subprocess.STDOUT if capture else None)
@@ -59,24 +61,31 @@ def run(cmd, cwd=ROOT, capture=False):
 
 
 class Report:
+    """Collector of OK, FAIL and WARN items of the pre-flight check."""
     def __init__(self):
+        """Start an empty report."""
         self.items = []
 
     def ok(self, msg):
+        """Record and print a passed check."""
         self.items.append(("OK", msg)); print(f"  [OK]    {msg}")
 
     def fail(self, msg):
+        """Record and print a failed check."""
         self.items.append(("FAIL", msg)); print(f"  [FAIL]  {msg}")
 
     def warn(self, msg):
+        """Record and print a warning."""
         self.items.append(("WARN", msg)); print(f"  [WARN]  {msg}")
 
     @property
     def go(self):
+        """Tell whether no check failed."""
         return not any(s == "FAIL" for s, _ in self.items)
 
 
 def detect_machine(label: str, rep: Report) -> str:
+    """Return the machine label from the argument or the thread count."""
     threads = os.cpu_count() or 0
     if label:
         exp = EXPECTED_THREADS.get(label)
@@ -93,9 +102,10 @@ def detect_machine(label: str, rep: Report) -> str:
 
 
 def check_sample(rep: Report):
+    """Check the evaluation sample with make_evaluation_split.py --check."""
     res = run([PY, ROOT / "evaluation_instances" / "make_evaluation_split.py", "--check"], capture=True)
     (rep.ok if res.returncode == 0 else rep.fail)("evaluation sample check (make_evaluation_split.py --check)")
-    for p in ("rcpms", "ipmtc"):
+    for p in ("rcpms", "ipmtc", "npm"):
         rows = read_manifest(p, "evaluation")
         missing = [r["stem"] for r in rows if not r["path"].is_file()]
         (rep.ok if not missing else rep.fail)(f"{p}: {len(rows)} evaluation instances on disk"
@@ -103,6 +113,7 @@ def check_sample(rep: Report):
 
 
 def check_binaries(problems, rep: Report, build: bool):
+    """Check (and optionally build) the PT binaries and harness2."""
     needed = sorted({CONFIGS[(p, o)]["binary"] for p in problems for o in OBJECTIVES_OF[p]} | {"harness2"})
     missing = [b for b in needed if not (BIN_DIR / (b + EXE)).is_file()]
     if missing and build:
@@ -124,6 +135,7 @@ def smoke_problem(problem: str, rep: Report):
         # fresh smoke folder; on Windows/OneDrive a folder may refuse deletion (WinError 5): then remove the
         # old smoke logs and manifests file by file so run_pt.py re-runs them, and keep the folder
         def _onexc(func, path, exc):
+            """Error handler of the cleanup of temporary folders."""
             try:
                 os.chmod(path, 0o700)
                 func(path)
@@ -150,10 +162,18 @@ def smoke_problem(problem: str, rep: Report):
             continue
         log = logs[0]
         text = log.read_text(encoding="utf-8", errors="replace")
-        res = run([PY, PT_REF / "validate_pt_log.py", log], capture=True)
-        ok = res.returncode == 0 and re.search(r"\bOK\b", res.stdout or "")
-        (rep.ok if ok else rep.fail)(f"{problem}/{objective}: harness2 re-evaluation of the smoke schedule "
-                                     f"({rel(log)})")
+        if problem in ("rcpms", "ipmtc"):
+            res = run([PY, PT_REF / "validate_pt_log.py", log], capture=True)
+            ok = res.returncode == 0 and re.search(r"\bOK\b", res.stdout or "")
+            (rep.ok if ok else rep.fail)(f"{problem}/{objective}: harness2 re-evaluation of the smoke schedule "
+                                         f"({rel(log)})")
+        else:
+            parsed = parse_log(log)
+            m = RUN_RE.match(log.name)
+            feasible = parsed is not None and m is not None and npm_log_valid(parsed, m.group("stem"))
+            best = re.search(r"Best sol", text) is not None
+            (rep.ok if feasible and best else rep.fail)(f"{problem}/{objective}: smoke log has 'Best sol' and its "
+                                                        f"schedule is feasible against the instance file ({rel(log)})")
         if not re.search(r"Elapsed time was", text):
             rep.warn(f"{problem}/{objective}: 'Elapsed time was' not found in the smoke log; parse_pt_logs.py will "
                      f"not get the elapsed time")
@@ -162,6 +182,7 @@ def smoke_problem(problem: str, rep: Report):
 
 
 def plan_problem(problem: str, rep: Report, machine_given: str):
+    """Print the dry-run plan of the campaign of a problem."""
     cmd = [PY, PT_REF / "run_pt.py", "--problem", problem, "--dry-run"]
     if machine_given:
         cmd += ["--machine", machine_given]   # dry run only: lets the plan print on a computer with another thread count
@@ -170,28 +191,29 @@ def plan_problem(problem: str, rep: Report, machine_given: str):
 
 
 def analyze_smoke(rep: Report):
+    """Parse the smoke logs into results/smoke."""
     res = run([PY, PT_REF / "parse_pt_logs.py", "--include-smoke", "--out-dir", ROOT / "results" / "smoke"], capture=True)
     (rep.ok if res.returncode == 0 else rep.warn)("parse_pt_logs.py --include-smoke")
-    res = run([PY, HERE / "analyze_hardware.py", "--include-smoke"], capture=True)
-    (rep.ok if res.returncode == 0 else rep.warn)("analyze_hardware.py --include-smoke")
 
 
 def campaign_commands(machine: str):
+    """Return the commands to run the campaign on a machine."""
     lines = [f"# {MACHINE_NAME[machine]} - one command, nothing else running; stop and re-run it at any time, it resumes",
              "python hardware_experiments/run_pt_campaign.py            # "
              + " then ".join(f"{p}" for p in PROBLEMS_OF[machine])
              + " -> results/<problem>/pt/evaluation_instances_" + machine + "/",
              "python hardware_experiments/run_pt_campaign.py --status   # progress at any time",
-             "python hardware_experiments/pt_reference/parse_pt_logs.py && python hardware_experiments/analyze_hardware.py   # when complete"]
+             "python hardware_experiments/pt_reference/parse_pt_logs.py && python hardware_experiments/hardware_control.py   # when complete"]
     return "\n".join(lines)
 
 
 def main(argv=None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default="", choices=["", "minipc", "xeon"], help="override the thread-count detection")
     ap.add_argument("--plan", action="store_true", help="checks and dry runs only; no PT is executed")
     ap.add_argument("--build", action="store_true", help="run pt_reference/build_pt.py first if binaries are missing")
-    ap.add_argument("--problem", default="", help="restrict to one problem of this machine (rcpms, ipmtc)")
+    ap.add_argument("--problem", default="", help="restrict to one problem of this machine (rcpms, ipmtc, npm)")
     args = ap.parse_args(argv)
 
     rep = Report()

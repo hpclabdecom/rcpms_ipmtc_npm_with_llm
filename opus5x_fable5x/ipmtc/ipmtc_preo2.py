@@ -1,3 +1,15 @@
+"""PR-EO v2: cooperative extremal optimization with incremental GPCA evaluation for IPMTC.
+
+One worker of the cooperative solver. Initial solutions come from three
+constructions: regret insertion, a tool-overlap path cover and the exact cut of a
+tool-overlap tour into machine segments. The search alternates within-machine
+descent (compiled kernel when available), migration and reassignment of jobs from
+the critical machine, an exact repartitioning of the current permutation every
+resplit_period kicks, and extremal-optimization kicks that select the perturbed
+machine by completion-time rank (exponent tau). After stall_restart non-improving
+rounds a UCB1 bandit selects the restart source among the incumbent, the shared pool
+and the combined solver.
+"""
 
 from __future__ import annotations
 
@@ -24,6 +36,9 @@ _KERNEL_CHECKED: Dict[str, bool] = {}
 
 
 def get_kernel(inst: IPMTCInstance):
+    """Return the compiled kernel for an instance after a one-time self-test, or None if it is
+    unavailable.
+    """
     if _kernel_module is None or not getattr(_kernel_module, "AVAILABLE", False):
         return None
     key = inst.path
@@ -52,11 +67,12 @@ PRIOR_STRENGTH = 3.0
 
 
 class Bandit:
-
+    """UCB1 bandit over the restart sources."""
     __slots__ = ("counts", "rewards", "c")
 
     def __init__(self, c: float = 1.4142135623730951,
                  prior: Optional[Dict[str, Sequence[float]]] = None) -> None:
+        """Initialize counts and rewards, optionally from prior statistics."""
         self.counts = {a: 0 for a in ARMS}
         self.rewards = {a: 0.0 for a in ARMS}
         self.c = c
@@ -72,6 +88,8 @@ class Bandit:
 
     def select(self, rng: random.Random,
                available: Sequence[str] = ARMS) -> str:
+        """Return an untried source, otherwise the source with the largest upper confidence bound.
+        """
         untried = [a for a in available if self.counts[a] == 0]
         if untried:
             return rng.choice(untried)
@@ -82,13 +100,16 @@ class Bandit:
             + self.c * math.sqrt(log_total / self.counts[a])))
 
     def update(self, arm: str, reward: float) -> None:
+        """Record the reward obtained by a source."""
         self.counts[arm] += 1
         self.rewards[arm] += reward
 
     def snapshot(self) -> Dict[str, Tuple[int, float]]:
+        """Return the counts and accumulated rewards of all sources."""
         return {a: (self.counts[a], self.rewards[a]) for a in ARMS}
 
     def absorb(self, other: Dict[str, Tuple[int, float]]) -> None:
+        """Merge statistics shared by other workers."""
         for a, (n, r) in other.items():
             if a in self.counts:
                 self.counts[a] = max(self.counts[a], n)
@@ -99,6 +120,7 @@ class Bandit:
 
 @dataclass
 class Stats:
+    """Counters of decodes, restarts, kicks and repartitionings of a run."""
     decodes: int = 0
     restarts: int = 0
     kicks: int = 0
@@ -107,11 +129,12 @@ class Stats:
 
 
 class Solution:
-
+    """Schedule as machine sequences with their completion times."""
     __slots__ = ("inst", "seqs", "costs")
 
     def __init__(self, inst: IPMTCInstance, seqs: Sequence[Sequence[int]],
                  costs: Optional[Sequence[int]] = None) -> None:
+        """Create a solution, computing machine costs unless they are given."""
         self.inst = inst
         self.seqs = [list(s) for s in seqs]
         if costs is not None:
@@ -122,29 +145,38 @@ class Solution:
                           for s in self.seqs]
 
     def clone(self) -> "Solution":
+        """Return an independent copy."""
         return Solution(self.inst, self.seqs, self.costs)
 
     @property
     def makespan(self) -> int:
+        """Largest machine completion time."""
         return max(self.costs)
 
     @property
     def critical(self) -> int:
+        """Index of a machine with the largest completion time."""
         return max(range(len(self.costs)), key=lambda i: (self.costs[i], i))
 
     def key(self) -> Tuple[int, ...]:
+        """Completion times in decreasing order, used for lexicographic comparison on makespan
+        plateaus.
+        """
         return tuple(sorted(self.costs, reverse=True))
 
     def permutation(self) -> List[int]:
+        """Concatenation of the machine sequences."""
         return [job for seq in self.seqs for job in seq]
 
     def valid(self) -> bool:
+        """Tell whether every job appears once and no machine is empty."""
         jobs = self.permutation()
         return (len(jobs) == self.inst.jobs and len(set(jobs)) == self.inst.jobs
                 and all(self.seqs))
 
 
 def prefix_states(seq: Sequence[int], inst: IPMTCInstance) -> List[GPCAState]:
+    """Return the decoder state after every prefix of a sequence."""
     state = GPCAState(inst)
     out = [state.copy()]
     for job in seq:
@@ -154,6 +186,9 @@ def prefix_states(seq: Sequence[int], inst: IPMTCInstance) -> List[GPCAState]:
 
 
 def cost_from(states: List[GPCAState], t: int, tail: Sequence[int]) -> int:
+    """Return the cost of a sequence that keeps the first t jobs and continues with tail, from the
+    stored prefix state.
+    """
     state = states[t].copy()
     for job in tail:
         state.append(job)
@@ -161,7 +196,9 @@ def cost_from(states: List[GPCAState], t: int, tail: Sequence[int]) -> int:
 
 
 class Builder:
+    """Constructions of initial solutions."""
     def __init__(self, inst: IPMTCInstance, rng: random.Random) -> None:
+        """Precompute tool geometry and job requirements for an instance."""
         self.inst = inst
         self.rng = rng
         self.geo = build_geometry(inst, candidate_list=24)
@@ -169,10 +206,14 @@ class Builder:
         self.rho = 0.90
 
     def weight(self, job: int) -> float:
+        """Estimated machine load of a job: processing plus expected insertions."""
         inst = self.inst
         return inst.processing[job] + inst.change_cost * (1.0 - self.rho) * self.req[job]
 
     def seed_partition(self, greedy: float = 0.0) -> List[List[int]]:
+        """Partition the jobs among the machines by noisy longest-processing-time on the estimated
+        weights.
+        """
         inst = self.inst
         m = inst.machines
         rng = self.rng
@@ -205,6 +246,7 @@ class Builder:
         return sets
 
     def order_machine(self, jobs: Sequence[int]) -> List[int]:
+        """Order the jobs of one machine greedily by tool overlap with the previous job."""
         inst = self.inst
         remaining = list(jobs)
         if not remaining:
@@ -227,6 +269,9 @@ class Builder:
         return seq
 
     def tour(self, noise: float = 0.0) -> List[int]:
+        """Build a tour over all jobs by joining pairs of large tool overlap (greedy matching with
+        degree and cycle checks).
+        """
         inst = self.inst
         n = inst.jobs
         overlap = self.geo.overlap
@@ -243,6 +288,7 @@ class Builder:
         adjacency: List[List[int]] = [[] for _ in range(n)]
 
         def find(x: int) -> int:
+            """Union-find root with path halving."""
             while parent[x] != x:
                 parent[x] = parent[parent[x]]
                 x = parent[x]
@@ -297,6 +343,7 @@ class Builder:
 
     def path_cover(self, noise: float = 0.0, slack: float = 0.70
                    ) -> List[List[int]]:
+        """Cover the jobs by machine paths of large tool overlap under count and load caps."""
         inst = self.inst
         n, m = inst.jobs, inst.machines
         overlap = self.geo.overlap
@@ -312,6 +359,7 @@ class Builder:
         adjacency: List[List[int]] = [[] for _ in range(n)]
 
         def find(x: int) -> int:
+            """Union-find root with path halving."""
             while parent[x] != x:
                 parent[x] = parent[parent[x]]
                 x = parent[x]
@@ -410,6 +458,9 @@ class Builder:
 
     def build_regret(self, k: int = 3, sample: int = 40,
                      noise: float = 0.0) -> Solution:
+        """Build a schedule by regret insertion: insert next the job whose best and k-th best insertion
+        costs differ most.
+        """
         inst = self.inst
         kernel = get_kernel(inst)
         rng = self.rng
@@ -447,15 +498,18 @@ class Builder:
         return Solution(inst, seqs, costs)
 
     def build_from_cover(self, noise: float = 0.0) -> Solution:
+        """Build a schedule from the tool-overlap path cover."""
         return Solution(self.inst, self.path_cover(noise))
 
     def build_from_tour(self, noise: float = 0.0) -> Solution:
+        """Cut the tool-overlap tour into machine segments exactly."""
         inst = self.inst
         span = int(1.6 * inst.jobs / inst.machines)
         _, segments = exact_split(self.tour(noise), inst, max_segment=span)
         return Solution(inst, segments)
 
     def build(self, greedy: float = 0.0) -> Solution:
+        """Build a schedule from a seed partition and greedy machine orders."""
         sets = self.seed_partition(greedy)
         seqs = [self.order_machine(s) for s in sets]
         seqs = [s for s in seqs if s]
@@ -465,6 +519,9 @@ class Builder:
         return Solution(self.inst, seqs)
 
     def calibrate(self, solution: Solution) -> None:
+        """Update the estimated fraction of tool requirements absorbed by pipes from a decoded
+        solution.
+        """
         inst = self.inst
         total_req = 0
         total_pipes = 0
@@ -481,6 +538,9 @@ class Builder:
 def descend_sequence(seq: List[int], inst: IPMTCInstance, stats: Stats,
                      deadline: float, max_or_block: int = 3,
                      start_cost: Optional[int] = None) -> Tuple[List[int], int]:
+    """Improve one machine sequence by relocations of blocks of one to three jobs and inversions until
+    no move improves.
+    """
     best = list(seq)
     kernel = get_kernel(inst)
     if kernel is not None:
@@ -545,6 +605,7 @@ def descend_sequence(seq: List[int], inst: IPMTCInstance, stats: Stats,
 
 def intra_descent(solution: Solution, machine: int, stats: Stats,
                   deadline: float, max_or_block: int = 3) -> bool:
+    """Apply descend_sequence to one machine of a solution and keep the result if it improves."""
     seq, cost = descend_sequence(solution.seqs[machine], solution.inst, stats,
                                  deadline, max_or_block,
                                  solution.costs[machine])
@@ -558,6 +619,7 @@ def intra_descent(solution: Solution, machine: int, stats: Stats,
 def _best_insertion(seq: Sequence[int], job: int, inst: IPMTCInstance,
                     states: Optional[List[GPCAState]] = None
                     ) -> Tuple[int, int]:
+    """Return the best position and cost of inserting a job into a sequence."""
     kernel = get_kernel(inst)
     if kernel is not None and states is None:
         return kernel.best_insertion(seq, job)
@@ -573,6 +635,9 @@ def _best_insertion(seq: Sequence[int], job: int, inst: IPMTCInstance,
 
 def migrate(solution: Solution, stats: Stats, deadline: float,
             rng: random.Random, receivers: int = 3) -> bool:
+    """Move one job from the critical machine to one of the least loaded machines when this lowers the
+    makespan.
+    """
     inst = solution.inst
     m = inst.machines
     src = solution.critical
@@ -623,6 +688,9 @@ def migrate(solution: Solution, stats: Stats, deadline: float,
 def reassign(solution: Solution, stats: Stats, deadline: float,
              rng: random.Random, candidates: int = 6,
              descent_share: float = 0.25) -> bool:
+    """Exchange jobs between the critical machine and other machines, with a short descent on the
+    changed machines.
+    """
     inst = solution.inst
     m = inst.machines
     src = solution.critical
@@ -684,6 +752,9 @@ def reassign(solution: Solution, stats: Stats, deadline: float,
 def exact_resplit(solution: Solution, stats: Stats,
                   max_segment: Optional[int] = None,
                   force: bool = False) -> bool:
+    """Cut the current permutation into machine segments exactly (exact_split) and keep the result if
+    it is not worse.
+    """
     inst = solution.inst
     permutation = solution.permutation()
     span = max_segment or int(3 * inst.jobs / inst.machines)
@@ -704,6 +775,9 @@ def exact_resplit(solution: Solution, stats: Stats,
 
 def eo_kick(solution: Solution, rng: random.Random, tau: float,
             stats: Stats) -> None:
+    """Extremal-optimization kick: choose a machine by completion-time rank with exponent tau, remove a
+    random subset of its jobs and reinsert them into less loaded machines.
+    """
     inst = solution.inst
     stats.kicks += 1
     order = sorted(range(inst.machines), key=lambda i: -solution.costs[i])
@@ -732,6 +806,7 @@ def eo_kick(solution: Solution, rng: random.Random, tau: float,
 
 
 def signature(solution: "Solution") -> Tuple[Tuple[int, ...], ...]:
+    """Canonical signature of the job sets of the machines."""
     return tuple(sorted(tuple(sorted(seq)) for seq in solution.seqs))
 
 
@@ -741,6 +816,9 @@ def solve(instance: str | Path | IPMTCInstance, budget: float = 60.0,
           hooks: Optional["Hooks"] = None,
           config: Optional[Dict[str, float]] = None,
           prior: Optional[Dict[str, Sequence[float]]] = None) -> Dict[str, object]:
+    """Run one PR-EO v2 worker on an instance within the budget and return the best schedule with
+    statistics.
+    """
     inst = (instance if isinstance(instance, IPMTCInstance)
             else load_instance(instance))
     cfg = dict(DEFAULTS) if not config else dict(DEFAULTS, **config)
@@ -754,6 +832,9 @@ def solve(instance: str | Path | IPMTCInstance, budget: float = 60.0,
     builder = Builder(inst, rng)
 
     def polish(solution: Solution, limit: float) -> Solution:
+        """Apply intra-machine descent, migration and reassignment until no move improves or the time
+        limit passes.
+        """
         moved = True
         while moved and time.perf_counter() < min(limit, deadline):
             moved = False
@@ -884,12 +965,14 @@ def solve(instance: str | Path | IPMTCInstance, budget: float = 60.0,
 
 
 def _worker(payload: Tuple[str, float, int]) -> Dict[str, object]:
+    """Process entry point of the independent-run mode."""
     path, budget, seed = payload
     return solve(path, budget=budget, seed=seed)
 
 
 def solve_parallel(instance: str | Path, budget: float = 60.0, seed: int = 0,
                    threads: int = 1) -> Dict[str, object]:
+    """Run independent workers in separate processes and return the best result."""
     if threads <= 1:
         return solve(instance, budget=budget, seed=seed)
     import multiprocessing as mp
@@ -904,6 +987,7 @@ def solve_parallel(instance: str | Path, budget: float = 60.0, seed: int = 0,
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point for a single instance."""
     parser = argparse.ArgumentParser(description="PR-EO v2 IPMTC solver")
     parser.add_argument("instance")
     parser.add_argument("--budget", type=float, default=60.0)

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds the PT of the authors (calmels_pt_git/PT-FMS, not modified) into ./bin with their compile line.
+# Builds the PT of the authors (calmels_pt_brkga_git/PT-FMS, not modified) into ./bin with their compile line.
 # Usage: bash build_pt.sh            (CXX=g++-12 bash build_pt.sh to choose the compiler;
 #        PT_STATIC=1 bash build_pt.sh links statically, recommended under MSYS2/UCRT64)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-PT="$ROOT/calmels_pt_git/PT-FMS"
+PT="$ROOT/calmels_pt_brkga_git/PT-FMS"
 BIN="$HERE/bin"
 CXX="${CXX:-g++}"
 FLAGS=(-Wshadow -Wall -O3 -Wno-unused-result -lpthread)

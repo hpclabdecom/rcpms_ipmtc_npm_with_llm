@@ -1,0 +1,73 @@
+1599 2357 94901 3619.15 48 2672 1926 0.00611016 0.0260236 0.06117 241.224 274.682 352.302
+Parametros do Algoritmo
+Tamanho da população: 1200
+Fração da população para elite: 0.2
+Fração da população trocada por mutantes: 0.2
+Probabilidade de se herdar um alelo da elite: 0.75
+Populações independentes: 1
+Threads para decodificacao paralela: 4
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 120
+Máquinas: 6
+Ferramentas: 120
+
+
+Makespan: 1599
+
+Tempo de execução: 3619.15 segundos 
+
+
+Melhor geração: 48
+
+Solução inicial: 2672
+Makespan ao final da 1ª geração: 1926
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00611016
+Número melhorias: 33552
+Melhora média: 241.224
+Execuções: 39434
+EFB
+Tempo médio: 0.0260236
+Número melhorias: 12806
+Melhora média: 274.682
+Execuções: 39234
+ONB
+Tempo médio: 0.06117
+Número melhorias: 29438
+Melhora média: 352.302
+Execuções: 38808
+
+Melhor solução
+Máquina 1: 98 74 64 15 76 102 47 43 27 49 14 13 65 97 93 38 81 119 46 
+Trocas: 371
+45 23 18 23 18 14 21 15 20 19 21 20 20 26 25 20 21 23 24 
+Tempo de processamento: 1599
+Máquina 2: 1 77 56 6 3 90 61 11 110 104 70 9 21 67 24 75 23 44 36 68 
+Trocas: 368
+50 25 18 18 21 20 20 17 14 16 17 19 19 18 25 20 14 19 22 26 
+Tempo de processamento: 1595
+Máquina 3: 51 106 84 57 109 30 28 91 19 87 42 108 31 45 94 2 72 
+Trocas: 382
+55 21 27 28 21 20 26 27 23 29 24 20 20 20 26 27 23 
+Tempo de processamento: 1596
+Máquina 4: 10 0 5 82 22 69 92 85 39 88 114 96 83 62 103 25 18 34 7 17 40 12 116 71 80 16 41 
+Trocas: 488
+60 19 11 17 14 24 21 23 27 22 16 21 19 21 16 12 16 23 19 20 13 20 22 15 13 20 24 
+Tempo de processamento: 1597
+Máquina 5: 52 113 99 78 111 118 115 117 86 4 53 60 8 20 105 58 29 101 79 
+Trocas: 372
+65 25 13 19 17 18 20 26 26 24 20 20 23 20 23 16 17 19 26 
+Tempo de processamento: 1599
+Máquina 6: 59 112 95 66 26 48 33 63 35 73 107 89 37 100 32 50 54 55 
+Trocas: 376
+70 23 20 13 19 25 19 20 26 24 21 27 22 22 19 24 25 27 
+Tempo de processamento: 1595
+Total de gerações: 80
+Total de trocas: 2357
+Total Flow Time 94901

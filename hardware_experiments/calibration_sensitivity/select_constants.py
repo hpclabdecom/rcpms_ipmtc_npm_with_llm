@@ -1,3 +1,16 @@
+"""One-factor screen of the design constants of BS-EO, BS-EO+CEM and PR-EO v2.
+
+Six constants per method, two alternative levels each; every level is evaluated on 18
+instances of a calibration sample with two runs at 25% of the nominal allowance
+(seed 20260805) and adopted only when the mean paired improvement over the incumbent
+exceeds the standard deviation of the paired differences. --sample ours uses our
+development subsets, --sample pt the PT authors' calibration subsets. Evaluations are
+cached, so a sweep can be replayed from its cache without running the solvers.
+
+        python select_constants.py --report                       # adopted levels of the stored
+    sweeps
+        python select_constants.py --method bseo --sample pt --dry-run
+"""
 from __future__ import annotations
 
 import argparse
@@ -11,12 +24,13 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 def _find_root() -> Path:
+    """Return the repository root."""
     p = Path(__file__).resolve().parent
     while p != p.parent:
-        if (p / "calmels_pt_git").is_dir():
+        if (p / "calmels_pt_brkga_git").is_dir():
             return p
         p = p.parent
-    raise SystemExit("repository root (the folder that contains calmels_pt_git/) not found")
+    raise SystemExit("repository root (the folder that contains calmels_pt_brkga_git/) not found")
 
 
 ROOT = _find_root()
@@ -32,8 +46,8 @@ SAMPLE_MANIFEST = {("rcpms", "ours"): CALIB / "rcpms" / "manifest_rcpms.csv",
                    ("ipmtc", "pt"): CALIB / "ipmtc" / "pt" / "manifest_ipmtc.csv"}
 PUBLISHED_OUT = {"rcpms": ROOT / "results" / "rcpms" / "fable5" / "full_16w_minipc" / "constant_selection",
                  "ipmtc": ROOT / "results" / "ipmtc" / "opus5" / "full_44w_xeon" / "constant_selection"}
-PT_OUT = {"rcpms": ROOT / "results" / "smoke" / "constant_selection_pt" / "rcpms",
-          "ipmtc": ROOT / "results" / "smoke" / "constant_selection_pt" / "ipmtc"}
+PT_OUT = {"rcpms": ROOT / "results" / "rcpms" / "fable5" / "full_16w_minipc" / "constant_selection_pt",
+          "ipmtc": ROOT / "results" / "ipmtc" / "opus5" / "full_44w_xeon" / "constant_selection_pt"}
 SMOKE_OUT = ROOT / "results" / "smoke"
 PROBLEM = {"bseo": "rcpms", "cem": "rcpms", "preo2": "ipmtc"}
 SEED = 20260805
@@ -69,6 +83,7 @@ FLAG = {name: "--" + name.replace("_", "-") for grid in GRIDS.values()
 
 
 def rcpms_sample(sample: str = "ours") -> List[Tuple[str, Path, Tuple[int, int, int]]]:
+    """Return the RCPMS calibration sample with the group budgets."""
     from rcpms_final_campaign import budgets
     table = budgets()
     out = []
@@ -80,6 +95,9 @@ def rcpms_sample(sample: str = "ours") -> List[Tuple[str, Path, Tuple[int, int, 
 
 
 def ipmtc_sample(per_cell: int = 2, sample: str = "ours") -> List[Tuple[str, Path, float]]:
+    """Return 18 instances of an IPMTC calibration sample: two per cell of job count and insertion-time
+    band.
+    """
     from ipmtc_final_campaign import budgets, SMOKE_BANDS
     table = budgets()
     cells: Dict[Tuple[int, str], Dict[Tuple[int, int], List]] = defaultdict(
@@ -113,6 +131,7 @@ _CACHE_PATH: Optional[Path] = None
 
 
 def cache_open(method: str, out_dir: Path) -> None:
+    """Open the evaluation cache of a method in an output folder."""
     global _CACHE_PATH
     out_dir.mkdir(parents=True, exist_ok=True)
     _CACHE_PATH = out_dir / f"{method}_cache.jsonl"
@@ -131,6 +150,7 @@ def cache_open(method: str, out_dir: Path) -> None:
 
 def cache_key(method: str, config: Dict[str, float], stem: str, run: int,
               scale: float) -> str:
+    """Key of one evaluation in the cache."""
     payload = json.dumps({"m": method, "c": sorted(config.items()),
                           "i": stem, "r": run, "s": scale}, sort_keys=True)
     return payload
@@ -138,6 +158,7 @@ def cache_key(method: str, config: Dict[str, float], stem: str, run: int,
 
 def evaluate(method: str, config: Dict[str, float], sample, runs: int,
              scale: float, workers: int) -> List[float]:
+    """Evaluate a configuration on the sample (cached) and return the mean value per instance."""
     ratios: List[float] = []
     for stem, path, budget in sample:
         values = []
@@ -169,6 +190,7 @@ def evaluate(method: str, config: Dict[str, float], sample, runs: int,
 
 
 def require_kernel() -> None:
+    """Stop unless the compiled IPMTC kernel is active."""
     import ipmtc_ckernel
     if getattr(ipmtc_ckernel, "diagnose", None) is None:
         return
@@ -184,18 +206,21 @@ def require_kernel() -> None:
 
 
 def select_sample(method: str, sample: str, smoke: bool):
+    """Return the sample of a method."""
     chosen = (rcpms_sample(sample=sample) if method in ("bseo", "cem")
               else ipmtc_sample(sample=sample))
     return chosen[:1] if smoke else chosen
 
 
 def smoke_grid(method: str) -> Dict[str, List[float]]:
+    """Reduced grid for the smoke test."""
     name, levels = next(iter(GRIDS[method].items()))
     return {name: levels[:2]}
 
 
 def sweep(method: str, runs: int, scale: float, workers: int,
           out_dir: Path, sample_name: str = "ours", smoke: bool = False) -> None:
+    """Run the one-factor screen and write the sweep CSV and the selected configuration."""
     grid = smoke_grid(method) if smoke else GRIDS[method]
     sample = select_sample(method, sample_name, smoke)
     if method == "preo2":
@@ -268,6 +293,7 @@ def sweep(method: str, runs: int, scale: float, workers: int,
 
 
 def report(out_dirs: Sequence[Path]) -> None:
+    """Print the number of adopted levels of the stored sweeps."""
     for path in sorted(p for d in out_dirs for p in Path(d).glob("*_sweep.csv")):
         rows = list(csv.DictReader(path.open(encoding="utf-8")))
         adopted = [r for r in rows if r["decision"] == "adopt"]
@@ -278,6 +304,7 @@ def report(out_dirs: Sequence[Path]) -> None:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--method", choices=sorted(GRIDS), default="bseo")
     parser.add_argument("--runs", type=int, default=2)
@@ -291,8 +318,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="1 instance, 1 run, the incumbent and one alternative level of the first "
                              "constant, budget x0.02 unless --scale is given; output in results/smoke/")
     parser.add_argument("--out", type=Path, default=None,
-                        help="default for --sample pt: results/smoke/constant_selection_pt/<problem> (scratch, git-ignored)"
-                             "constant_selection for --sample pt; required for --sample ours (the "
+                        help="default for --sample pt: results/<problem>/<llm>/full_*/constant_selection_pt (the "
+                             "sweep on the PT authors' sample; its cache replays it without runs); required for --sample ours (the "
                              "published sweep in results/<problem>/<llm>/full_*/constant_selection is "
                              "a record and is not rewritten)")
     parser.add_argument("--report", action="store_true")

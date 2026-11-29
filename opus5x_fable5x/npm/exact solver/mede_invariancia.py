@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""Equality with the cumulative union bound in SSP-NPM schedules.
+
+For every machine sequence of a set of schedules (proved Set-I optima or best Set-II
+runs), counts the job prefixes whose cumulative KTNS insertions equal (|U(X_i)| - C_k)+
+and the machines on which every prefix attains it. Produces the relaxation-equality
+table of the supplement.
+"""
 from __future__ import annotations
 import argparse, csv, glob, json, math, os, re, statistics as st, sys
 from collections import defaultdict
@@ -13,11 +20,15 @@ CACHE = {}
 
 
 def inst(caminho):
+    """Parse an instance with a cache."""
     if caminho not in CACHE: CACHE[caminho] = parse(caminho)
     return CACHE[caminho]
 
 
 def mede_maquina(ins_dict, k, seq):
+    """Return the tight-prefix counts of one machine sequence, or None for sequences of fewer than two
+    jobs.
+    """
     if len(seq) < 2:
         return None
     tools, cap = ins_dict["tools"], ins_dict["cap"][k]
@@ -33,6 +44,7 @@ def mede_maquina(ins_dict, k, seq):
 
 
 def solucoes(fonte, tag=""):
+    """Yield the schedules of a source: proved Set-I optima or best Set-II runs."""
     if fonte == "exato":
         for obj in ("fmax", "tft"):
             f = os.path.join(RESULTS,
@@ -65,6 +77,7 @@ def solucoes(fonte, tag=""):
 
 
 def main():
+    """Command-line entry point: aggregate the counts by density and write the CSV."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fonte", required=True, choices=["exato", "setI", "setII"])
     ap.add_argument("--tag", default="", help="sufixo dos arquivos do exato (ex.: p16 le setI_<obj>_p16.jsonl)")

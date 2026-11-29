@@ -1,3 +1,11 @@
+"""Audit of RCPMS campaign results and the structural bounds of an instance.
+
+Reads the .res files of a campaign, re-evaluates every schedule with the PT
+authors' C++ evaluator (validator_PT/harness2), and computes the structural values
+of the paper: C0, the exact optimum of the unfragmented regime (each used mold forms
+one block, so the problem reduces to partitioning mold workloads plus setups among
+the machines), the fragmented floor L1, and L_struct = min(C0, L1).
+"""
 
 from __future__ import annotations
 
@@ -39,12 +47,14 @@ NAME_PATTERN = re.compile(
 
 
 def list_after(text: str, marker: str) -> List[int]:
+    """Return the integer list printed after a marker in a PT-format result file."""
     line = next(line for line in text.splitlines() if marker in line)
     value = line[line.index("["):line.rindex("]") + 1]
     return [int(item) for item in ast.literal_eval(value)]
 
 
 def parse_result(path: Path) -> Dict[str, object]:
+    """Parse one result file into its instance, run, makespan, permutation and cut vectors."""
     match = NAME_PATTERN.search(path.stem)
     if not match:
         raise ValueError(f"unexpected result filename: {path.name}")
@@ -66,6 +76,7 @@ def parse_result(path: Path) -> Dict[str, object]:
 
 
 def instance_path(directory: Path, instance_id: int) -> Path:
+    """Return the path of RCPMS-II instance number instance_id in a directory."""
     matches = list(directory.glob(f"RCPMS_Instance_{instance_id}_*.txt"))
     if len(matches) != 1:
         raise FileNotFoundError(
@@ -74,7 +85,7 @@ def instance_path(directory: Path, instance_id: int) -> Path:
 
 
 def mould_workloads(inst: Dict[str, object]) -> List[int]:
-    """Workload of each mold that at least one job requires (the set F; a declared mold that no job
+    """Workload of each mold that at least one job requires (the set F of the paper; a declared mold that no job
     uses takes no part in the schedule and carries no setup)."""
     workloads = [0] * int(inst["t"])
     for tool, processing in zip(inst["tools"], inst["tax"]):
@@ -84,6 +95,9 @@ def mould_workloads(inst: Dict[str, object]) -> List[int]:
 
 
 def fragmented_floor(inst: Dict[str, object]) -> int:
+    """Lower bound L1 for schedules in which some mold is split: max of the largest workload and the
+    average load with the mandatory extra setups.
+    """
     workloads = mould_workloads(inst)
     total = sum(workloads)
     setups = max(0, len(workloads) + 1 - int(inst["m"]))
@@ -92,6 +106,9 @@ def fragmented_floor(inst: Dict[str, object]) -> int:
 
 
 def _partition_feasible(weights: Sequence[int], machines: int, target: int) -> bool:
+    """Decide whether the weights can be packed onto the machines with every load at most target (exact
+    depth-first search).
+    """
     ordered = tuple(sorted((int(value) for value in weights), reverse=True))
     if not ordered:
         return True
@@ -100,6 +117,7 @@ def _partition_feasible(weights: Sequence[int], machines: int, target: int) -> b
     loads = [0] * machines
 
     def place(position: int) -> bool:
+        """Place the item at position and recurse, skipping machines with an already tried load."""
         if position == len(ordered):
             return True
         item = ordered[position]
@@ -121,6 +139,9 @@ def _partition_feasible(weights: Sequence[int], machines: int, target: int) -> b
 
 
 def exact_unfragmented_optimum(inst: Dict[str, object]) -> int:
+    """Return C0: the least makespan over partitions of (mold workload + setup) among the machines,
+    found by searching the smallest feasible target.
+    """
     delta = int(inst["change"])
     machines = int(inst["m"])
     weights = sorted((value + delta for value in mould_workloads(inst)),
@@ -143,12 +164,14 @@ def exact_unfragmented_optimum(inst: Dict[str, object]) -> int:
 
 
 def structural_values(inst: Dict[str, object]) -> Tuple[int, int, int]:
+    """Return (C0, L1, L_struct) of an instance."""
     c0 = exact_unfragmented_optimum(inst)
     l1 = fragmented_floor(inst)
     return c0, l1, min(c0, l1)
 
 
 def write_csv(path: Path, rows: Sequence[Dict[str, object]]) -> None:
+    """Write a list of dictionaries to CSV with the union of their keys as header."""
     fields: List[str] = []
     for row in rows:
         for field in row:
@@ -163,6 +186,7 @@ def write_csv(path: Path, rows: Sequence[Dict[str, object]]) -> None:
 
 def cpp_oracle(executable: Path, instance: Path, row: Dict[str, object],
                oracle_input: Path) -> int:
+    """Evaluate a schedule with the PT authors' evaluator (harness2) and return its makespan."""
     oracle_input.parent.mkdir(parents=True, exist_ok=True)
     oracle_input.write_text("\n".join(
         " ".join(map(str, row[field]))
@@ -181,6 +205,9 @@ def cpp_oracle(executable: Path, instance: Path, row: Dict[str, object],
 def audit(source: Path, instances: Path, oracle: Path, output: Path
           ) -> Tuple[List[Dict[str, object]], List[Dict[str, object]],
                      List[Dict[str, object]]]:
+    """Re-evaluate every result of a campaign, compare with the recorded makespan and the structural
+    bounds, and write the audit tables.
+    """
     files = sorted(source.rglob("*.res"), key=lambda path: path.name)
     if not files:
         raise FileNotFoundError(f"no .res files below {source}")
@@ -298,10 +325,11 @@ def audit(source: Path, instances: Path, oracle: Path, output: Path
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Command-line entry point of the audit."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--instances", type=Path,
-                        default=Path(__file__).resolve().parent.parent.parent / "calmels_pt_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII")
+                        default=Path(__file__).resolve().parent.parent.parent / "calmels_pt_brkga_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII")
     parser.add_argument("--oracle", type=Path,
                         default=next((p for p in (Path(__file__).resolve().parent.parent.parent / "validator_PT" / "harness2", Path(__file__).resolve().parent.parent.parent / "validator_PT" / "harness2.exe") if p.exists()), Path(__file__).resolve().parent.parent.parent / "validator_PT" / "harness2"))
     parser.add_argument("--output", type=Path,

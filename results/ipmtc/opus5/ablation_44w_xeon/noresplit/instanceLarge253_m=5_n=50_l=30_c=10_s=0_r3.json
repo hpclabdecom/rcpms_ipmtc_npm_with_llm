@@ -1,0 +1,195 @@
+{
+ "format": "ipmtc-solution-v3-pool",
+ "instance": "C:\\Users\\Usu\u00e1rio\\Documents\\GitHub\\ssp_llm_solvers\\calmels_pt_brkga_git\\PT-FMS\\IPMTC\\instance\\ipmtc-ii\\50jobs\\instanceLarge253_m=5_n=50_l=30_c=10_s=0.PMTC",
+ "machines": 5,
+ "jobs": 50,
+ "makespan": 1260,
+ "processing_lower_bound": 287,
+ "assignment_floor": 1164,
+ "runtime_seconds": 90.34161060000042,
+ "seed": 608040001,
+ "decode_budget": 7063704066,
+ "restarts": 269,
+ "kicks": 10647,
+ "resplits": 0,
+ "retention": 0.6147058823529412,
+ "bandit": {
+  "regret": [
+   50,
+   6.0
+  ],
+  "cover": [
+   47,
+   5.0
+  ],
+  "tour": [
+   47,
+   5.0
+  ],
+  "incumbent": [
+   52,
+   7.0
+  ],
+  "pool": [
+   99,
+   26.0
+  ]
+ },
+ "machine_schedules": [
+  {
+   "machine": 0,
+   "jobs": [
+    24,
+    47,
+    23,
+    22,
+    18,
+    27,
+    31,
+    26,
+    4,
+    7,
+    16
+   ],
+   "processing": 279,
+   "switches": 16,
+   "completion": 1223
+  },
+  {
+   "machine": 1,
+   "jobs": [
+    9,
+    49,
+    41,
+    29,
+    11,
+    39,
+    38,
+    30,
+    32
+   ],
+   "processing": 316,
+   "switches": 16,
+   "completion": 1260
+  },
+  {
+   "machine": 2,
+   "jobs": [
+    36,
+    33,
+    40,
+    19,
+    44,
+    13,
+    25,
+    17,
+    8
+   ],
+   "processing": 305,
+   "switches": 16,
+   "completion": 1249
+  },
+  {
+   "machine": 3,
+   "jobs": [
+    0,
+    3,
+    34,
+    14,
+    28,
+    15,
+    48,
+    43,
+    6,
+    45,
+    42
+   ],
+   "processing": 309,
+   "switches": 16,
+   "completion": 1253
+  },
+  {
+   "machine": 4,
+   "jobs": [
+    12,
+    37,
+    35,
+    21,
+    5,
+    20,
+    46,
+    2,
+    10,
+    1
+   ],
+   "processing": 222,
+   "switches": 17,
+   "completion": 1225
+  }
+ ],
+ "workers": 44,
+ "run_seed": 60804,
+ "winning_walker": 1,
+ "walker_makespans": [
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260,
+  1260
+ ],
+ "wall_seconds": 91.49236392974854,
+ "run": 3,
+ "verified_makespan": 1260,
+ "pt_budget_seconds": 90.341,
+ "budget_source": "PT-matched group budget",
+ "overrun_pct": 1.27,
+ "ablation_arm": "noresplit",
+ "ablation_config": {
+  "stall_restart": 40,
+  "tau": 1.4,
+  "seed_box": 0.04,
+  "round_box": 0.015,
+  "resplit_period": 6,
+  "regret_noise": 0.35,
+  "bandit_c": 1.4142135623730951
+ }
+}

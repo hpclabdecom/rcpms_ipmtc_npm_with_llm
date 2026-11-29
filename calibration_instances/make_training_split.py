@@ -1,3 +1,10 @@
+"""Our 10% development subsets of RCPMS-II and IPMTC-II.
+
+Draws, with seed 20260803, 10% of each benchmark stratified by job count and setup or
+insertion-time band (every non-empty cell receives at least one instance, the rest
+proportionally), copies the instances into calibration_instances/<problem>/ours and writes the
+manifest; --check verifies that the stored subset equals a fresh draw.
+"""
 from __future__ import annotations
 
 import argparse
@@ -16,18 +23,20 @@ MANIFEST = {"rcpms": TREINO / "rcpms" / "manifest_rcpms.csv", "ipmtc": TREINO / 
 SAMPLE_SEED = 20260803
 FRACTION = 0.10
 
-RCPMS_DIR = ROOT / "calmels_pt_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
-IPMTC_DIR = ROOT / "calmels_pt_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii"
+RCPMS_DIR = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
+IPMTC_DIR = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "IPMTC" / "instance" / "ipmtc-ii"
 
 RCPMS_BANDS = [(1, 5, "low"), (6, 56, "mid"), (57, 68, "high")]
 IPMTC_BANDS = [(1, 5, "low"), (6, 30, "mid"), (31, 68, "high")]
 
 
 class Record(dict):
+    """Instance attributes (stem, path, n, m, molds or tools, capacity, delta, band)."""
     pass
 
 
 def band_of(delta: int, bands: Sequence[Tuple[int, int, str]]) -> str:
+    """Return the band of a setup or tool-change time."""
     for low, high, name in bands:
         if low <= delta <= high:
             return name
@@ -35,6 +44,7 @@ def band_of(delta: int, bands: Sequence[Tuple[int, int, str]]) -> str:
 
 
 def rcpms_inventory() -> List[Record]:
+    """Index the RCPMS-II instances."""
     out: List[Record] = []
     for path in sorted(RCPMS_DIR.iterdir()):
         if not path.is_file():
@@ -51,6 +61,7 @@ IPMTC_CACHE = ROOT / "opus5x_fable5x" / "ipmtc" / "reference" / ".inventory_ipmt
 
 
 def ipmtc_inventory() -> List[Record]:
+    """Index the IPMTC-II instances, with a CSV cache."""
     if IPMTC_CACHE.exists():
         out = []
         with IPMTC_CACHE.open(encoding="utf-8") as handle:
@@ -83,6 +94,9 @@ def ipmtc_inventory() -> List[Record]:
 
 def allocate(cells: Dict[Tuple[int, str], List[Record]],
              total: int) -> Dict[Tuple[int, str], int]:
+    """Allocate the subset size over the cells, at least one per non-empty cell, the rest
+    proportionally.
+    """
     if total < len(cells):
         raise ValueError(f"{total} seats cannot cover {len(cells)} cells")
     quota = {key: 1 for key in cells}
@@ -106,6 +120,7 @@ def allocate(cells: Dict[Tuple[int, str], List[Record]],
 
 def draw(records: Sequence[Record], fraction: float,
          seed: int) -> Tuple[List[Record], Dict[Tuple[int, str], int]]:
+    """Draw a stratified fraction of the instances with a fixed seed."""
     cells: Dict[Tuple[int, str], List[Record]] = defaultdict(list)
     for rec in records:
         cells[(rec["n"], rec["band"])].append(rec)
@@ -125,6 +140,7 @@ FIELDS = ["stem", "n", "m", "l", "C", "delta", "band", "source"]
 
 
 def write_split(name: str, picked: Sequence[Record], population: int) -> Path:
+    """Copy the drawn instances into the subset folder and write the manifest."""
     target = SPLIT_DIR[name]
     target.mkdir(parents=True, exist_ok=True)
     for rec in picked:
@@ -146,6 +162,7 @@ def write_split(name: str, picked: Sequence[Record], population: int) -> Path:
 
 
 def report(picked: Sequence[Record], population: Sequence[Record]) -> str:
+    """Describe the composition of the subset against the population."""
     have: Dict[Tuple[int, str], int] = defaultdict(int)
     full: Dict[Tuple[int, str], int] = defaultdict(int)
     for rec in picked:
@@ -199,12 +216,15 @@ calibration_instances/rcpms/manifest_rcpms.csv, calibration_instances/ipmtc/mani
 ```
 
 The manifests record, per instance, `n`, `m`, `l`, `C`, `delta`, the band and
-the source path inside `calmels_pt_git/PT-FMS/`, so that the sample can be
+the source path inside `calmels_pt_brkga_git/PT-FMS/`, so that the sample can be
 checked without running this script.
 """
 
 
 def check(name: str, picked: Sequence[Record]) -> bool:
+    """Verify that the stored subset equals a fresh draw and that the copies are identical to the
+    originals.
+    """
     manifest = MANIFEST[name]
     if not manifest.exists():
         print(f"  {name}: manifesto ausente")
@@ -224,6 +244,7 @@ def check(name: str, picked: Sequence[Record]) -> bool:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
                         help="verifica a amostra existente sem reescrevê-la")

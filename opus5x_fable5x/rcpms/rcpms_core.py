@@ -1,9 +1,19 @@
+"""RCPMS instance reader and makespan evaluator.
+
+The evaluator is a literal port of the PT authors' C++ evaluation of a solution
+(permutation of jobs plus start/end cut points per machine): jobs run in order on
+their machine, a mold is held by one machine at a time and a mold change costs a
+setup. The campaigns use it to score every candidate.
+"""
 import sys
 
 INF = float("inf")
 
 
 def load_instance(path):
+    """Read an RCPMS instance file and return a dict with n, m, t, the setup time and the mold and
+    processing time of every job.
+    """
     with open(path) as fh:
         toks = fh.read().split("\n")
     n, m, t = map(int, toks[0].split())
@@ -16,6 +26,7 @@ def load_instance(path):
 
 
 def evaluate(perm, cut_start, cut_end, inst):
+    """Return the makespan of a permutation cut into machine segments [cut_start[i], cut_end[i])."""
     m = inst["m"]
     t = inst["t"]
     change = inst["change"]
@@ -73,6 +84,7 @@ def evaluate(perm, cut_start, cut_end, inst):
 
 
 def evaluate_detail(perm, cut_start, cut_end, inst):
+    """Like evaluate, but also return the finishing time and idle time of every machine."""
     m = inst["m"]
     t = inst["t"]
     change = inst["change"]
@@ -133,6 +145,7 @@ def evaluate_detail(perm, cut_start, cut_end, inst):
 
 
 def flatten(machines_jobs, n):
+    """Concatenate per-machine job lists into one permutation and its start/end cut vectors."""
     perm = []
     cs, ce = [], []
     for jobs in machines_jobs:
@@ -146,6 +159,9 @@ def flatten(machines_jobs, n):
 
 
 def write_result(path, perm, cs, ce, mk, elapsed=0, run=0):
+    """Write a solution in the text format of the PT result files (permutation, cut start and end
+    sets).
+    """
     with open(path, "w") as fh:
         fh.write(f"simulation_run : {run} : elapsed_time : {elapsed} : makespan : {mk} : bestS : "
                  f"[{', '.join(map(str, perm))}]\n")

@@ -1,22 +1,45 @@
 # Results
 
-One folder per problem, then per LLM/solver, then per campaign. Every campaign folder holds one JSON per (instance, run) written by the campaign driver as the run finishes, plus a protocol manifest (`protocol*.json`) with the hashes of the sources that ran (those hashes refer to the commented sources of the working project, see `../CODE_PROVENANCE.md`). Re-running a campaign command resumes from what is on disk.
+Every campaign folder holds one JSON record per (instance, run), written when the run finishes, and a protocol manifest (`protocol*.json`) with the parameters, the machine, the seeds and the SHA-256 of the sources. Every record contains the returned schedule and its value re-evaluated by an independent evaluator. Aggregated tables sit next to the records.
 
-| folder | problem | solver (LLM) | machine | state |
+## Campaigns of the paper
+
+| folder | benchmark | method | machine | records |
 |---|---|---|---|---|
-| `rcpms/fable5/full_16w_minipc/rcpms_10runs`, `rcpms_10runs_cem` | RCPMS-II, 180 inst. | BS-EO, BS-EO+CEM (Fable 5) | mini-PC, 16 walkers | complete, 1800 + 1800 runs |
-| `rcpms/gpt5_5/cebcf`, `rcpms/gemini3_1/pavnd`, `rcpms/opus4_6/grasppt` | RCPMS-II | CE-BCF, PA+VND, GRASP-PT/AC | mini-PC, 16 workers | complete, 1800 runs each |
-| `ipmtc/opus5/full_44w_xeon/ipmtc_10runs` | IPMTC-II, 50 and 100 jobs | PR-EO v2 (Opus 5) | Xeon, 44 walkers | complete, 8400 runs (50 and 100 jobs) |
-| `ipmtc/opus5/full_44w_xeon/ipmtc_10runs_200jobs` | IPMTC-II, 200 jobs | PR-EO v2 | Xeon, 44 walkers | complete, 6000 runs; `full_44w_xeon/runs_index.csv` indexes all 14,400 runs |
-| `npm/ssp-npm-set-i/full_16w_minipc/w16_3600` | SSP-NPM-I, 160 inst., 3 objectives | exact solver (`exato16`) | mini-PC, 16 processes | complete: 160/160, 144/160, 160/160 proved |
-| `npm/ssp-npm-set-ii/full_16w_minipc/{makespan,tft}` | SSP-NPM-II, 480 inst. | PX-EO `pxeo6` | mini-PC, 16 walkers | complete: 4800 + 4800 run JSONs + `protocol_px-eo6.json` each (protocols `7ead15c99c33a203` / `4314ef9a9bbffc84`) |
-| `npm/ssp-npm-set-i/brkga_time_16w_minipc` | SSP-NPM-I (160) | PX-EO with the BRKGA+VND time as allowance (`campanha_brkga_minipc.py`) | mini-PC, 16 walkers | complete: 1,600 runs per objective |
-| `significance/published` (this folder) | all | paired tests per instance of every method against the published runs of its reference method: PT for RCPMS and IPMTC, BRKGA+VND for SSP-NPM-II (`../hardware_experiments/significance_tests.py`) | — | one CSV per comparison, `summary.md`, `summary.csv` |
-| `sensitivity_development_vs_heldout.csv` (this folder) | all | per method: the relative difference to the reference method on the development instances and on the other 90 % (`../hardware_experiments/calibration_sensitivity/development_vs_heldout.py`) | — | 16 rows |
-| `rcpms/fable5/pt_early_stop_time_16w_minipc/{bseo,cem}` | evaluation sample | BS-EO and BS-EO+CEM with the early-stopped PT's time on the same machine as allowance (`--budget-series`) | mini-PC | complete: 180 + 180 runs; BS-EO repeats its campaign best on 18/18, 5/13/0 against the early-stopped PT |
-| `rcpms/fable5/full_16w_minipc/constant_selection`, `ipmtc/opus5/full_44w_xeon/constant_selection` | our calibration samples | the constant sweeps that fixed the a-priori constants | mini-PC / Xeon | complete, nothing adopted |
-| `rcpms/pt/evaluation_instances_minipc`, `rcpms/pt/evaluation_instances_minipc_trigger` | evaluation sample (`../evaluation_instances/`, held out from both calibration samples) | PT of the authors, published configuration, on the machine of the RCPMS campaign (hardware experiment, `../hardware_experiments/README.md`) | mini-PC | complete: 180 logs of the reference version and 180 of the early-stop series. Tables: `hardware_tables.md` |
-| `pt_runs.csv`, `pt_summary.csv`, `pt_invalid_runs.csv`, `hardware_summary.csv`, `hardware_tables.md` (this folder) | evaluation samples | PT runs (published and ours) and the hardware comparison, written by `../hardware_experiments/pt_reference/parse_pt_logs.py`, `../hardware_experiments/analyze_hardware.py` and `../hardware_experiments/hardware_tables.py` | — | `pt_runs.csv` / `pt_summary.csv`: the published PT runs of the two evaluation samples (one RCPMS log missing in the PT repository, 179 of 180) and the two RCPMS series of the mini-PC; `pt_invalid_runs.csv` lists the records flagged by the PT program (none) |
-| `smoke/` | scratch output of smoke tests | — | — | git-ignored |
+| `rcpms/fable5/full_16w_minipc/rcpms_10runs` | RCPMS-II, 180 | BS-EO | mini-PC, 16 workers | 1,800 |
+| `rcpms/fable5/full_16w_minipc/rcpms_10runs_cem` | RCPMS-II, 180 | BS-EO+CEM | mini-PC, 16 workers | 1,800 |
+| `rcpms/gpt5_5/cebcf`, `rcpms/gemini3_1/pavnd`, `rcpms/opus4_6/grasppt` | RCPMS-II, 180 | CE-BCF, PA+VND, GRASP-PT/AC | mini-PC, 16 workers | 1,800 each |
+| `rcpms/fable5/full_16w_minipc/structural_certificates_180.csv` | RCPMS-II, 180 | C0, L1, L_struct, L_base and certificates | | |
+| `rcpms/instance_panel.csv`, `rcpms/group_panel.csv` | RCPMS-II | the five panel solvers by instance and group | | |
+| `ipmtc/opus5/full_44w_xeon/ipmtc_10runs`, `ipmtc_10runs_200jobs` | IPMTC-II, 1,440 | PR-EO v2 | Xeon, 44 workers | 8,400 + 6,000; `runs_index.csv` indexes all runs |
+| `npm/ssp-npm-set-i/full_16w_minipc/w16_3600` | SSP-NPM-I, 160 | exact method, makespan, TFT, TS | mini-PC, 16 processes, 3,600 s | one JSONL line per instance and objective |
+| `npm/ssp-npm-set-i/heuristic_16w_minipc/{makespan,tft}` | SSP-NPM-I, 160 | PX-EO under the fixed group allowances; the best of the ten runs is the initial upper bound of the exact method | mini-PC, 16 workers | 1,600 + 1,600 |
+| `npm/ssp-npm-set-i/brkga_time_16w_minipc/{makespan,tft}` | SSP-NPM-I, 160 | PX-EO with the published BRKGA+VND group times as allowances | mini-PC, 16 workers | 1,600 + 1,600; `brkga_time_setI_<obj>.csv` per instance |
+| `npm/calmels2022a/full_16w_minipc/w16_3600` | Calmels (2022a), 140 | exact method, makespan | mini-PC, 16 processes, 3,600 s | `exact_fmax.jsonl`, `pxeo_ub_runs.jsonl`, `summary_by_group.csv` |
+| `npm/ssp-npm-set-ii/full_16w_minipc/{makespan,tft}` | SSP-NPM-II, 480 | PX-EO | mini-PC, 16 workers | 4,800 + 4,800 |
 
-Machines: mini-PC = Ryzen 7 5700, 16 threads; Xeon = E5-2696 v4, 22 cores / 44 threads. The PT reference ran on a dual-socket Xeon, 2 × 10 cores at 2.2 GHz; its published wall-clock times are the budgets. The hardware experiment (`../hardware_experiments/`) re-runs the PT of the authors on the machine of each of our campaigns (RCPMS on the mini-PC, IPMTC on the Xeon), on the evaluation samples (`../evaluation_instances/`, held out from both calibration samples), so that our solver and the PT are compared on the same machine, instances and budgets; the RCPMS part is in this folder. The reference method of SSP-NPM is BRKGA+VND (Soares and Carvalho, 2024), compared through its published runs (`npm/brkga_published_runs.csv`).
+## Comparisons with the reference studies
+
+| folder or file | content | script |
+|---|---|---|
+| `published_groups/` | published group values of the PT and BRKGA+VND studies, our group values, and the group-level tests | `hardware_experiments/group_tests.py` |
+| `significance/ours/` | instance-level tests of BS-EO+CEM against BS-EO | `hardware_experiments/significance_tests.py` |
+
+## Controls, ablations and sensitivity
+
+| folder or file | content | script |
+|---|---|---|
+| `rcpms/pt/evaluation_instances_minipc{,_trigger}/makespan` | PT on the mini-PC over the RCPMS-II evaluation sample, full number of exchanges and early stop, ten runs per instance | `hardware_experiments/pt_reference/run_pt.py` |
+| `ipmtc/pt/evaluation_instances_xeon/makespan` | PT on the Xeon over the IPMTC-II evaluation sample, full number of exchanges, one run per instance | idem |
+| `ipmtc/pt/evaluation_instances_xeon_trigger/makespan` | PT on the Xeon, early stop, ten runs per instance | idem |
+| `npm/brkga/evaluation_instances_minipc/` | BRKGA+VND on the mini-PC over the SSP-NPM evaluation samples (`I/`, `II/`; three makespan and ten TFT runs on SSP-NPM-II), with `report_by_group.csv` and `report_per_instance.csv` | `hardware_experiments/brkga_reference/run_brkga.py`, `report_brkga.py` |
+| `rcpms/fable5/pt_early_stop_time_16w_minipc/{bseo,cem}` | BS-EO and BS-EO+CEM with the early-stopped PT's time as allowance | `opus5x_fable5x/rcpms/rcpms_final_campaign.py --budget-series` |
+| `pt_runs.csv`, `pt_summary.csv`, `pt_invalid_runs.csv`, `pt_campaign_minipc.log` | parsed PT logs (re-runs here and the published logs of the sample instances) | `hardware_experiments/pt_reference/parse_pt_logs.py` |
+| `hardware_control.csv`, `hardware_control_rcpms_instances.csv`, `hardware_control_ipmtc_classes_{early_stop,full}.csv` | the hardware table of the paper and its per-instance and per-class tables | `hardware_experiments/hardware_control.py` |
+| `ipmtc/opus5/ablation_44w_xeon/` | ablation of the periodic repartitioning (`noresplit`, `control`), `ablation_preo_summary.csv`, `prefix_reuse.csv` | `opus5x_fable5x/ipmtc/ablation_preo.py`, `prefix_reuse_benchmark.py` |
+| `npm/ssp-npm-set-i/ablation_exact/` | ablation of the bounds and memoization of the exact method | `opus5x_fable5x/npm/exact solver/ablation_exact.py` |
+| `npm/ssp-npm-set-ii/ablation_modes/` | ablation of the PX-EO procedure selection | `opus5x_fable5x/npm/heuristic solver/ablation_modes.py` |
+| `rcpms/fable5/full_16w_minipc/constant_selection{,_pt}`, `ipmtc/opus5/full_44w_xeon/constant_selection{,_pt}` | one-factor screens of the design constants on our development subsets and on the PT authors' calibration subsets | `hardware_experiments/calibration_sensitivity/select_constants.py` |
+| `npm/ssp-npm-set-ii/sensitivity/` | PX-EO with its quantities re-read on the PT authors' subset, and a re-run of the published configuration | `opus5x_fable5x/npm/heuristic solver treinoPT/treinoPT_avalia.py` |
+
+Machines: mini-PC = AMD Ryzen 7 5700, 8 cores, 16 threads, 16 GB; Xeon = Intel Xeon E5-2696 v4, 22 cores, 44 threads, 16 GB; both Windows 11 Pro. The `instance` and path fields of the records hold the paths of the machine that ran the campaign. Short runs made with the scripts go to `results/smoke/`, which is not part of the repository.

@@ -1,3 +1,9 @@
+"""Independent pure-Python evaluator of SSP-NPM schedules.
+
+Reads Calmels' instance format and evaluates a schedule (one job sequence per machine)
+with KTNS (keep tool needed soonest) loading under the three objectives. Every
+schedule written by the campaigns is re-evaluated with this module.
+"""
 import csv, glob, json, os, re, sys
 from functools import lru_cache
 
@@ -8,6 +14,9 @@ RES_DIR = _os.path.join(_NPM, "results", "cpsat", "w16_3600")
 
 
 def parse(path):
+    """Read an SSP-NPM instance (machines, jobs, tools, capacities, switch times, processing times and
+    job tools).
+    """
     rows = [l.strip().split(";") for l in open(path) if l.strip()]
     m, j, t = (int(x) for x in rows[0][:3])
     cap = [int(x) for x in rows[1][:m]]
@@ -19,6 +28,8 @@ def parse(path):
 
 
 def ktns_insertions(seq, tools, cap):
+    """Return the KTNS tool insertions before each job of a sequence on a magazine of capacity cap.
+    """
     n = len(seq)
     if n == 0:
         return []
@@ -49,6 +60,9 @@ def ktns_insertions(seq, tools, cap):
 
 
 def evaluate(inst, sequence):
+    """Return makespan, total flow time and tool switches of a schedule, checking that every job
+    appears once.
+    """
     m, cap, sw, proc, tools = inst["m"], inst["cap"], inst["sw"], inst["proc"], inst["tools"]
     seen = [jb for s in sequence for jb in s]
     assert sorted(seen) == list(range(inst["j"])), "cada job exatamente uma vez"
@@ -71,6 +85,9 @@ def evaluate(inst, sequence):
 
 
 def tft_exact(inst, k, seq, limit_states=2_000_000):
+    """Total flow time of a machine sequence computed by an exact magazine-state dynamic program
+    (independent check of KTNS).
+    """
     cap, sw, proc, tools = inst["cap"][k], inst["sw"][k], inst["proc"][k], inst["tools"]
     n = len(seq)
     if n == 0:
@@ -110,6 +127,7 @@ def tft_exact(inst, k, seq, limit_states=2_000_000):
 
 
 def load_ref():
+    """Read Calmels' MILP results for the three objectives."""
     ref = {}
     for obj in ("ts", "tft", "fmax"):
         rows = list(csv.DictReader(open(f"{REF_DIR}/results_math_{obj}.csv"), delimiter=";"))
@@ -128,6 +146,7 @@ def load_ref():
 
 
 def inst_path(i):
+    """Return the file of SSP-NPM-I instance i."""
     g = glob.glob(f"{INST_DIR}/ins{i}_*.csv")
     assert len(g) == 1, (i, g)
     return g[0]

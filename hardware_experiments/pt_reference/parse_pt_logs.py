@@ -1,3 +1,5 @@
+"""Collect the PT logs (published and re-run here) into results/pt_runs.csv and results/pt_summary.csv.
+"""
 from __future__ import annotations
 
 import argparse
@@ -9,18 +11,20 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pt_common import (CONFIGS, PROBLEMS, PT_FMS, RESULTS, ROOT, RUN_RE, SMOKE, objectives_of, parse_log, published_log,
-                       read_manifest)
+from pt_common import (CONFIGS, PROBLEMS, PT_FMS, RESULTS, ROOT, RUN_RE, SMOKE, npm_eligibility, npm_instance_path,
+                       objectives_of, parse_log, published_log, read_manifest)
 
 FIELDS = ["problem", "objective", "instance", "run", "source", "value", "elapsed_ms", "replicas", "mcl", "ptl",
           "erro_sol", "violations", "valid", "log"]
-# Validity of a PT run record: a record the program itself flagged (`Erro sol` > 0) is invalid; the schedules are
-# checked separately with the authors' validator (validate_pt_log.py). Invalid records are listed in
-# pt_invalid_runs.csv and excluded from pt_summary.csv (best, mean, elapsed time); their elapsed times still appear
-# in pt_runs.csv.
+# Validity of a PT run record. RCPMS and IPMTC schedules are checked separately with the authors' validator
+# (validate_pt_log.py); for SSP-NPM the program's own capacity check (`Erro sol`) is recomputed here from the
+# instance file (npm_eligibility): a record is valid when its schedule is a partition of the jobs and every job is
+# on a machine whose magazine holds its tools. Invalid records are listed in pt_invalid_runs.csv and excluded from
+# pt_summary.csv (best, mean, elapsed time); their elapsed times still appear in pt_runs.csv.
 
 
 def row_of(problem, objective, instance, run, source, log_path: Path):
+    """Build one CSV row from a PT log."""
     log = parse_log(log_path)
     if not log:
         return None
@@ -29,7 +33,17 @@ def row_of(problem, objective, instance, run, source, log_path: Path):
     except ValueError:
         rel = str(log_path)
     erro = log.get("erro_sol")
-    violations, valid = 0, not erro
+    violations, valid = 0, True
+    if problem == "npm":
+        inst = npm_instance_path(instance)
+        if inst.is_file():
+            chk = npm_eligibility(log, inst)
+            violations = len(chk["violations"])
+            valid = chk["partition_ok"] and violations == 0
+        else:
+            valid = not erro
+        if erro and valid:
+            valid = False          # flagged by the program and not cleared here: keep it out
     return dict(problem=problem, objective=objective, instance=instance, run=run, source=source,
                 value=log["value"], elapsed_ms=log["elapsed_ms"], replicas=log.get("replicas"),
                 mcl=log.get("mcl"), ptl=log.get("ptl"), erro_sol=erro if erro is not None else "",
@@ -37,6 +51,7 @@ def row_of(problem, objective, instance, run, source, log_path: Path):
 
 
 def published_rows(problem: str, objectives=None, sample: str = "evaluation"):
+    """Rows of the published PT runs of the sample instances."""
     rows, missing = [], 0
     stems = [r["stem"] for r in read_manifest(problem, sample)]
     for objective in objectives or objectives_of(problem):
@@ -51,6 +66,7 @@ def published_rows(problem: str, objectives=None, sample: str = "evaluation"):
 
 
 def our_rows(problem: str, include_smoke: bool):
+    """Rows of the PT runs made on our machines."""
     rows = []
     bases = [(RESULTS[problem], None)]
     if include_smoke:
@@ -73,6 +89,7 @@ def our_rows(problem: str, include_smoke: bool):
 
 
 def infer(path: Path):
+    """Infer problem, objective, machine and stopping rule from the path of a log."""
     parts = path.resolve().parts
     m = RUN_RE.match(path.name)
     if "PT-FMS" in parts:
@@ -120,6 +137,7 @@ def summarise(rows):
 
 
 def write(path: Path, rows, fields):
+    """Write rows to CSV."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
         w = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
@@ -128,8 +146,9 @@ def write(path: Path, rows, fields):
 
 
 def main(argv=None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description="PT logs (ours and published) -> pt_runs.csv and pt_summary.csv")
-    ap.add_argument("--problem", default="", help="comma-separated subset of rcpms,ipmtc (default: all)")
+    ap.add_argument("--problem", default="", help="comma-separated subset of rcpms,ipmtc,npm (default: all)")
     ap.add_argument("--files", nargs="*", type=Path, default=None,
                     help="parse only these logs (ours or published) instead of scanning the folders")
     ap.add_argument("--include-smoke", action="store_true", help="also read results/smoke/pt_<problem>")

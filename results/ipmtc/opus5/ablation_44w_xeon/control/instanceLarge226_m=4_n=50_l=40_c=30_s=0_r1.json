@@ -1,0 +1,187 @@
+{
+ "format": "ipmtc-solution-v3-pool",
+ "instance": "C:\\Users\\Usu\u00e1rio\\Documents\\GitHub\\ssp_llm_solvers\\calmels_pt_brkga_git\\PT-FMS\\IPMTC\\instance\\ipmtc-ii\\50jobs\\instanceLarge226_m=4_n=50_l=40_c=30_s=0.PMTC",
+ "machines": 4,
+ "jobs": 50,
+ "makespan": 1946,
+ "processing_lower_bound": 365,
+ "assignment_floor": 901,
+ "runtime_seconds": 101.59880829999747,
+ "seed": 608020000,
+ "decode_budget": 2371910016,
+ "restarts": 85,
+ "kicks": 3406,
+ "resplits": 568,
+ "retention": 0.8071999999999999,
+ "bandit": {
+  "regret": [
+   18,
+   5.0
+  ],
+  "cover": [
+   25,
+   9.0
+  ],
+  "tour": [
+   17,
+   4.0
+  ],
+  "incumbent": [
+   22,
+   7.0
+  ],
+  "pool": [
+   15,
+   3.0
+  ]
+ },
+ "machine_schedules": [
+  {
+   "machine": 0,
+   "jobs": [
+    13,
+    48,
+    15,
+    14,
+    12,
+    31,
+    29,
+    46,
+    6,
+    27,
+    32
+   ],
+   "processing": 367,
+   "switches": 30,
+   "completion": 1927
+  },
+  {
+   "machine": 1,
+   "jobs": [
+    22,
+    23,
+    17,
+    40,
+    45,
+    39,
+    5,
+    43,
+    18,
+    38,
+    26,
+    37,
+    44
+   ],
+   "processing": 376,
+   "switches": 30,
+   "completion": 1936
+  },
+  {
+   "machine": 2,
+   "jobs": [
+    24,
+    28,
+    2,
+    0,
+    16,
+    49,
+    4,
+    10,
+    20,
+    35,
+    9,
+    11,
+    3,
+    19
+   ],
+   "processing": 334,
+   "switches": 31,
+   "completion": 1946
+  },
+  {
+   "machine": 3,
+   "jobs": [
+    25,
+    8,
+    33,
+    30,
+    41,
+    34,
+    1,
+    7,
+    36,
+    21,
+    42,
+    47
+   ],
+   "processing": 381,
+   "switches": 30,
+   "completion": 1941
+  }
+ ],
+ "workers": 44,
+ "run_seed": 60802,
+ "winning_walker": 0,
+ "walker_makespans": [
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946,
+  1946
+ ],
+ "wall_seconds": 102.68399310112,
+ "run": 1,
+ "verified_makespan": 1946,
+ "pt_budget_seconds": 101.597,
+ "budget_source": "PT-matched group budget",
+ "overrun_pct": 1.07,
+ "ablation_arm": "control",
+ "ablation_config": {
+  "stall_restart": 40,
+  "tau": 1.4,
+  "seed_box": 0.04,
+  "round_box": 0.015,
+  "resplit_period": 6,
+  "regret_noise": 0.35,
+  "bandit_c": 1.4142135623730951
+ }
+}

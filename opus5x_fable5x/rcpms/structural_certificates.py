@@ -24,18 +24,24 @@ sys.path.insert(0, str(HERE))
 from rcpms_core import load_instance  # noqa: E402
 from rcpms_aggregate import exact_unfragmented_optimum, fragmented_floor, mould_workloads  # noqa: E402
 
-INSTANCES = ROOT / "calmels_pt_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
+INSTANCES = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
 CAMPAIGN = ROOT / "results" / "rcpms" / "fable5" / "full_16w_minipc" / "rcpms_10runs" / "bseo_instance_summary.csv"
 OUT = ROOT / "results" / "rcpms" / "fable5" / "full_16w_minipc" / "structural_certificates_180.csv"
 
 
 def base_bound(inst) -> int:
+    """Baseline lower bound L_base: the largest mold workload and the average load with the mandatory
+    setups.
+    """
     w = mould_workloads(inst)
     m, delta = int(inst["m"]), int(inst["change"])
     return max(max(w), math.ceil((sum(w) + delta * max(0, len(w) - m)) / m))
 
 
 def main() -> int:
+    """Compute C0, L1, L_struct and L_base for the 180 instances and count the certificates against the
+    best campaign values.
+    """
     best = {}
     with CAMPAIGN.open(encoding="utf-8") as handle:
         for row in csv.DictReader(handle):

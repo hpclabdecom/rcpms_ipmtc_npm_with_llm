@@ -2,35 +2,25 @@
 __pycache__/
 *.py[cod]
 
-# compiled kernels and binaries (machine-specific; rebuilt automatically or by build_pt.py)
+# compiled kernels and binaries (built on first use)
 *.so
 *.dll
-*.pdb
-*.lib
+*.dylib
 *.exe
 *.build.json
+validator_PT/harness2
 hardware_experiments/pt_reference/bin/
-
-# third-party material that is not part of this repository (calmels_pt_git/README.md lists what is)
-calmels_pt_git/*.zip
-calmels_pt_git/PT-FMS/SSP-U/
 
 # smoke tests and other scratch output
 results/smoke/
 
-# lock file and progress log of the NPM campaign driver
-results/npm/.brkga_time_campaign.lock
-results/npm/brkga_time_campaign_minipc.log
-
-# caches written by the reference-extraction / inventory scripts
+# caches written by the reference and inventory scripts
 opus5x_fable5x/rcpms/reference/.pt_cache_rcpms_ii/
 opus5x_fable5x/ipmtc/reference/.pt_cache_ipmtc_ii/
 opus5x_fable5x/ipmtc/reference/.inventory_ipmtc_ii.csv
 
-# irace recovery snapshots (the final irace.Rdata of each calibration is kept)
-irace-output/recovery-input-*.Rdata
-irace-output/irace-log-*.txt
+# lock and log files of the campaign drivers
+*.lock
 
-# IDE
-.idea/
-.vscode/
+# build outputs of the reference programs
+hardware_experiments/brkga_reference/bin/

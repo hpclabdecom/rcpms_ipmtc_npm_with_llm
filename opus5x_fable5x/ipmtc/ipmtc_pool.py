@@ -1,3 +1,9 @@
+"""Cooperative parallel driver of PR-EO v2.
+
+Each worker process runs ipmtc_preo2.solve with its own seed and exchanges
+incumbents, candidate partitions and restart statistics through a Manager
+dictionary. The returned schedule is the best one published by any worker.
+"""
 
 from __future__ import annotations
 
@@ -17,8 +23,9 @@ POLL_SECONDS = 0.5
 
 
 class Hooks:
-
+    """Interface between a worker and the shared state of the pool."""
     def __init__(self, shared, lock, wid: int) -> None:
+        """Bind the hooks to the shared dictionary, its lock and the worker id."""
         self.shared = shared
         self.lock = lock
         self.wid = wid
@@ -28,6 +35,7 @@ class Hooks:
         self._sigs = shared["pool_sigs"]
 
     def publish(self, solution: Solution) -> None:
+        """Publish a solution if it improves the shared best makespan."""
         value = solution.makespan
         if value >= self.shared["best_mk"]:
             return
@@ -38,6 +46,7 @@ class Hooks:
                 self.shared["best_by"] = self.wid
 
     def offer(self, solution: Solution) -> None:
+        """Add a distinct solution to the shared pool of partitions."""
         sig = signature(solution)
         if sig in self._sigs:
             return
@@ -51,6 +60,7 @@ class Hooks:
                 self._sigs.pop(0)
 
     def incumbent(self, inst: IPMTCInstance) -> Optional[Solution]:
+        """Return the shared incumbent at most once per polling interval."""
         now = time.perf_counter()
         if now - self._last_poll < POLL_SECONDS:
             return None
@@ -64,6 +74,7 @@ class Hooks:
 
     def restart_source(self, inst: IPMTCInstance, rng,
                        arm: Optional[str] = None) -> Optional[Solution]:
+        """Return a restart solution from the shared incumbent, the pool or the combined source."""
         if arm == "incumbent":
             seqs = self.shared["best"]
             return Solution(inst, seqs) if seqs else None
@@ -83,9 +94,11 @@ class Hooks:
         return None
 
     def bandit_state(self) -> Dict[str, Tuple[int, float]]:
+        """Return the merged restart statistics of all workers."""
         return dict(self.shared.get("bandit", {}))
 
     def share_bandit(self, bandit) -> None:
+        """Merge the local restart statistics into the shared ones."""
         with self.lock:
             merged = dict(self.shared.get("bandit", {}))
             for arm, (n, r) in bandit.snapshot().items():
@@ -96,6 +109,7 @@ class Hooks:
 
 def _walker(path: str, budget: float, run_seed: int, wid: int,
             shared, lock, out, config=None, prior=None) -> None:
+    """Worker entry point: run PR-EO v2 with the hooks and report the result."""
     try:
         result = solve(path, budget=budget, seed=run_seed * 10 ** 4 + wid,
                        hooks=Hooks(shared, lock, wid), config=config,
@@ -109,6 +123,9 @@ def _walker(path: str, budget: float, run_seed: int, wid: int,
 def solve_pool(instance: str | Path, budget: float = 60.0, run_seed: int = 1,
                workers: Optional[int] = None, config=None,
                prior=None) -> Dict[str, object]:
+    """Run the cooperative solver on one instance with the given budget, seed and worker count and
+    return the best result.
+    """
     workers = workers or mp.cpu_count()
     if workers <= 1:
         return solve(instance, budget=budget, seed=run_seed * 10 ** 4,
@@ -186,6 +203,7 @@ def solve_pool(instance: str | Path, budget: float = 60.0, run_seed: int = 1,
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point for a single instance."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("instance")
     parser.add_argument("--budget", type=float, default=60.0)

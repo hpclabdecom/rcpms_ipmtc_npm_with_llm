@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+"""GRASP-PT/AC (Opus 4.6): parallel tempering with adaptive temperatures for RCPMS.
+
+Replicas start from randomized mold-oriented constructions and run Metropolis chains
+with block transpositions, job moves between blocks and block regrouping (move choice
+adapted to temperature); replicas exchange states between neighboring temperatures,
+temperatures are adjusted by acceptance rates, and block-level variable neighborhood
+descent intensifies the best state. Configured with irace on the development subset.
+"""
 
 import os
 import sys
@@ -13,6 +21,7 @@ _MAX_CHAIN_THREADS = max(1, int(os.environ.get("RCPMS_CHAIN_THREADS", "8")))
 
 
 def load_instance(path: str) -> dict:
+    """Read an RCPMS instance file."""
     with open(path) as fh:
         raw = fh.read().split()
     idx = 0
@@ -31,6 +40,7 @@ def load_instance(path: str) -> dict:
 
 
 def evaluate(assignment: list[list[int]], inst: dict) -> int:
+    """Makespan of an assignment of job sequences to machines with mold exclusivity and setups."""
     m_cnt  = inst['m']
     l      = inst['l']
     tools  = inst['tools']
@@ -104,6 +114,7 @@ def evaluate(assignment: list[list[int]], inst: dict) -> int:
 
 def _get_blocks(seq: list[int], tools: list[int]) \
         -> list[tuple[int, int, int]]:
+    """Return the (mold, start, end) blocks of a machine sequence."""
     if not seq:
         return []
     blocks, cur_f, start = [], tools[seq[0]], 0
@@ -120,6 +131,7 @@ def _get_blocks(seq: list[int], tools: list[int]) \
 def build_tool_oriented_solution(
         inst: dict, rng: random.Random
 ) -> list[list[int]]:
+    """Randomized construction that keeps the jobs of a mold together."""
     n, m, l = inst['n'], inst['m'], inst['l']
     times   = inst['times']
     tg      = inst['tool_groups']
@@ -177,6 +189,7 @@ def build_tool_oriented_solution(
 def move_block_transposition(
         asgn: list[list[int]], inst: dict, rng: random.Random
 ) -> list[list[int]]:
+    """Move a block to another position or machine."""
     m     = inst['m']
     tools = inst['tools']
 
@@ -210,6 +223,7 @@ def move_block_transposition(
 def move_task_between_blocks(
         asgn: list[list[int]], inst: dict, rng: random.Random
 ) -> list[list[int]]:
+    """Move a job between two blocks of the same mold."""
     m     = inst['m']
     tools = inst['tools']
     times = inst['times']
@@ -241,6 +255,7 @@ def move_task_between_blocks(
 def move_block_regrouping(
         asgn: list[list[int]], inst: dict, rng: random.Random
 ) -> list[list[int]]:
+    """Merge two blocks of the same mold."""
     m     = inst['m']
     tools = inst['tools']
     times = inst['times']
@@ -282,6 +297,7 @@ def select_move(
         temperature: float, t_min: float, t_max: float,
         rng: random.Random
 ) -> list[list[int]]:
+    """Choose a move type with probabilities that depend on the normalized temperature."""
     t_n   = (temperature - t_min) / max(t_max - t_min, 1e-9)
     p_tb  = t_n
     p_ttb = 1.0 - abs(2.0 * t_n - 1.0)
@@ -301,6 +317,7 @@ def select_move(
 def vnd_job_insertion(
         asgn: list[list[int]], inst: dict
 ) -> tuple[list[list[int]], bool]:
+    """Descent that reinserts jobs of the critical machine elsewhere."""
     m     = inst['m']
     tools = inst['tools']
     times = inst['times']
@@ -317,6 +334,7 @@ def vnd_job_insertion(
         return asgn, False
 
     def lote_load(b):
+        """Processing time of a block of the critical machine."""
         _, bs, be = b
         return sum(times[asgn[crit][k]] for k in range(bs, be))
 
@@ -344,6 +362,7 @@ def vnd_job_insertion(
 def vnd_block_grouping(
         asgn: list[list[int]], inst: dict
 ) -> tuple[list[list[int]], bool]:
+    """Descent that regroups blocks of the same mold."""
     m     = inst['m']
     tools = inst['tools']
     times = inst['times']
@@ -392,6 +411,7 @@ def vnd_block_grouping(
 def vnd_block(
         asgn: list[list[int]], inst: dict
 ) -> list[list[int]]:
+    """Alternate the two descents until neither improves."""
     improved = True
     while improved:
         asgn, imp1 = vnd_job_insertion(asgn, inst)
@@ -404,6 +424,7 @@ def vnd_block(
 
 
 def _temp_schedule(k: int, t_min: float, t_max: float) -> list[float]:
+    """Geometric temperature ladder between t_min and t_max."""
     if k == 1:
         return [t_min]
     r = (t_max / t_min) ** (1.0 / (k - 1))
@@ -411,6 +432,7 @@ def _temp_schedule(k: int, t_min: float, t_max: float) -> list[float]:
 
 
 def _metropolis(delta: int, T: float, rng: random.Random) -> bool:
+    """Metropolis acceptance test."""
     if delta <= 0:
         return True
     return rng.random() < math.exp(-delta / max(T, 1e-12))
@@ -422,6 +444,7 @@ def _run_chain(
         inst: dict, mcl: int,
         rng_state: tuple
 ) -> tuple[list[list[int]], int, tuple]:
+    """Run one Markov chain at a fixed temperature."""
     rng = random.Random()
     rng.setstate(rng_state)
 
@@ -443,6 +466,7 @@ def _swap_replicas(
         sols: list, mss: list, temps: list,
         i: int, j: int, rng: random.Random
 ) -> None:
+    """Exchange the states of two replicas with the replica-exchange acceptance rule."""
     db = 1.0 / max(temps[j], 1e-12) - 1.0 / max(temps[i], 1e-12)
     de = mss[j] - mss[i]
     
@@ -463,6 +487,7 @@ def _adjust_temperatures(
         acc: list[int], tot: list[int],
         target: float = 0.23
 ) -> list[float]:
+    """Adjust intermediate temperatures towards a target exchange acceptance rate."""
     new_T = list(temps)
     for i in range(1, len(temps) - 1):
         if tot[i] == 0:
@@ -489,6 +514,7 @@ def parallel_tempering(
         verbose: bool    = True,
         workers: int     = 0,
 ) -> tuple[list[list[int]], int]:
+    """Run parallel tempering within the time limit and return the best schedule."""
     t_start  = time.time()
     rng      = random.Random(seed)
     temps    = _temp_schedule(n_replicas, temp_init, temp_fim)
@@ -609,6 +635,7 @@ def write_solution(
         inst: dict,
         path: str
 ) -> None:
+    """Write the best schedule in the PT result format."""
     tools = inst['tools']
     m     = inst['m']
 
@@ -646,6 +673,7 @@ def write_solution(
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments."""
     ap = argparse.ArgumentParser(
         description="GRASP-PT/AC – Parallel Tempering acoplado ao RCPMS",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
@@ -679,6 +707,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Command-line entry point."""
     args = parse_args()
 
     inst = load_instance(args.instance)

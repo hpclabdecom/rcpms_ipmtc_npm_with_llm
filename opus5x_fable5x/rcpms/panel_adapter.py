@@ -1,3 +1,4 @@
+"""Adapter that runs BS-EO or BS-EO+CEM under the common interface of the RCPMS panel driver."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +19,7 @@ FLAGS = {"--tau": ("tau", float), "--stall": ("stall", int),
 
 
 def load_params(path: str | None) -> dict:
+    """Read solver constants from a parameters file in command-line form."""
     if not path:
         return {}
     tokens = shlex.split(Path(path).read_text(encoding="utf-8").strip())
@@ -30,6 +32,9 @@ def load_params(path: str | None) -> dict:
 
 
 def main() -> int:
+    """Solve one instance with the given seed and time limit and print the schedule and makespan as
+    JSON.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instance", required=True)
     parser.add_argument("--seed", type=int, required=True)

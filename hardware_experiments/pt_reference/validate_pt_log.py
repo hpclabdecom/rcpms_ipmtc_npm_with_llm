@@ -1,3 +1,4 @@
+"""Re-evaluate the schedule written in a PT log (RCPMS or IPMTC) with validator_PT/harness2."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +12,7 @@ from pt_common import BIN_DIR, EXE, PT_FMS, ROOT, RUN_RE, parse_log
 
 
 def find_instance(problem: str, stem: str) -> Path:
+    """Return the instance file of a stem."""
     if problem == "rcpms":
         return PT_FMS / "RCPMS" / "instance" / "RCPMSII" / stem
     hits = sorted((PT_FMS / "IPMTC" / "instance" / "ipmtc-ii").glob(f"*/{stem}.PMTC"))
@@ -20,11 +22,13 @@ def find_instance(problem: str, stem: str) -> Path:
 
 
 def job_count(problem: str, instance: Path) -> int:
+    """Return the number of jobs of an instance."""
     head = instance.read_text(encoding="utf-8").split("\n", 1)[0].split()
     return int(head[0]) if problem == "rcpms" else int(head[1])
 
 
 def default_harness() -> Path:
+    """Locate the harness2 executable."""
     for p in (BIN_DIR / ("harness2" + EXE), ROOT / "validator_PT" / ("harness2" + EXE)):
         if p.exists():
             return p
@@ -32,6 +36,7 @@ def default_harness() -> Path:
 
 
 def validate(log_path: Path, problem: str, instance: Path, harness: Path) -> bool:
+    """Evaluate the logged schedule with harness2 and compare with the logged value."""
     log = parse_log(log_path)
     if not log or not log["machines"]:
         print(f"{log_path.name}: no schedule found in the log")
@@ -60,6 +65,7 @@ def validate(log_path: Path, problem: str, instance: Path, harness: Path) -> boo
 
 
 def main(argv=None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description="Re-evaluate the schedule written in a PT log (RCPMS or IPMTC) "
                                              "with validator_PT/harness2.")
     ap.add_argument("logs", nargs="+", type=Path)

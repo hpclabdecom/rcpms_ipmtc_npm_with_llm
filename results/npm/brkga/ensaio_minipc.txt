@@ -1,0 +1,22 @@
+built brkga_fmax: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0; flags -O3 -fopenmp -march=native -std=c++11
+built brkga_tft: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0; flags -O3 -fopenmp -march=native -std=c++11
+tft: 4 runs, 8 at a time, 2 logical processors each
+  I tft ins9_m=2_j=10_t=10_var=9 r1: 133  0 s  gens 1000
+  I tft ins16_m=2_j=10_t=10_var=16 r1: 124  0 s  gens 1000
+  I tft ins55_m=2_j=10_t=15_var=15 r1: 183  1 s  gens 1000
+  I tft ins56_m=2_j=10_t=15_var=16 r1: 172  1 s  gens 1000
+fmax: 4 runs, 2 at a time, 8 logical processors each
+  I fmax ins9_m=2_j=10_t=10_var=9 r1: 30  1 s  gens 1000
+  I fmax ins16_m=2_j=10_t=10_var=16 r1: 28  1 s  gens 1000
+  I fmax ins55_m=2_j=10_t=15_var=15 r1: 40  1 s  gens 1000
+  I fmax ins56_m=2_j=10_t=15_var=16 r1: 37  1 s  gens 1000
+    tft  ins9_m=2_j=10_t=10_var=9: here 133 in 0.4 s; published best 133, mean time 1.3 s
+    tft  ins16_m=2_j=10_t=10_var=16: here 124 in 0.4 s; published best 124, mean time 1.5 s
+    tft  ins55_m=2_j=10_t=15_var=15: here 183 in 0.5 s; published best 183, mean time 1.1 s
+    tft  ins56_m=2_j=10_t=15_var=16: here 172 in 0.6 s; published best 172, mean time 2.1 s
+    fmax ins9_m=2_j=10_t=10_var=9: here 30 in 0.7 s; published best 30, mean time 1.5 s
+    fmax ins16_m=2_j=10_t=10_var=16: here 28 in 0.7 s; published best 28, mean time 1.8 s
+    fmax ins55_m=2_j=10_t=15_var=15: here 40 in 1.0 s; published best 40, mean time 2.5 s
+    fmax ins56_m=2_j=10_t=15_var=16: here 37 in 1.1 s; published best 37, mean time 2.6 s
+
+GO: the build runs, the schedules re-evaluate to the reported values

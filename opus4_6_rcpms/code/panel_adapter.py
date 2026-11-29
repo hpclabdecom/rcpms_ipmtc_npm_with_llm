@@ -1,3 +1,4 @@
+"""Adapter that runs GRASP-PT/AC (Opus 4.6) under the common interface of the RCPMS panel driver."""
 from __future__ import annotations
 
 import argparse
@@ -16,6 +17,8 @@ FLAGS = {"--n_replicas": ("n_replicas", int), "--mcl": ("mcl", int),
 
 
 def load_params(path: str | None) -> dict:
+    """Read the irace configuration from a parameters file in command-line form over the defaults.
+    """
     params = dict(DEFAULTS)
     if not path:
         return params
@@ -28,6 +31,9 @@ def load_params(path: str | None) -> dict:
 
 
 def main() -> int:
+    """Solve one instance with the given seed and time limit and print the schedule and makespan as
+    JSON.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instance", required=True)
     parser.add_argument("--seed", type=int, required=True)

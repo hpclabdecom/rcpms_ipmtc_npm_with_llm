@@ -5,7 +5,7 @@
     python hardware_experiments/run_pt_campaign.py --status     # done / pending per (problem, objective), nothing runs
     python hardware_experiments/run_pt_campaign.py --dry-run    # plan and published hours, nothing runs
 
-Mini-PC (16 hardware threads): RCPMS makespan (180 runs).
+Mini-PC (16 hardware threads): RCPMS makespan, then SSP-NPM makespan, then SSP-NPM TFT (180 + 480 + 480 runs).
 Xeon (44 hardware threads): IPMTC makespan (1,440 runs) - start only after the IPMTC 200-job campaign.
 
 Every run performs the full PTL exchanges (the PT version of the published runs; folder evaluation_instances_<machine>).
@@ -45,6 +45,7 @@ RUNS = 10
 
 
 def detect_machine(label: str) -> str:
+    """Return the machine label (minipc or xeon) from the argument or the thread count."""
     threads = os.cpu_count() or 0
     if label:
         return label
@@ -56,10 +57,12 @@ def detect_machine(label: str) -> str:
 
 
 def dest_dir(problem: str, objective: str, machine: str, stop: str = "full") -> Path:
+    """Return the output folder of a problem, objective, machine and stopping rule."""
     return RESULTS[problem] / f"evaluation_instances_{machine}{'_trigger' if stop == 'trigger' else ''}" / objective
 
 
 def status(problem: str, objective: str, machine: str, stop: str = "full"):
+    """Count completed runs of a campaign."""
     rows = read_manifest(problem, "evaluation")
     dest = dest_dir(problem, objective, machine, stop)
     done = sum(1 for k in range(1, RUNS + 1) for r in rows if (dest / f"PT_{r['stem']}_r{k}.txt").exists())
@@ -67,6 +70,7 @@ def status(problem: str, objective: str, machine: str, stop: str = "full"):
 
 
 def log_line(path: Path, text: str):
+    """Append a time-stamped line to the campaign log."""
     stamp = dt.datetime.now().isoformat(timespec="seconds")
     with path.open("a", encoding="utf-8") as handle:
         handle.write(f"{stamp} {text}\n")
@@ -74,6 +78,7 @@ def log_line(path: Path, text: str):
 
 
 def main(argv=None) -> int:
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--machine", default="", choices=["", "minipc", "xeon"],
                     help="override the thread-count detection (passed on to run_pt.py; deliberate exceptions only)")
@@ -88,6 +93,8 @@ def main(argv=None) -> int:
 
     machine = detect_machine(args.machine)
     items = ITEMS[machine]
+    if args.stop == "trigger":
+        items = [(p, o) for p, o in items if p != "npm"]   # the SSP-NPM programs have no stagnation stop
     results_dir = ROOT / "results"
     results_dir.mkdir(exist_ok=True)
     tag = f"{machine}_trigger" if args.stop == "trigger" else machine
@@ -145,7 +152,7 @@ def main(argv=None) -> int:
                                        f"fix the cause and run this command again")
                     return 1
                 time.sleep(60)
-        log_line(log_path, "campaign complete on this machine; next: parse_pt_logs.py and analyze_hardware.py")
+        log_line(log_path, "campaign complete on this machine; next: parse_pt_logs.py and hardware_control.py")
         return 0
     except KeyboardInterrupt:
         log_line(log_path, "interrupted by the user; run the same command again to resume")

@@ -1,0 +1,67 @@
+42891 1949 870 42891 693.514 849 58443 50020 0.00215827 0.00433963 0.0533894 40.8502 51.2379 474.431
+4.13847 2.61375 3.97867 1.1005 3.60339 4.21512 4.07902 2.16493 1.11308 3.71903 2.45105 1.34446 2.50249 4.19372 4.19327 3.34422 4.18608 3.3115 2.00562 4.5677 4.46281 2.62053 3.17469 4.02064 4.96196 3.4895 1.82708 4.50911 2.00199 2.47279 4.7508 3.98835 1.31972 3.57883 1.6127 4.87265 3.78519 4.5738 2.88591 4.30087 1.92138 1.16571 2.87417 1.86637 2.53057 3.5909 2.52554 1.27305 1.17223 4.68178 2.25398 2.41934 2.10508 3.58553 1.10328 3.55524 4.07932 1.79141 1.59249 3.57396 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 120
+
+
+Makespan: 1949
+
+Tempo de execução: 693.514 segundos 
+
+
+Melhor geração: 849
+
+Solução inicial: 58443
+Makespan ao final da 1ª geração: 50020
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00215827
+Número melhorias: 4038
+Melhora média: 40.8502
+Execuções: 9293
+EFB
+Tempo médio: 0.00433963
+Número melhorias: 3376
+Melhora média: 51.2379
+Execuções: 9269
+ONB
+Tempo médio: 0.0533894
+Número melhorias: 8985
+Melhora média: 474.431
+Execuções: 9241
+
+Melhor solução
+Máquina 1: 3 54 8 41 48 47 32 11 58 34 57 26 43 40 
+Trocas: 184
+25 13 13 14 13 17 12 13 15 14 14 16 13 17 
+Tempo de processamento: 1174
+Máquina 2: 28 18 52 7 50 51 10 29 12 46 44 1 21 42 38 
+Trocas: 222
+30 15 16 15 15 15 14 13 14 17 17 17 17 18 19 
+Tempo de processamento: 1394
+Máquina 3: 22 17 15 25 55 59 33 53 45 4 9 36 2 31 
+Trocas: 198
+35 12 13 17 16 15 18 16 13 16 15 13 15 19 
+Tempo de processamento: 1461
+Máquina 4: 23 6 56 0 16 14 13 5 39 20 27 19 37 49 30 35 24 
+Trocas: 266
+40 11 12 8 15 9 15 20 16 17 20 21 19 22 19 20 22 
+Tempo de processamento: 1949
+Total de gerações: 1000
+Total de trocas: 870
+Total Flow Time 42891
+Soma do completion time 5978

@@ -1,3 +1,12 @@
+"""Campaign driver of the RCPMS panel: the five solvers under the same protocol.
+
+Runs BS-EO, BS-EO+CEM (Fable 5), CE-BCF (GPT-5.5), PA+VND (Gemini 3.1) and GRASP-PT/AC
+(Opus 4.6) on RCPMS-II through each project's panel_adapter.py: the PT group time as
+nominal wall-clock budget, 16 workers, ten runs per instance with seeds derived from
+the master seed, every schedule re-evaluated with the port of the PT evaluator
+(rcpms_core.evaluate), one JSON record per run and a protocol manifest. Re-running
+resumes.
+"""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +23,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "opus5x_fable5x" / "rcpms"))
 
-INSTANCE_DIR = ROOT / "calmels_pt_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
+INSTANCE_DIR = ROOT / "calmels_pt_brkga_git" / "PT-FMS" / "RCPMS" / "instance" / "RCPMSII"
 BUDGETS = ROOT / "opus5x_fable5x" / "rcpms" / "reference" / "pt_budgets_rcpms_ii.csv"
 REFERENCE = ROOT / "opus5x_fable5x" / "rcpms" / "reference" / "pt_reference_rcpms_ii.csv"
 OUT_ROOT = ROOT / "results" / "rcpms"
@@ -43,16 +52,21 @@ OUT_DIRS: Dict[str, Path] = {
 
 
 def out_dir_of(method: str, suffix: str = "") -> Path:
+    """Return the output folder of a method (results/rcpms/<llm>/<method>, or results/smoke with a
+    suffix).
+    """
     if suffix:
         return ROOT / "results" / "smoke" / f"panel_{method}{suffix}"
     return OUT_DIRS[method]
 
 
 def band_of(delta: int) -> str:
+    """Return the setup-time band of a setup time."""
     return next(name for lo, hi, name in DELTA_BANDS if lo <= delta <= hi)
 
 
 def inventory() -> Dict[str, Tuple[Path, int, int, int, int]]:
+    """Index the RCPMS-II instances by stem with (path, n, m, molds, setup time)."""
     out: Dict[str, Tuple[Path, int, int, int, int]] = {}
     for path in sorted(INSTANCE_DIR.iterdir()):
         if not path.is_file():
@@ -65,6 +79,7 @@ def inventory() -> Dict[str, Tuple[Path, int, int, int, int]]:
 
 
 def smoke_selection(meta, per_size: int = 7) -> List[str]:
+    """Choose a small stratified set of instances for the smoke test."""
     cells = defaultdict(list)
     for stem, (_p, n, m, _l, delta) in meta.items():
         cells[(n, band_of(delta), m)].append(stem)
@@ -87,6 +102,7 @@ def smoke_selection(meta, per_size: int = 7) -> List[str]:
 
 
 def budgets() -> Dict[Tuple[int, int, int], float]:
+    """Read the nominal budget of every group from the PT budget table."""
     if not BUDGETS.exists():
         raise SystemExit(f"missing {BUDGETS}; run rcpms_pt_reference_ii.py first")
     with BUDGETS.open(encoding="utf-8") as handle:
@@ -95,6 +111,7 @@ def budgets() -> Dict[Tuple[int, int, int], float]:
 
 
 def reference() -> Dict[str, Tuple[int, float]]:
+    """Read the published PT reference value and time per instance, if the table exists."""
     if not REFERENCE.exists():
         return {}
     with REFERENCE.open(encoding="utf-8") as handle:
@@ -105,6 +122,9 @@ def reference() -> Dict[str, Tuple[int, float]]:
 def execute(method: str, stem: str, path: Path, budget: float, run: int,
             workers: int, params_file: Optional[str], out_dir: Path,
             budget_scale: float = 1.0) -> dict:
+    """Run one method on one (instance, run) through its adapter, re-evaluate the schedule and write
+    its JSON record.
+    """
     from rcpms_core import load_instance, evaluate, flatten
 
     budget = budget * budget_scale
@@ -150,6 +170,7 @@ def execute(method: str, stem: str, path: Path, budget: float, run: int,
 
 
 def aggregate(methods: Sequence[str], suffix: str = "") -> None:
+    """Summarize the records of the methods per instance and group."""
     meta = inventory()
     ref = reference()
     per_instance = defaultdict(dict)
@@ -210,6 +231,7 @@ def aggregate(methods: Sequence[str], suffix: str = "") -> None:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--method", choices=sorted(METHODS), default="bseo")
     parser.add_argument("--select", choices=("all", "smoke"), default="all")

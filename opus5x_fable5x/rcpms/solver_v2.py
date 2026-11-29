@@ -1,3 +1,10 @@
+"""Block-structured representation of RCPMS schedules and the base search of BS-EO.
+
+A schedule is a set of blocks (a mold and the jobs processed with it) placed in
+sequence on each machine. This module holds the representation, the constructive
+packings (randomized and exact over mold workloads), the subset-sum helper used to
+slice blocks, and the extremal-optimization loop that solver_v3/bseo extend.
+"""
 import random, time, math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcpms_core import load_instance, evaluate, evaluate_detail, flatten
@@ -6,9 +13,13 @@ INF = float("inf")
 
 
 class S:
+    """Block-structured RCPMS solution: per-block mold, workload and jobs, and the block sequence of
+    each machine.
+    """
     __slots__ = ("inst", "tool", "work", "jobs", "mseq")
 
     def __init__(self, inst):
+        """Create an empty solution for an instance."""
         self.inst = inst
         self.tool = {}
         self.work = {}
@@ -16,6 +27,7 @@ class S:
         self.mseq = [[] for _ in range(inst["m"])]
 
     def clone(self):
+        """Return an independent copy of the solution."""
         c = S(self.inst)
         c.tool = dict(self.tool)
         c.work = dict(self.work)
@@ -24,9 +36,11 @@ class S:
         return c
 
     def new_bid(self):
+        """Return an unused block identifier."""
         return max(self.tool) + 1 if self.tool else 0
 
     def compose(self):
+        """Translate the block structure into the permutation and cut vectors of the evaluator."""
         perm = []; cs = []; ce = []
         for seq in self.mseq:
             cs.append(len(perm))
@@ -36,6 +50,9 @@ class S:
         return perm, cs, ce
 
     def eval_detail(self):
+        """Evaluate the solution and return makespan, machine finishing times and idle times (infinite
+        if a machine is empty).
+        """
         perm, cs, ce = self.compose()
         for a, b in zip(cs, ce):
             if a == b:
@@ -43,6 +60,7 @@ class S:
         return evaluate_detail(perm, cs, ce, self.inst)
 
     def eval_mk(self):
+        """Return the makespan of the solution (infinite if a machine is empty)."""
         perm, cs, ce = self.compose()
         for a, b in zip(cs, ce):
             if a == b:
@@ -51,6 +69,7 @@ class S:
 
 
 def jobs_by_tool(inst):
+    """Group job indices by the mold they require."""
     out = [[] for _ in range(inst["t"])]
     for j, f in enumerate(inst["tools"]):
         out[f].append(j)
@@ -58,6 +77,7 @@ def jobs_by_tool(inst):
 
 
 def tool_weights(inst):
+    """Return the total processing time of the jobs of each mold."""
     W = [0] * inst["t"]
     for f, tx in zip(inst["tools"], inst["tax"]):
         W[f] += tx
@@ -65,6 +85,7 @@ def tool_weights(inst):
 
 
 def randomized_packing(inst, rng, noise=0.15):
+    """Assign whole molds to machines by noisy longest-processing-time packing."""
     W = tool_weights(inst)
     m, ch = inst["m"], inst["change"]
     order = sorted(range(inst["t"]), key=lambda f: -W[f] * (1 + rng.uniform(-noise, noise)))
@@ -80,6 +101,9 @@ def randomized_packing(inst, rng, noise=0.15):
 
 
 def exact_packing(inst, time_limit=1.5):
+    """Assign whole molds to machines minimizing the largest load (workload plus setups) by depth-first
+    search within a time limit.
+    """
     W = tool_weights(inst)
     t, m, ch = inst["t"], inst["m"], inst["change"]
     order = sorted(range(t), key=lambda f: -W[f])
@@ -89,6 +113,9 @@ def exact_packing(inst, time_limit=1.5):
     t0 = time.perf_counter()
 
     def dfs(i):
+        """Place the i-th heaviest mold on every machine in turn, pruning by the incumbent maximum
+        load.
+        """
         if time.perf_counter() - t0 > time_limit:
             return
         if i == len(order):
@@ -113,6 +140,8 @@ def exact_packing(inst, time_limit=1.5):
 
 
 def build(inst, assign):
+    """Build a block-structured solution in which each mold forms one block on its assigned machine.
+    """
     st = S(inst)
     jb = jobs_by_tool(inst)
     bid = 0
@@ -126,6 +155,9 @@ def build(inst, assign):
 
 
 def best_subset(jobs, tax, target, cap_extra=40):
+    """Return a subset of jobs whose processing times sum as close as possible to a target (subset-sum
+    by dynamic programming).
+    """
     parent = {0: None}
     for j in jobs:
         w = tax[j]
@@ -147,6 +179,9 @@ def best_subset(jobs, tax, target, cap_extra=40):
 
 
 def eo(st, deadline, rng, tau=1.35, stag_limit=220, report=None, best_known=INF):
+    """Extremal-optimization loop over the block structure: rank candidate moves around the critical
+    machine and accept by power-law rank.
+    """
     inst = st.inst
     m, ch, tax = inst["m"], inst["change"], inst["tax"]
     cur = st
@@ -162,6 +197,7 @@ def eo(st, deadline, rng, tau=1.35, stag_limit=220, report=None, best_known=INF)
         seq_c = cur.mseq[crit]
 
         def try_struct(s2):
+            """Evaluate a candidate structure and record it in the candidate list."""
             nonlocal evals
             mk2 = s2.eval_mk()
             evals += 1
@@ -272,6 +308,9 @@ def eo(st, deadline, rng, tau=1.35, stag_limit=220, report=None, best_known=INF)
 
 
 def solve(inst_path, budget, seed=1, tau=1.35, verbose=True, ckpt=None, used_before=0.0):
+    """Run the base solver on one instance within a wall-clock budget, with optional checkpointing;
+    return the best solution and makespan.
+    """
     import pickle
     inst = load_instance(inst_path)
     rng = random.Random(seed + int(used_before * 131))

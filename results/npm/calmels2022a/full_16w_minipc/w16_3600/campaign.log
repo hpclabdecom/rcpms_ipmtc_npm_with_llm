@@ -1,0 +1,303 @@
+protocol 78b719258373cfed
+140 instance(s) to run, 16 processes, 3600 s each
+[1/140] 02-05-10 ins261: OPT  value 12  (PX-EO 12 in 42 s)  32 nodes in 3.0 s
+[2/140] 02-05-10 ins262: OPT  value 17  (PX-EO 17 in 51 s)  32 nodes in 5.8 s
+[3/140] 02-05-10 ins263: OPT  value 16  (PX-EO 16 in 45 s)  32 nodes in 2.7 s
+[4/140] 02-05-10 ins264: OPT  value 14  (PX-EO 14 in 40 s)  32 nodes in 2.8 s
+[5/140] 02-05-10 ins265: OPT  value 13  (PX-EO 13 in 40 s)  32 nodes in 2.7 s
+[6/140] 02-05-10 ins266: OPT  value 8  (PX-EO 8 in 41 s)  32 nodes in 2.7 s
+[7/140] 02-05-10 ins267: OPT  value 14  (PX-EO 14 in 41 s)  32 nodes in 2.7 s
+[8/140] 02-05-10 ins268: OPT  value 17  (PX-EO 17 in 41 s)  32 nodes in 2.7 s
+[9/140] 02-05-10 ins269: OPT  value 7  (PX-EO 7 in 41 s)  32 nodes in 2.7 s
+[10/140] 02-05-10 ins270: OPT  value 12  (PX-EO 12 in 41 s)  32 nodes in 2.7 s
+[11/140] 02-05-10 ins271: OPT  value 22  (PX-EO 22 in 41 s)  4 nodes in 1.3 s
+[12/140] 02-05-10 ins272: OPT  value 28  (PX-EO 28 in 40 s)  2 nodes in 1.3 s
+[13/140] 02-05-10 ins273: OPT  value 15  (PX-EO 15 in 41 s)  16 nodes in 2.7 s
+[14/140] 02-05-10 ins274: OPT  value 36  (PX-EO 36 in 43 s)  2 nodes in 1.3 s
+[15/140] 02-05-10 ins275: OPT  value 20  (PX-EO 20 in 41 s)  8 nodes in 1.7 s
+[16/140] 02-05-10 ins276: OPT  value 24  (PX-EO 24 in 43 s)  4 nodes in 1.4 s
+[17/140] 02-05-10 ins277: OPT  value 17  (PX-EO 17 in 40 s)  4 nodes in 1.2 s
+[18/140] 02-05-10 ins278: OPT  value 25  (PX-EO 25 in 40 s)  4 nodes in 1.3 s
+[19/140] 02-05-10 ins279: OPT  value 13  (PX-EO 13 in 40 s)  32 nodes in 2.7 s
+[20/140] 02-05-10 ins280: OPT  value 28  (PX-EO 28 in 40 s)  2 nodes in 1.1 s
+[21/140] 02-05-15 ins241: OPT  value 12  (PX-EO 12 in 40 s)  32 nodes in 2.8 s
+[22/140] 02-05-15 ins242: OPT  value 12  (PX-EO 12 in 40 s)  32 nodes in 2.6 s
+[23/140] 02-05-15 ins243: OPT  value 12  (PX-EO 12 in 40 s)  32 nodes in 2.9 s
+[24/140] 02-05-15 ins244: OPT  value 13  (PX-EO 13 in 41 s)  32 nodes in 2.7 s
+[25/140] 02-05-15 ins245: OPT  value 11  (PX-EO 11 in 40 s)  32 nodes in 2.8 s
+[26/140] 02-05-15 ins246: OPT  value 15  (PX-EO 15 in 41 s)  32 nodes in 2.7 s
+[27/140] 02-05-15 ins247: OPT  value 14  (PX-EO 14 in 41 s)  32 nodes in 2.7 s
+[28/140] 02-05-15 ins248: OPT  value 15  (PX-EO 15 in 41 s)  32 nodes in 2.8 s
+[29/140] 02-05-15 ins249: OPT  value 12  (PX-EO 12 in 40 s)  32 nodes in 2.8 s
+[30/140] 02-05-15 ins250: OPT  value 11  (PX-EO 11 in 40 s)  32 nodes in 2.9 s
+[31/140] 02-05-15 ins251: OPT  value 19  (PX-EO 19 in 41 s)  32 nodes in 2.8 s
+[32/140] 02-05-15 ins252: OPT  value 26  (PX-EO 26 in 40 s)  32 nodes in 2.8 s
+[33/140] 02-05-15 ins253: OPT  value 26  (PX-EO 26 in 40 s)  32 nodes in 2.7 s
+[34/140] 02-05-15 ins254: OPT  value 25  (PX-EO 25 in 40 s)  32 nodes in 2.7 s
+[35/140] 02-05-15 ins255: OPT  value 14  (PX-EO 14 in 41 s)  32 nodes in 2.7 s
+[36/140] 02-05-15 ins256: OPT  value 16  (PX-EO 16 in 40 s)  32 nodes in 2.7 s
+[37/140] 02-05-15 ins257: OPT  value 22  (PX-EO 22 in 41 s)  32 nodes in 2.8 s
+[38/140] 02-05-15 ins258: OPT  value 21  (PX-EO 21 in 41 s)  32 nodes in 2.7 s
+[39/140] 02-05-15 ins259: OPT  value 20  (PX-EO 20 in 40 s)  32 nodes in 2.9 s
+[40/140] 02-05-15 ins260: OPT  value 22  (PX-EO 22 in 41 s)  32 nodes in 2.8 s
+[41/140] 02-10-10 ins281: OPT  value 25  (PX-EO 25 in 40 s)  532 nodes in 3.0 s
+[42/140] 02-10-10 ins282: OPT  value 27  (PX-EO 27 in 41 s)  522 nodes in 2.8 s
+[43/140] 02-10-10 ins283: OPT  value 21  (PX-EO 21 in 40 s)  552 nodes in 2.9 s
+[44/140] 02-10-10 ins284: OPT  value 15  (PX-EO 15 in 41 s)  516 nodes in 2.8 s
+[45/140] 02-10-10 ins285: OPT  value 29  (PX-EO 29 in 40 s)  526 nodes in 2.9 s
+[46/140] 02-10-10 ins286: OPT  value 25  (PX-EO 25 in 40 s)  520 nodes in 2.9 s
+[47/140] 02-10-10 ins287: OPT  value 24  (PX-EO 24 in 41 s)  536 nodes in 2.8 s
+[48/140] 02-10-10 ins288: OPT  value 21  (PX-EO 21 in 41 s)  518 nodes in 3.0 s
+[49/140] 02-10-10 ins289: OPT  value 26  (PX-EO 26 in 41 s)  518 nodes in 2.8 s
+[50/140] 02-10-10 ins290: OPT  value 21  (PX-EO 21 in 40 s)  532 nodes in 3.0 s
+[51/140] 02-10-10 ins291: OPT  value 55  (PX-EO 55 in 43 s)  14 nodes in 1.7 s
+[52/140] 02-10-10 ins292: OPT  value 62  (PX-EO 62 in 43 s)  12 nodes in 2.0 s
+[53/140] 02-10-10 ins293: OPT  value 58  (PX-EO 58 in 43 s)  22 nodes in 1.7 s
+[54/140] 02-10-10 ins294: OPT  value 45  (PX-EO 45 in 43 s)  118 nodes in 2.8 s
+[55/140] 02-10-10 ins295: OPT  value 46  (PX-EO 46 in 43 s)  40 nodes in 2.7 s
+[56/140] 02-10-10 ins296: OPT  value 49  (PX-EO 49 in 43 s)  22 nodes in 2.9 s
+[57/140] 02-10-10 ins297: OPT  value 47  (PX-EO 47 in 43 s)  20 nodes in 2.7 s
+[58/140] 02-10-10 ins298: OPT  value 59  (PX-EO 59 in 43 s)  32 nodes in 2.7 s
+[59/140] 02-10-10 ins299: OPT  value 38  (PX-EO 38 in 43 s)  18 nodes in 2.7 s
+[60/140] 02-10-10 ins300: OPT  value 33  (PX-EO 33 in 43 s)  80 nodes in 2.9 s
+[61/140] 02-10-15 ins1: OPT  value 30  (PX-EO 30 in 41 s)  520 nodes in 2.8 s
+[62/140] 02-10-15 ins2: OPT  value 35  (PX-EO 35 in 40 s)  536 nodes in 3.0 s
+[63/140] 02-10-15 ins3: OPT  value 33  (PX-EO 33 in 41 s)  532 nodes in 2.8 s
+[64/140] 02-10-15 ins4: OPT  value 29  (PX-EO 29 in 40 s)  568 nodes in 2.9 s
+[65/140] 02-10-15 ins5: OPT  value 32  (PX-EO 32 in 41 s)  552 nodes in 2.9 s
+[66/140] 02-10-15 ins6: OPT  value 40  (PX-EO 40 in 41 s)  524 nodes in 2.9 s
+[67/140] 02-10-15 ins7: OPT  value 28  (PX-EO 28 in 40 s)  526 nodes in 2.9 s
+[68/140] 02-10-15 ins8: OPT  value 36  (PX-EO 36 in 41 s)  560 nodes in 2.9 s
+[69/140] 02-10-15 ins9: OPT  value 33  (PX-EO 33 in 40 s)  530 nodes in 2.9 s
+[70/140] 02-10-15 ins10: OPT  value 34  (PX-EO 34 in 40 s)  540 nodes in 2.8 s
+[71/140] 02-10-15 ins11: OPT  value 65  (PX-EO 65 in 43 s)  18 nodes in 2.8 s
+[72/140] 02-10-15 ins12: OPT  value 66  (PX-EO 66 in 43 s)  18 nodes in 2.7 s
+[73/140] 02-10-15 ins13: OPT  value 45  (PX-EO 45 in 43 s)  84 nodes in 2.9 s
+[74/140] 02-10-15 ins14: OPT  value 59  (PX-EO 59 in 44 s)  18 nodes in 2.7 s
+[75/140] 02-10-15 ins15: OPT  value 82  (PX-EO 82 in 43 s)  18 nodes in 2.0 s
+[76/140] 02-10-15 ins16: OPT  value 49  (PX-EO 49 in 43 s)  144 nodes in 2.8 s
+[77/140] 02-10-15 ins17: OPT  value 50  (PX-EO 50 in 43 s)  82 nodes in 2.8 s
+[78/140] 02-10-15 ins18: OPT  value 76  (PX-EO 76 in 43 s)  14 nodes in 1.7 s
+[79/140] 02-10-15 ins19: OPT  value 73  (PX-EO 73 in 43 s)  48 nodes in 2.8 s
+[80/140] 02-10-15 ins20: OPT  value 85  (PX-EO 85 in 43 s)  6 nodes in 1.3 s
+[81/140] 02-15-15 ins21: OPT  value 48  (PX-EO 48 in 40 s)  2,876 nodes in 3.0 s
+[82/140] 02-15-15 ins22: OPT  value 38  (PX-EO 38 in 41 s)  2,606 nodes in 2.9 s
+[83/140] 02-15-15 ins23: OPT  value 45  (PX-EO 45 in 41 s)  3,142 nodes in 2.9 s
+[84/140] 02-15-15 ins24: OPT  value 46  (PX-EO 46 in 40 s)  2,026 nodes in 3.0 s
+[85/140] 02-15-15 ins25: OPT  value 46  (PX-EO 46 in 41 s)  3,508 nodes in 2.9 s
+[86/140] 02-15-15 ins26: OPT  value 46  (PX-EO 46 in 40 s)  3,384 nodes in 3.0 s
+[87/140] 02-15-15 ins27: OPT  value 45  (PX-EO 45 in 41 s)  3,002 nodes in 2.8 s
+[88/140] 02-15-15 ins28: OPT  value 54  (PX-EO 54 in 40 s)  6,440 nodes in 3.0 s
+[89/140] 02-15-15 ins29: OPT  value 41  (PX-EO 41 in 41 s)  4,876 nodes in 2.9 s
+[90/140] 02-15-15 ins30: OPT  value 50  (PX-EO 50 in 40 s)  2,728 nodes in 3.0 s
+[91/140] 02-15-15 ins31: OPT  value 67  (PX-EO 67 in 43 s)  7,436 nodes in 2.9 s
+[92/140] 02-15-15 ins32: OPT  value 62  (PX-EO 62 in 43 s)  6,362 nodes in 3.1 s
+[93/140] 02-15-15 ins33: OPT  value 59  (PX-EO 59 in 43 s)  1,782 nodes in 2.9 s
+[94/140] 02-15-15 ins34: OPT  value 61  (PX-EO 61 in 43 s)  3,852 nodes in 3.0 s
+[95/140] 02-15-15 ins35: OPT  value 62  (PX-EO 62 in 43 s)  6,912 nodes in 2.9 s
+[96/140] 02-15-15 ins36: OPT  value 67  (PX-EO 67 in 43 s)  11,856 nodes in 3.1 s
+[97/140] 02-15-15 ins37: OPT  value 71  (PX-EO 71 in 43 s)  9,554 nodes in 2.9 s
+[98/140] 02-15-15 ins38: OPT  value 63  (PX-EO 63 in 43 s)  2,818 nodes in 2.9 s
+[99/140] 02-15-15 ins39: OPT  value 58  (PX-EO 58 in 41 s)  5,116 nodes in 2.9 s
+[100/140] 02-15-15 ins40: OPT  value 60  (PX-EO 60 in 41 s)  8,750 nodes in 3.1 s
+[101/140] 03-15-15 ins121: OPT  value 21  (PX-EO 21 in 41 s)  27,156 nodes in 3.0 s
+[102/140] 03-15-15 ins122: OPT  value 20  (PX-EO 20 in 41 s)  14,805 nodes in 3.2 s
+[103/140] 03-15-15 ins123: OPT  value 24  (PX-EO 24 in 41 s)  9,207 nodes in 3.0 s
+[104/140] 03-15-15 ins124: OPT  value 25  (PX-EO 25 in 41 s)  9,726 nodes in 3.0 s
+[105/140] 03-15-15 ins125: OPT  value 25  (PX-EO 25 in 41 s)  21,693 nodes in 3.2 s
+[106/140] 03-15-15 ins126: OPT  value 24  (PX-EO 24 in 41 s)  33,000 nodes in 2.9 s
+[107/140] 03-15-15 ins127: OPT  value 30  (PX-EO 30 in 41 s)  79,395 nodes in 3.2 s
+[108/140] 03-15-15 ins128: OPT  value 27  (PX-EO 27 in 41 s)  48,168 nodes in 2.9 s
+[109/140] 03-15-15 ins129: OPT  value 27  (PX-EO 27 in 41 s)  29,463 nodes in 3.2 s
+[110/140] 03-15-15 ins130: OPT  value 24  (PX-EO 24 in 41 s)  25,668 nodes in 2.9 s
+[111/140] 03-15-15 ins131: OPT  value 49  (PX-EO 49 in 43 s)  282 nodes in 3.0 s
+[112/140] 03-15-15 ins132: OPT  value 56  (PX-EO 56 in 43 s)  140 nodes in 2.7 s
+[113/140] 03-15-15 ins133: OPT  value 52  (PX-EO 52 in 43 s)  443 nodes in 3.0 s
+[114/140] 03-15-15 ins134: OPT  value 48  (PX-EO 48 in 43 s)  843 nodes in 2.9 s
+[115/140] 03-15-15 ins135: OPT  value 46  (PX-EO 46 in 43 s)  659 nodes in 3.0 s
+[116/140] 03-15-15 ins136: OPT  value 47  (PX-EO 47 in 44 s)  539 nodes in 2.8 s
+[117/140] 03-15-15 ins137: OPT  value 57  (PX-EO 57 in 43 s)  252 nodes in 3.0 s
+[118/140] 03-15-15 ins138: OPT  value 46  (PX-EO 46 in 43 s)  162 nodes in 2.8 s
+[119/140] 03-15-15 ins139: OPT  value 44  (PX-EO 44 in 43 s)  10,635 nodes in 3.2 s
+[120/140] 03-15-15 ins140: OPT  value 47  (PX-EO 47 in 43 s)  329 nodes in 2.7 s
+[121/140] 03-25-15 ins141: OPT  value 42  (PX-EO 42 in 41 s)  6,362,424 nodes in 17.8 s
+[122/140] 03-25-15 ins142: OPT  value 38  (PX-EO 38 in 41 s)  7,300,257 nodes in 21.4 s
+[123/140] 03-25-15 ins143: OPT  value 43  (PX-EO 43 in 41 s)  31,635,726 nodes in 80.6 s
+[124/140] 03-25-15 ins144: OPT  value 37  (PX-EO 37 in 41 s)  8,283,789 nodes in 22.1 s
+[125/140] 03-25-15 ins145: OPT  value 41  (PX-EO 41 in 41 s)  7,413,906 nodes in 20.1 s
+[126/140] 03-25-15 ins146: OPT  value 48  (PX-EO 48 in 41 s)  24,215,934 nodes in 62.0 s
+[127/140] 03-25-15 ins147: OPT  value 34  (PX-EO 34 in 40 s)  1,427,631 nodes in 6.2 s
+[128/140] 03-25-15 ins148: OPT  value 41  (PX-EO 41 in 41 s)  9,872,556 nodes in 27.2 s
+[129/140] 03-25-15 ins149: OPT  value 43  (PX-EO 43 in 41 s)  15,338,559 nodes in 38.9 s
+[130/140] 03-25-15 ins150: OPT  value 47  (PX-EO 47 in 41 s)  13,479,774 nodes in 34.7 s
+      261/729 subtrees, 36,500,334 nodes, 2.0 min
+      510/729 subtrees, 74,709,780 nodes, 4.0 min
+[131/140] 03-25-15 ins151: OPT  value 54  (PX-EO 54 in 43 s)  109,150,365 nodes in 341.6 s
+      15/729 subtrees, 2,015,952 nodes, 2.5 min
+      19/729 subtrees, 6,049,660 nodes, 4.7 min
+      26/729 subtrees, 13,950,116 nodes, 6.7 min
+      33/729 subtrees, 27,181,716 nodes, 8.8 min
+      36/729 subtrees, 32,694,969 nodes, 11.4 min
+      39/729 subtrees, 40,936,971 nodes, 15.4 min
+      47/729 subtrees, 66,696,779 nodes, 17.9 min
+      53/729 subtrees, 71,301,962 nodes, 20.1 min
+      63/729 subtrees, 95,955,831 nodes, 23.0 min
+      68/729 subtrees, 102,031,007 nodes, 25.1 min
+      76/729 subtrees, 134,683,564 nodes, 27.4 min
+      87/729 subtrees, 161,974,449 nodes, 29.8 min
+      89/729 subtrees, 165,027,131 nodes, 32.0 min
+      94/729 subtrees, 181,192,267 nodes, 34.3 min
+      97/729 subtrees, 186,934,111 nodes, 36.4 min
+      108/729 subtrees, 221,041,083 nodes, 38.6 min
+      114/729 subtrees, 226,426,245 nodes, 41.5 min
+      119/729 subtrees, 250,747,376 nodes, 43.6 min
+      123/729 subtrees, 261,732,486 nodes, 46.0 min
+      126/729 subtrees, 266,380,236 nodes, 48.5 min
+      129/729 subtrees, 278,385,894 nodes, 50.6 min
+      137/729 subtrees, 300,387,443 nodes, 52.7 min
+      142/729 subtrees, 313,416,166 nodes, 55.0 min
+      149/729 subtrees, 335,115,110 nodes, 57.3 min
+      154/729 subtrees, 344,567,284 nodes, 60.0 min  [a process ran out of time]
+[132/140] 03-25-15 ins152: TIMEOUT  value 62  (PX-EO 62 in 43 s)  436,224,519 nodes in 3611.9 s
+      20/729 subtrees, 11,246,939 nodes, 2.1 min
+      27/729 subtrees, 26,051,361 nodes, 4.2 min
+      31/729 subtrees, 38,691,364 nodes, 7.3 min
+      36/729 subtrees, 59,295,081 nodes, 9.7 min
+      39/729 subtrees, 74,551,395 nodes, 12.4 min
+      44/729 subtrees, 107,939,087 nodes, 14.4 min
+      50/729 subtrees, 116,585,075 nodes, 17.5 min
+      54/729 subtrees, 150,200,562 nodes, 19.9 min
+      60/729 subtrees, 195,960,510 nodes, 21.9 min
+      68/729 subtrees, 223,390,736 nodes, 24.3 min
+      79/729 subtrees, 242,063,893 nodes, 27.0 min
+      86/729 subtrees, 294,470,324 nodes, 29.6 min
+      97/729 subtrees, 354,799,318 nodes, 31.6 min
+      104/729 subtrees, 374,197,244 nodes, 34.7 min
+      110/729 subtrees, 393,802,970 nodes, 38.0 min
+      114/729 subtrees, 434,144,736 nodes, 40.1 min
+      119/729 subtrees, 479,494,655 nodes, 42.4 min
+      121/729 subtrees, 498,774,367 nodes, 45.0 min
+      125/729 subtrees, 519,447,899 nodes, 47.1 min
+      131/729 subtrees, 597,442,061 nodes, 49.4 min
+      140/729 subtrees, 644,584,184 nodes, 51.7 min
+      151/729 subtrees, 710,760,262 nodes, 53.9 min
+      162/729 subtrees, 738,036,048 nodes, 56.0 min
+      174/729 subtrees, 765,291,687 nodes, 58.1 min
+      690/729 subtrees, 838,588,322 nodes, 60.1 min  [a process ran out of time]
+[133/140] 03-25-15 ins153: TIMEOUT  value 66  (PX-EO 66 in 43 s)  838,621,097 nodes in 3605.7 s
+      86/729 subtrees, 15,074,003 nodes, 2.0 min
+      165/729 subtrees, 36,125,136 nodes, 4.0 min
+      264/729 subtrees, 58,918,977 nodes, 6.1 min
+      375/729 subtrees, 88,489,797 nodes, 8.1 min
+      532/729 subtrees, 116,466,502 nodes, 10.1 min
+[134/140] 03-25-15 ins154: OPT  value 53  (PX-EO 53 in 44 s)  137,615,427 nodes in 690.3 s
+      106/729 subtrees, 22,713,775 nodes, 2.0 min
+      134/729 subtrees, 47,403,065 nodes, 4.1 min
+      153/729 subtrees, 70,458,204 nodes, 6.1 min
+      233/729 subtrees, 105,549,746 nodes, 8.1 min
+      285/729 subtrees, 144,522,924 nodes, 10.2 min
+      309/729 subtrees, 170,535,288 nodes, 12.3 min
+      326/729 subtrees, 196,959,914 nodes, 14.4 min
+      343/729 subtrees, 232,584,091 nodes, 16.5 min
+      359/729 subtrees, 257,312,897 nodes, 18.5 min
+      369/729 subtrees, 275,462,880 nodes, 20.8 min
+      376/729 subtrees, 293,536,330 nodes, 23.0 min
+      380/729 subtrees, 310,137,749 nodes, 25.6 min
+      391/729 subtrees, 357,938,221 nodes, 27.8 min
+      411/729 subtrees, 413,414,955 nodes, 29.9 min
+      448/729 subtrees, 449,746,717 nodes, 31.9 min
+      483/729 subtrees, 479,399,418 nodes, 33.9 min
+      575/729 subtrees, 534,839,369 nodes, 35.9 min
+      613/729 subtrees, 563,783,092 nodes, 38.1 min
+      663/729 subtrees, 590,360,418 nodes, 40.1 min
+[135/140] 03-25-15 ins155: OPT  value 55  (PX-EO 55 in 43 s)  617,813,100 nodes in 2472.2 s
+      88/729 subtrees, 18,791,908 nodes, 2.1 min
+      139/729 subtrees, 41,154,439 nodes, 4.2 min
+      245/729 subtrees, 69,050,732 nodes, 6.2 min
+      388/729 subtrees, 107,145,589 nodes, 8.3 min
+      728/729 subtrees, 142,057,343 nodes, 10.3 min
+[136/140] 03-25-15 ins156: OPT  value 57  (PX-EO 57 in 43 s)  143,236,284 nodes in 626.9 s
+      59/729 subtrees, 14,708,612 nodes, 2.0 min
+      92/729 subtrees, 34,449,485 nodes, 4.0 min
+      140/729 subtrees, 64,614,344 nodes, 6.1 min
+      172/729 subtrees, 90,297,565 nodes, 8.1 min
+      203/729 subtrees, 114,200,630 nodes, 10.1 min
+      236/729 subtrees, 148,845,500 nodes, 12.1 min
+      253/729 subtrees, 175,253,797 nodes, 14.3 min
+      281/729 subtrees, 203,819,441 nodes, 16.3 min
+      306/729 subtrees, 241,173,561 nodes, 18.3 min
+      334/729 subtrees, 263,669,470 nodes, 20.6 min
+      383/729 subtrees, 296,662,901 nodes, 22.7 min
+      409/729 subtrees, 326,037,448 nodes, 24.7 min
+      438/729 subtrees, 352,638,591 nodes, 26.8 min
+      460/729 subtrees, 382,516,399 nodes, 28.8 min
+      489/729 subtrees, 415,890,765 nodes, 30.9 min
+      512/729 subtrees, 440,746,502 nodes, 32.9 min
+      532/729 subtrees, 466,745,290 nodes, 35.0 min
+      549/729 subtrees, 495,309,789 nodes, 37.2 min
+      573/729 subtrees, 525,796,812 nodes, 39.2 min
+      602/729 subtrees, 550,096,562 nodes, 41.2 min
+      623/729 subtrees, 575,796,605 nodes, 43.3 min
+      657/729 subtrees, 619,947,144 nodes, 45.3 min
+      683/729 subtrees, 639,480,605 nodes, 47.4 min
+      718/729 subtrees, 678,178,756 nodes, 49.8 min
+[137/140] 03-25-15 ins157: OPT  value 62  (PX-EO 62 in 44 s)  719,504,229 nodes in 3051.1 s
+      65/729 subtrees, 4,527,872 nodes, 2.2 min
+      117/729 subtrees, 12,091,269 nodes, 4.2 min
+      150/729 subtrees, 20,137,137 nodes, 6.2 min
+      168/729 subtrees, 31,113,417 nodes, 8.4 min
+      178/729 subtrees, 38,684,794 nodes, 10.5 min
+      189/729 subtrees, 48,734,961 nodes, 12.6 min
+      204/729 subtrees, 57,082,476 nodes, 14.6 min
+      215/729 subtrees, 67,597,676 nodes, 16.8 min
+      231/729 subtrees, 76,509,540 nodes, 18.9 min
+      259/729 subtrees, 91,517,671 nodes, 20.9 min
+      288/729 subtrees, 101,546,352 nodes, 23.0 min
+      318/729 subtrees, 130,320,213 nodes, 25.0 min
+      369/729 subtrees, 148,516,692 nodes, 27.0 min
+      397/729 subtrees, 161,561,329 nodes, 29.1 min
+      414/729 subtrees, 183,302,421 nodes, 31.9 min
+      427/729 subtrees, 202,944,916 nodes, 34.1 min
+      450/729 subtrees, 218,945,811 nodes, 36.5 min
+      464/729 subtrees, 232,459,748 nodes, 38.5 min
+      482/729 subtrees, 245,521,163 nodes, 40.6 min
+      496/729 subtrees, 267,858,523 nodes, 42.7 min
+      510/729 subtrees, 275,719,320 nodes, 44.7 min
+      530/729 subtrees, 284,632,004 nodes, 46.7 min
+      554/729 subtrees, 304,345,940 nodes, 48.9 min
+      564/729 subtrees, 315,524,487 nodes, 51.0 min
+      605/729 subtrees, 368,512,589 nodes, 53.1 min
+      617/729 subtrees, 376,520,318 nodes, 55.2 min
+      645/729 subtrees, 400,792,644 nodes, 57.6 min
+      654/729 subtrees, 414,165,174 nodes, 59.8 min
+[138/140] 03-25-15 ins158: TIMEOUT  value 66  (PX-EO 66 in 43 s)  432,763,071 nodes in 3603.1 s
+      90/729 subtrees, 12,591,618 nodes, 2.1 min
+      159/729 subtrees, 36,319,056 nodes, 4.1 min
+      208/729 subtrees, 57,471,892 nodes, 6.2 min
+      270/729 subtrees, 79,435,374 nodes, 8.2 min
+      313/729 subtrees, 100,460,860 nodes, 10.3 min
+      366/729 subtrees, 123,724,737 nodes, 12.3 min
+      421/729 subtrees, 148,814,647 nodes, 14.4 min
+      463/729 subtrees, 174,343,978 nodes, 16.4 min
+      702/729 subtrees, 202,966,713 nodes, 18.4 min
+[139/140] 03-25-15 ins159: OPT  value 54  (PX-EO 54 in 43 s)  204,891,837 nodes in 1117.2 s
+      145/729 subtrees, 16,050,433 nodes, 2.0 min
+      266/729 subtrees, 34,615,511 nodes, 4.1 min
+      283/729 subtrees, 42,815,821 nodes, 6.1 min
+      294/729 subtrees, 54,400,434 nodes, 8.2 min
+      311/729 subtrees, 76,263,821 nodes, 10.2 min
+      341/729 subtrees, 87,520,070 nodes, 12.4 min
+      367/729 subtrees, 111,908,725 nodes, 14.4 min
+      389/729 subtrees, 126,679,442 nodes, 16.4 min
+      430/729 subtrees, 144,275,788 nodes, 18.5 min
+      461/729 subtrees, 163,101,713 nodes, 20.5 min
+      503/729 subtrees, 179,946,827 nodes, 22.5 min
+      520/729 subtrees, 197,293,738 nodes, 25.0 min
+      532/729 subtrees, 213,076,303 nodes, 27.1 min
+      545/729 subtrees, 242,286,935 nodes, 29.2 min
+      575/729 subtrees, 268,898,627 nodes, 31.2 min
+      606/729 subtrees, 294,175,404 nodes, 33.3 min
+      624/729 subtrees, 318,734,223 nodes, 35.4 min
+      673/729 subtrees, 346,508,353 nodes, 37.4 min
+      700/729 subtrees, 366,503,506 nodes, 39.5 min
+[140/140] 03-25-15 ins160: OPT  value 59  (PX-EO 59 in 43 s)  391,465,329 nodes in 2477.6 s

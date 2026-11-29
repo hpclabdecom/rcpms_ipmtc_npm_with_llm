@@ -1,3 +1,10 @@
+"""PA+VND (Gemini 3.1): population annealing with variable neighborhood descent for RCPMS.
+
+A population of machine sequences is annealed with Metropolis moves (relocations and
+swaps, insertion next to jobs of the same mold), resampled by Boltzmann weights as the
+temperature decreases, and the best members are intensified by variable neighborhood
+descent. Configured with irace on the development subset.
+"""
 
 import multiprocessing
 import random
@@ -12,7 +19,9 @@ import argparse
 
 
 class RCPMSInstance:
+    """RCPMS instance read from a file."""
     def __init__(self, filename):
+        """Read the instance file."""
         self.filename = filename
         with open(filename, 'r') as f:
             lines = [l for l in f.read().splitlines() if l.strip()]
@@ -37,6 +46,7 @@ class RCPMSInstance:
 
 
 def evaluate_makespan(solution, instance):
+    """Makespan of a list of machine sequences with mold exclusivity and setups."""
     M = instance.m
     job_tools = instance.job_tools
     job_times = instance.job_times
@@ -100,10 +110,12 @@ def evaluate_makespan(solution, instance):
 
 
 def _copy(sol):
+    """Copy a solution."""
     return [list(x) for x in sol]
 
 
 def construct_initial_solution(instance):
+    """Group jobs by mold and distribute the groups over the machines."""
     tools_to_jobs = {}
     for j in range(instance.n):
         tools_to_jobs.setdefault(instance.job_tools[j], []).append(j)
@@ -126,6 +138,7 @@ def construct_initial_solution(instance):
 
 
 def repair_empty_machines(solution):
+    """Move a job to every empty machine."""
     for i, seq in enumerate(solution):
         if seq:
             continue
@@ -137,6 +150,7 @@ def repair_empty_machines(solution):
 
 
 def _insertion_point(seq, job, instance):
+    """Insertion position for a job, usually next to a job of the same mold."""
     if seq and random.random() >= 0.1:
         tool = instance.job_tools[job]
         for k, j in enumerate(seq):
@@ -146,6 +160,7 @@ def _insertion_point(seq, job, instance):
 
 
 def mcmc_step(args):
+    """Run Metropolis steps at temperature T on one population member."""
     solution, T, steps, instance, task_seed = args
     random.seed(task_seed)
     rnd = random.random
@@ -188,11 +203,15 @@ def mcmc_step(args):
 
 
 def vnd_intensification(solution, instance, deadline=None):
+    """Variable neighborhood descent over relocations and swaps until no move improves or the deadline
+    passes.
+    """
     best_sol = _copy(solution)
     best_E = evaluate_makespan(best_sol, instance)
     M = instance.m
 
     def expired():
+        """Tell whether the deadline has passed."""
         return deadline is not None and time.time() > deadline
 
     improved = True
@@ -240,6 +259,7 @@ def vnd_intensification(solution, instance, deadline=None):
 
 
 def population_annealing_rcpms(instance, params, pool=None):
+    """Run population annealing with the given parameters and return the best solution."""
     N = params['population_size']
     T_init = params['t_initial']
     T_min = params['t_final']
@@ -309,6 +329,7 @@ def population_annealing_rcpms(instance, params, pool=None):
 
 
 def format_pt_solution(sol_2d):
+    """Convert machine sequences into the PT representation."""
     perm, cut_start, cut_end = [], [], []
     idx = 0
     for seq in sol_2d:
@@ -325,6 +346,7 @@ def format_pt_solution(sol_2d):
 
 
 def resolve_validator(validator_path=None):
+    """Locate the PT evaluator executable."""
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "validator_PT")
     candidates = []
     if validator_path:
@@ -344,6 +366,7 @@ def resolve_validator(validator_path=None):
 
 def validate_solution(solution, instance_file, expected_makespan=None,
                       validator_path=None, tmp_file=None):
+    """Evaluate a solution with the PT evaluator and compare with the expected makespan."""
     vp = resolve_validator(validator_path)
     if vp is None:
         raise RuntimeError("Validador (harness2) nao encontrado para este SO.")

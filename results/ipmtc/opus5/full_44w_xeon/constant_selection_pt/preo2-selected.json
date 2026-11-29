@@ -1,0 +1,45 @@
+{
+ "method": "preo2",
+ "sample": 18,
+ "sample_set": "pt",
+ "instances": [
+  "instanceLarge9_m=3_n=50_l=30_c=10_s=2",
+  "instanceLarge36_m=3_n=50_l=30_c=20_s=2",
+  "instanceLarge4_m=3_n=50_l=30_c=10_s=0",
+  "instanceLarge163_m=4_n=50_l=30_c=20_s=0",
+  "instanceLarge11_m=3_n=50_l=30_c=10_s=1",
+  "instanceLarge41_m=3_n=50_l=30_c=20_s=1",
+  "instanceLarge387_m=4_n=100_l=30_c=10_s=2",
+  "instanceLarge403_m=4_n=100_l=30_c=20_s=0",
+  "instanceLarge490_m=5_n=100_l=30_c=10_s=0",
+  "instanceLarge400_m=4_n=100_l=30_c=20_s=0",
+  "instanceLarge365_m=4_n=100_l=30_c=10_s=1",
+  "instanceLarge419_m=4_n=100_l=30_c=20_s=1",
+  "instanceLarge978_m=7_n=200_l=30_c=10_s=2",
+  "instanceLarge1008_m=7_n=200_l=30_c=20_s=2",
+  "instanceLarge1351_m=10_n=200_l=30_c=20_s=0",
+  "instanceLarge1165_m=8_n=200_l=40_c=20_s=0",
+  "instanceLarge962_m=7_n=200_l=30_c=10_s=1",
+  "instanceLarge878_m=6_n=200_l=30_c=20_s=1"
+ ],
+ "runs": 2,
+ "budget_scale": 0.25,
+ "seed": 20260805,
+ "incumbent": {
+  "stall_restart": 40,
+  "tau": 1.4,
+  "seed_box": 0.04,
+  "round_box": 0.015,
+  "resplit_period": 6,
+  "regret_noise": 0.35
+ },
+ "selected": {
+  "stall_restart": 40,
+  "tau": 1.4,
+  "seed_box": 0.04,
+  "round_box": 0.015,
+  "resplit_period": 6,
+  "regret_noise": 0.35
+ },
+ "changed": {}
+}

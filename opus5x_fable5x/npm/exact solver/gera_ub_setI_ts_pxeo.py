@@ -1,3 +1,5 @@
+"""Upper bounds for the tool-switch objective of SSP-NPM-I from PX-EO runs under the TS objective.
+"""
 from __future__ import annotations
 
 import argparse
@@ -22,6 +24,7 @@ CALMELS = os.path.join(_MATH, "results_math_ts.csv")
 
 
 def instancias():
+    """Map each SSP-NPM-I instance number to its file."""
     fora = {}
     for p in glob.glob(os.path.join(INST_I, "ins*.csv")):
         i = int(re.match(r"ins(\d+)_", os.path.basename(p)).group(1))
@@ -30,6 +33,7 @@ def instancias():
 
 
 def calmels():
+    """Read Calmels' MILP tool-switch values and times per instance, if available."""
     if not os.path.exists(CALMELS):
         return {}
     return {int(r["instance"]): (int(float(r["ts"].replace(",", "."))),
@@ -38,6 +42,7 @@ def calmels():
 
 
 def main(argv=None) -> int:
+    """Command-line entry point: run PX-EO under TS and write setI_ub_ts_pxeo.json."""
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ids", default="todas")

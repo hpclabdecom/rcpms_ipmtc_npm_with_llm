@@ -1,0 +1,67 @@
+15551 796 485 15551 187.086 977 23889 20494 0.00117171 0.00179851 0.010072 24.3725 30.298 184.253
+1.41489 3.82239 1.78297 2.46151 3.02499 3.9039 4.51039 3.3761 4.23968 4.8307 2.45634 4.65474 4.85566 3.12936 1.34067 1.84169 4.21919 3.61502 4.64602 4.23028 4.55424 3.52389 3.36036 4.53237 3 2.28042 4.33468 1.2443 4.97439 3.95994 4.75286 1.19611 4.27536 4.85858 2.04965 2.82894 3.62467 2.82496 3.67336 4.82925 1.6488 4.30558 1.53057 1.33767 3.24503 4.48607 4.24662 4.25597 2.08264 2.98872 3.58676 2.2444 4.60547 1.43729 2.43834 3.00068 3.08708 1.77359 1.81965 2.56305 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 796
+
+Tempo de execução: 187.086 segundos 
+
+
+Melhor geração: 977
+
+Solução inicial: 23889
+Makespan ao final da 1ª geração: 20494
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00117171
+Número melhorias: 4180
+Melhora média: 24.3725
+Execuções: 9478
+EFB
+Tempo médio: 0.00179851
+Número melhorias: 2852
+Melhora média: 30.298
+Execuções: 9434
+ONB
+Tempo médio: 0.010072
+Número melhorias: 8855
+Melhora média: 184.253
+Execuções: 9405
+
+Melhor solução
+Máquina 1: 31 27 43 14 0 53 42 40 57 2 58 15 
+Trocas: 100
+25 6 8 8 8 8 9 8 11 10 10 14 
+Tempo de processamento: 359
+Máquina 2: 34 48 51 25 54 10 3 59 37 35 49 
+Trocas: 86
+30 7 7 7 7 10 7 10 10 9 12 
+Tempo de processamento: 375
+Máquina 3: 24 55 4 56 13 44 22 7 21 50 17 36 38 1 5 29 
+Trocas: 131
+35 6 8 7 7 6 5 10 7 9 11 8 8 11 15 13 
+Tempo de processamento: 594
+Máquina 4: 16 19 8 46 47 32 41 26 45 6 23 20 52 18 11 30 39 9 12 33 28 
+Trocas: 168
+40 6 5 6 7 2 6 11 8 9 8 11 8 10 10 10 11 8 12 10 10 
+Tempo de processamento: 796
+Total de gerações: 1000
+Total de trocas: 485
+Total Flow Time 15551
+Soma do completion time 2124

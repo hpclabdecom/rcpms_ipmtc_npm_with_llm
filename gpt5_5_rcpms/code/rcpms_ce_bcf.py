@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+"""CE-BCF (GPT-5.5): cross-entropy search over block plans for RCPMS.
+
+A block plan assigns blocks (a mold and a subset of its jobs) to machines. A
+cross-entropy model of how often each mold is split and on which machines its blocks
+are placed generates plans; plans are ordered by resource timing, decoded into the
+PT representation, evaluated with mold exclusivity and improved by relocation,
+exchange, fusion and split moves around the critical machine; elites update the
+model. Configured with irace on the development subset.
+"""
 
 from __future__ import annotations
 
@@ -23,7 +32,7 @@ INF = 10**18
 
 @dataclass(frozen=True)
 class RCPMSInstance:
-
+    """RCPMS instance data: jobs, machines, molds, setup time, job molds and processing times."""
     n_jobs: int
     n_machines: int
     n_tools: int
@@ -34,12 +43,13 @@ class RCPMSInstance:
 
     @property
     def total_processing(self) -> int:
+        """Total processing time of all jobs."""
         return sum(self.job_times)
 
 
 @dataclass(frozen=True)
 class Diagnostics:
-
+    """Structural statistics of an instance used to initialize the model."""
     mean_job_time: float
     rho_setup_over_mean_job: float
     gamma_tools_over_machines: float
@@ -51,23 +61,24 @@ class Diagnostics:
 
 @dataclass(frozen=True)
 class Block:
-
+    """A mold and the jobs processed together with it."""
     tool: int
     jobs: tuple[int, ...]
 
     def load(self, inst: RCPMSInstance) -> int:
+        """Total processing time of the block."""
         return sum(inst.job_times[j] for j in self.jobs)
 
 
 @dataclass(frozen=True)
 class Plan:
-
+    """Blocks placed on every machine, in order."""
     machines: tuple[tuple[Block, ...], ...]
 
 
 @dataclass(frozen=True)
 class Schedule:
-
+    """PT representation of a plan: permutation and cut vectors."""
     sol: tuple[int, ...]
     cut_start: tuple[int, ...]
     cut_end: tuple[int, ...]
@@ -76,7 +87,7 @@ class Schedule:
 
 @dataclass(frozen=True)
 class JobEvent:
-
+    """Start and end of a job in a decoded schedule."""
     position: int
     job: int
     tool: int
@@ -90,7 +101,7 @@ class JobEvent:
 
 @dataclass(frozen=True)
 class Evaluation:
-
+    """Makespan, critical machine and optional job events of a schedule."""
     makespan: int
     critical_machine: int
     machine_completion: tuple[int, ...]
@@ -99,7 +110,8 @@ class Evaluation:
 
 @dataclass
 class CEModel:
-
+    """Cross-entropy model: split, machine and pair-affinity probabilities of the molds.
+    """
     split_probs: list[list[float]]
     machine_probs: list[list[float]]
     pair_affinity: list[list[float]]
@@ -110,7 +122,7 @@ class CEModel:
 
 @dataclass(frozen=True)
 class CEBCFParameters:
-
+    """Parameters of CE-BCF: population, elite fraction, local passes, smoothing and probability floor."""
     population: int = 24
     elite_frac: float = 0.25
     local_passes: int = 2
@@ -120,7 +132,7 @@ class CEBCFParameters:
 
 @dataclass(frozen=True)
 class Candidate:
-
+    """An evaluated plan with its schedule."""
     makespan: int
     plan: Plan
     schedule: Schedule
@@ -128,7 +140,7 @@ class Candidate:
 
 
 def read_instance(path: str, zip_member: str | None = None) -> RCPMSInstance:
-
+    """Read an instance file (or a member of a zip archive)."""
     source_name = Path(path).name
     if zip_member or path.lower().endswith(".zip"):
         if zip_member is None:
@@ -165,13 +177,13 @@ def read_instance(path: str, zip_member: str | None = None) -> RCPMSInstance:
 
 
 def list_zip_members(path: str) -> list[str]:
-
+    """List the files of a zip archive."""
     with zipfile.ZipFile(path) as zf:
         return [name for name in zf.namelist() if not name.endswith("/")]
 
 
 def structural_diagnostics(inst: RCPMSInstance) -> Diagnostics:
-
+    """Compute the structural statistics of an instance."""
     tool_loads = [0] * inst.n_tools
     for job, tool in enumerate(inst.job_tools):
         tool_loads[tool] += inst.job_times[job]
@@ -203,7 +215,7 @@ def structural_diagnostics(inst: RCPMSInstance) -> Diagnostics:
 
 
 def jobs_by_tool(inst: RCPMSInstance) -> list[list[int]]:
-
+    """Group job indices by mold."""
     groups: list[list[int]] = [[] for _ in range(inst.n_tools)]
     for job, tool in enumerate(inst.job_tools):
         groups[tool].append(job)
@@ -213,7 +225,7 @@ def jobs_by_tool(inst: RCPMSInstance) -> list[list[int]]:
 
 
 def _softmax(scores: Sequence[float], min_prob: float = 0.0) -> list[float]:
-
+    """Softmax of scores with a probability floor."""
     if not scores:
         return []
     peak = max(scores)
@@ -234,7 +246,7 @@ def initialize_model(
     smoothing: float = 0.25,
     min_prob: float = 0.03,
 ) -> CEModel:
-
+    """Initialize the cross-entropy model from the structural statistics."""
     groups = jobs_by_tool(inst)
     tool_loads = [sum(inst.job_times[j] for j in groups[t]) for t in range(inst.n_tools)]
     target = max(1.0, diag.lower_bound_once_setup)
@@ -287,7 +299,7 @@ def initialize_model(
 
 
 def choose_weighted(rng: random.Random, weights: Sequence[float]) -> int:
-
+    """Draw an index with probability proportional to non-negative weights."""
     total = sum(max(0.0, w) for w in weights)
     if total <= 0:
         return rng.randrange(len(weights))
@@ -301,7 +313,7 @@ def choose_weighted(rng: random.Random, weights: Sequence[float]) -> int:
 
 
 def split_jobs_lpt(jobs: Sequence[int], k: int, inst: RCPMSInstance) -> list[tuple[int, ...]]:
-
+    """Split the jobs of a mold into k blocks of balanced load by longest processing time."""
     if k <= 1 or len(jobs) <= 1:
         return [tuple(jobs)]
     k = min(k, len(jobs))
@@ -320,7 +332,7 @@ def sample_block_plan(
     model: CEModel,
     rng: random.Random,
 ) -> Plan:
-
+    """Sample a block plan from the model."""
     groups = jobs_by_tool(inst)
     tool_loads = [sum(inst.job_times[j] for j in groups[t]) for t in range(inst.n_tools)]
     tool_order = list(range(inst.n_tools))
@@ -363,7 +375,7 @@ def sample_block_plan(
 
 
 def greedy_block_plan(inst: RCPMSInstance, diag: Diagnostics) -> Plan:
-
+    """Build a plan with one block per mold placed greedily on the least loaded machine."""
     groups = jobs_by_tool(inst)
     blocks = [
         Block(tool=t, jobs=tuple(groups[t]))
@@ -386,7 +398,7 @@ def target_balanced_block_plan(
     rng: random.Random,
     slack: float = 1.05,
 ) -> Plan:
-
+    """Build a plan that splits heavy molds to approach a balanced target load."""
     groups = jobs_by_tool(inst)
     tool_loads = [sum(inst.job_times[j] for j in groups[t]) for t in range(inst.n_tools)]
     min_setup_count = max(0, inst.n_tools - inst.n_machines)
@@ -437,7 +449,7 @@ def target_balanced_block_plan(
 
 
 def canonicalize_plan(plan: Plan, inst: RCPMSInstance) -> Plan:
-
+    """Merge adjacent blocks of the same mold and remove empty blocks."""
     machines: list[list[Block]] = []
     for blocks in plan.machines:
         by_tool: dict[int, list[int]] = defaultdict(list)
@@ -487,7 +499,7 @@ def canonicalize_plan(plan: Plan, inst: RCPMSInstance) -> Plan:
 
 
 def order_blocks_by_resource_timing(plan: Plan, inst: RCPMSInstance) -> Plan:
-
+    """Order the blocks of every machine to reduce waiting for molds held elsewhere."""
     remaining: list[list[Block]] = [list(blocks) for blocks in plan.machines]
     ordered: list[list[Block]] = [[] for _ in range(inst.n_machines)]
     machine_time = [0] * inst.n_machines
@@ -539,7 +551,7 @@ def order_blocks_by_resource_timing(plan: Plan, inst: RCPMSInstance) -> Plan:
 
 
 def assert_plan_integrity(plan: Plan, inst: RCPMSInstance) -> None:
-
+    """Check that every job appears exactly once in the plan."""
     seen: list[int] = []
     for machine in plan.machines:
         if not machine:
@@ -554,7 +566,7 @@ def assert_plan_integrity(plan: Plan, inst: RCPMSInstance) -> None:
 
 
 def plan_to_schedule(plan: Plan, inst: RCPMSInstance) -> Schedule:
-
+    """Convert a plan into the permutation and cut vectors."""
     sol: list[int] = []
     cut_start: list[int] = []
     cut_end: list[int] = []
@@ -579,7 +591,8 @@ def plan_to_schedule(plan: Plan, inst: RCPMSInstance) -> Schedule:
 def evaluate_schedule(
     inst: RCPMSInstance, schedule: Schedule, collect_events: bool = False
 ) -> Evaluation:
-
+    """Decode a schedule with mold exclusivity and setups and return its makespan and critical machine.
+    """
     n_machines = inst.n_machines
     n_tools = inst.n_tools
     sol = schedule.sol
@@ -680,7 +693,7 @@ def evaluate_schedule(
 
 
 def evaluate_plan(inst: RCPMSInstance, plan: Plan) -> Candidate:
-
+    """Canonicalize, order, decode and evaluate a plan."""
     plan = canonicalize_plan(plan, inst)
     schedule = plan_to_schedule(plan, inst)
     evaluation = evaluate_schedule(inst, schedule, collect_events=False)
@@ -697,7 +710,7 @@ def local_improvement(
     plan: Plan,
     max_passes: int = 2,
 ) -> Candidate:
-
+    """Improve a plan by relocation, exchange, fusion and split moves for a number of passes."""
     best = evaluate_plan(inst, plan)
     for _ in range(max(0, max_passes)):
         improved = False
@@ -725,7 +738,7 @@ def local_improvement(
 def _relocation_moves(
     inst: RCPMSInstance, machines: list[list[Block]], critical: int
 ) -> list[Candidate]:
-
+    """Candidates that move a block from the critical machine to another machine."""
     moves: list[Candidate] = []
     if critical < 0 or critical >= len(machines):
         return moves
@@ -750,7 +763,7 @@ def _relocation_moves(
 def _exchange_moves(
     inst: RCPMSInstance, machines: list[list[Block]], critical: int
 ) -> list[Candidate]:
-
+    """Candidates that exchange a block of the critical machine with a block of another machine."""
     moves: list[Candidate] = []
     if critical < 0 or critical >= len(machines):
         return moves
@@ -775,7 +788,7 @@ def _exchange_moves(
 
 
 def _fusion_moves(inst: RCPMSInstance, machines: list[list[Block]]) -> list[Candidate]:
-
+    """Candidates that merge blocks of the same mold."""
     moves: list[Candidate] = []
     locations: dict[int, list[tuple[int, int, Block]]] = defaultdict(list)
     for machine, blocks in enumerate(machines):
@@ -805,7 +818,7 @@ def _fusion_moves(inst: RCPMSInstance, machines: list[list[Block]]) -> list[Cand
 def _split_moves(
     inst: RCPMSInstance, machines: list[list[Block]], critical: int
 ) -> list[Candidate]:
-
+    """Candidates that split a block of the critical machine and move a part."""
     moves: list[Candidate] = []
     if critical < 0 or critical >= len(machines):
         return moves
@@ -835,7 +848,7 @@ def _split_moves(
 
 
 def update_model(inst: RCPMSInstance, model: CEModel, elites: Sequence[Candidate]) -> None:
-
+    """Move the model towards the block statistics of the elite candidates."""
     if not elites:
         return
     alpha = model.smoothing
@@ -908,7 +921,7 @@ def update_model(inst: RCPMSInstance, model: CEModel, elites: Sequence[Candidate
 
 
 def _candidate_worker(payload: tuple[RCPMSInstance, Diagnostics, CEModel, int, int]) -> Candidate:
-
+    """Sample and improve one plan in a worker process."""
     inst, diag, model, seed, local_passes = payload
     rng = random.Random(seed)
     plan = sample_block_plan(inst, diag, model, rng)
@@ -916,13 +929,13 @@ def _candidate_worker(payload: tuple[RCPMSInstance, Diagnostics, CEModel, int, i
 
 
 def _plan_worker(payload: tuple[RCPMSInstance, Plan, int]) -> Candidate:
-
+    """Improve a given plan in a worker process."""
     inst, plan, local_passes = payload
     return local_improvement(inst, plan, max_passes=local_passes)
 
 
 def _shutdown_executor(executor: ProcessPoolExecutor | ThreadPoolExecutor | None) -> None:
-
+    """Shut down a process or thread pool."""
     if executor is not None:
         executor.shutdown(wait=True, cancel_futures=True)
 
@@ -939,7 +952,7 @@ def run_ce_bcf(
     smoothing: float = 0.25,
     min_prob: float = 0.03,
 ) -> tuple[Candidate, dict[str, object]]:
-
+    """Run CE-BCF within a time limit or number of iterations and return the best candidate."""
     if time_limit is None and iterations is None:
         time_limit = 10.0
 
@@ -957,6 +970,7 @@ def run_ce_bcf(
     parallel_backend = "sequential"
 
     def start_executor() -> ProcessPoolExecutor | ThreadPoolExecutor | None:
+        """Start the process pool, or a thread pool if processes are unavailable."""
         nonlocal parallel_backend
         if effective_workers <= 1:
             parallel_backend = "sequential"
@@ -970,6 +984,7 @@ def run_ce_bcf(
             return ThreadPoolExecutor(max_workers=effective_workers)
 
     def switch_to_thread_fallback() -> ThreadPoolExecutor:
+        """Replace a failed process pool by a thread pool."""
         nonlocal executor, parallel_backend
         _shutdown_executor(executor)
         executor = ThreadPoolExecutor(max_workers=effective_workers)
@@ -1088,7 +1103,7 @@ def write_validator_output(
     elapsed_seconds: float,
     run_id: int = 0,
 ) -> None:
-
+    """Write the best schedule in the input format of the PT evaluator."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     sol = ", ".join(str(x) for x in candidate.schedule.sol)
@@ -1107,7 +1122,7 @@ def write_validator_output(
 
 
 def format_machine_details(inst: RCPMSInstance, candidate: Candidate) -> str:
-
+    """Return a readable description of the blocks and timing of every machine."""
     evaluation = evaluate_schedule(inst, candidate.schedule, collect_events=True)
     lines: list[str] = []
     lines.append("=== Final machine organization ===")
@@ -1131,6 +1146,7 @@ def format_machine_details(inst: RCPMSInstance, candidate: Candidate) -> str:
         block_end = None
 
         def flush_block() -> None:
+            """Append the current block to the description."""
             nonlocal block_jobs, block_load, block_start, block_end, current_tool
             if current_tool is None:
                 return
@@ -1163,13 +1179,13 @@ def format_machine_details(inst: RCPMSInstance, candidate: Candidate) -> str:
 
 
 def default_output_path(inst: RCPMSInstance) -> Path:
-
+    """Default output file of an instance."""
     stem = Path(inst.name).stem or "instance"
     return Path("results") / f"{stem}_ce_bcf_result.txt"
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-
+    """Parse the command-line arguments."""
     parser = argparse.ArgumentParser(
         description="CE-BCF solver for RCPMS with validator-compatible output."
     )
@@ -1256,7 +1272,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-
+    """Command-line entry point."""
     args = parse_args(sys.argv[1:] if argv is None else argv)
     if args.list_zip:
         for member in list_zip_members(args.instance):

@@ -1,3 +1,9 @@
+"""Run the PT of the authors (calmels_pt_brkga_git/PT-FMS, published configuration, sources unchanged)
+on a
+10% sample of a benchmark on the current machine, ten runs per instance, writing one log per run and
+a
+run manifest with the machine, the binary hash and the flags.
+"""
 from __future__ import annotations
 
 import argparse
@@ -22,6 +28,7 @@ from pt_common import (BIN_DIR, PT_FMS, CONFIGS, DEFAULT_MACHINE, DEFAULT_OBJECT
 
 
 def cpu_model() -> str:
+    """Return the processor model of the machine."""
     try:
         for line in Path("/proc/cpuinfo").read_text(errors="replace").splitlines():
             if line.lower().startswith("model name"):
@@ -32,6 +39,7 @@ def cpu_model() -> str:
 
 
 def sha256(path: Path) -> str:
+    """Return the SHA-256 of a file."""
     h = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -41,7 +49,7 @@ def sha256(path: Path) -> str:
 
 def command_flags(cfg: dict, smoke: bool, stop: str = "full") -> list:
     """Flags of a configuration. stop='full': as published (every run performs the PTL exchanges; --STOP_PTL equal
-    to --PTL). stop='trigger': the default of the sources in calmels_pt_git (no --STOP_PTL: the run ends after
+    to --PTL). stop='trigger': the default of the sources in calmels_pt_brkga_git (no --STOP_PTL: the run ends after
     0.1*PTL exchanges without improvement), kept only to show the effect of that early stop."""
     flags = list(cfg["flags"])
     if smoke:
@@ -57,6 +65,7 @@ def command_flags(cfg: dict, smoke: bool, stop: str = "full") -> list:
 
 
 def published_mean_seconds(problem: str, objective: str, stem: str) -> float:
+    """Mean elapsed time of the ten published PT runs of an instance."""
     times = []
     for k in range(1, 11):
         log = parse_log(published_log(problem, objective, stem, k))
@@ -66,6 +75,9 @@ def published_mean_seconds(problem: str, objective: str, stem: str) -> float:
 
 
 def bind_manifest(dest: Path, manifest: dict) -> None:
+    """Write the run manifest, or refuse to continue a folder written with a different binary or
+    configuration.
+    """
     path = dest / "pt_run_manifest.json"
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
@@ -86,6 +98,7 @@ def bind_manifest(dest: Path, manifest: dict) -> None:
 
 
 def run_one(binary: Path, problem: str, row: dict, flags: list, dest: Path, run: int) -> dict:
+    """Run the PT once on one instance in a temporary folder and keep its log."""
     target = dest / f"PT_{row['stem']}_r{run}.txt"
     tmp = Path(tempfile.mkdtemp(prefix=f"pt_{problem}_"))
     try:
@@ -118,14 +131,16 @@ def run_one(binary: Path, problem: str, row: dict, flags: list, dest: Path, run:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Run the PT of the authors (calmels_pt_git/PT-FMS) on a 10 %% "
+    """Command-line entry point."""
+    ap = argparse.ArgumentParser(description="Run the PT of the authors (calmels_pt_brkga_git/PT-FMS) on a 10 %% "
                                              "sample (evaluation or calibration) with the published configuration.")
     ap.add_argument("--problem", required=True, choices=PROBLEMS)
     ap.add_argument("--objective", default="",
-                    help="comma-separated (default and only objective: makespan)")
+                    help="comma-separated; rcpms/ipmtc: makespan; npm: makespan, tft, makespan_xlsx "
+                         "(default: makespan for rcpms/ipmtc, makespan,tft for npm)")
     ap.add_argument("--runs", type=int, default=10)
     ap.add_argument("--limit", type=int, default=0, help="run only the first N pending executions")
-    ap.add_argument("--machine", default="", help="label of this machine (default: minipc for rcpms, "
+    ap.add_argument("--machine", default="", help="label of this machine (default: minipc for rcpms/npm, "
                                                   "xeon for ipmtc); the folder is <sample>_instances_<machine>")
     ap.add_argument("--sample", choices=sorted(SAMPLE_MANIFESTS), default=DEFAULT_SAMPLE,
                     help="which 10 %% sample: evaluation (evaluation_instances/, the hardware campaign) or "
@@ -194,7 +209,8 @@ def main(argv=None) -> int:
             continue
         if not binary.exists():
             raise SystemExit(f"{binary} not found: run hardware_experiments/pt_reference/build_pt.py first")
-        src_dir = {"mainRCPMS": PT_FMS / "RCPMS" / "source", "mainIPMTC": PT_FMS / "IPMTC" / "source"}[cfg["binary"]]
+        src_dir = {"mainRCPMS": PT_FMS / "RCPMS" / "source", "mainIPMTC": PT_FMS / "IPMTC" / "source",
+                   "mainNPM_makespan": PT_FMS / "NPM" / "source" / "makespan", "mainNPM": PT_FMS / "NPM" / "source"}[cfg["binary"]]
         newest = max(f.stat().st_mtime for f in src_dir.rglob("*") if f.is_file())
         if binary.stat().st_mtime < newest:
             raise SystemExit(f"{binary.name} is older than the sources in {src_dir.relative_to(ROOT).as_posix()}: "

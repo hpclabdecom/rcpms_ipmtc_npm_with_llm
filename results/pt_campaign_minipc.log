@@ -1,0 +1,3 @@
+2026-10-28T21:21:22 campaign start on minipc: pending 480 runs
+2026-10-28T21:21:22 rcpms/makespan: complete (180 logs in results/rcpms/pt/evaluation_instances_minipc/makespan)
+2026-10-30T12:58:32 campaign complete on this machine; next: parse_pt_logs.py and analyze_hardware.py

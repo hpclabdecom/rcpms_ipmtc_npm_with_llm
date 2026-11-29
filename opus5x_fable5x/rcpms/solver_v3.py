@@ -1,3 +1,10 @@
+"""Move set and punctuated-equilibrium search of BS-EO.
+
+Candidate moves act on blocks around the critical machine: move, re-slice, swap,
+reorder and merge. Descent takes the best improving candidate; the extremal kick
+selects a candidate by power-law rank (exponent tau); a stall counter triggers a
+restart from a new packing.
+"""
 import random, time, sys, os, pickle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rcpms_core import load_instance, evaluate, evaluate_detail
@@ -7,6 +14,9 @@ INF = float("inf")
 
 
 def candidates(cur, fin, idle, rng, wide=False):
+    """Generate neighbor solutions by moving, re-slicing, swapping, reordering and merging blocks
+    around the critical machine.
+    """
     inst = cur.inst
     m, ch, tax = inst["m"], inst["change"], inst["tax"]
     crit = max(range(m), key=lambda i: fin[i])
@@ -108,6 +118,9 @@ def candidates(cur, fin, idle, rng, wide=False):
 
 
 def descend(cur, mk, deadline, counter):
+    """Apply best-improvement descent over the candidate moves until no candidate improves or the
+    deadline passes.
+    """
     while time.perf_counter() < deadline:
         _, fin, idle = cur.eval_detail()
         cands = candidates(cur, fin, idle, None, wide=False)
@@ -124,6 +137,9 @@ def descend(cur, mk, deadline, counter):
 
 
 def eo_kick(cur, rng, tau, counter):
+    """Perturb the solution by a candidate chosen by power-law rank over the evaluated candidates
+    (extremal optimization).
+    """
     _, fin, idle = cur.eval_detail()
     cands = candidates(cur, fin, idle, rng, wide=True)
     if not cands:
@@ -146,6 +162,9 @@ def eo_kick(cur, rng, tau, counter):
 
 
 def solve(inst_path, budget, seed=1, tau=1.15, stall=30, verbose=True, ckpt=None, used_before=0.0):
+    """Run descent and extremal kicks with restarts from new packings within the budget; return the
+    best solution and makespan.
+    """
     inst = load_instance(inst_path)
     rng = random.Random(seed * 7919 + int(used_before * 131))
     t0 = time.perf_counter()
@@ -161,6 +180,9 @@ def solve(inst_path, budget, seed=1, tau=1.15, stall=30, verbose=True, ckpt=None
         restarts = d.get("restarts", 0)
 
     def new_start():
+        """Return a new starting solution: the exact mold packing first, randomized packings
+        afterwards.
+        """
         nonlocal restarts
         if restarts == 0 and gbest is None:
             a = exact_packing(inst, min(1.5, budget * 0.05))

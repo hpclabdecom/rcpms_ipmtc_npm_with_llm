@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+"""irace target runner of CE-BCF: solve one instance with the candidate configuration and print the
+makespan.
+"""
 
 from __future__ import annotations
 
@@ -11,7 +14,7 @@ from rcpms_ce_bcf import evaluate_schedule, read_instance, run_ce_bcf
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-
+    """Parse the instance, seed, time limit and candidate parameters passed by irace."""
     parser = argparse.ArgumentParser(description="CE-BCF target runner for IRACE.")
     parser.add_argument("--instance", required=True, help="RCPMS instance file.")
     parser.add_argument("--zip-member", help="Optional member when --instance is a zip.")
@@ -43,7 +46,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-
+    """Run CE-BCF once and print the makespan for irace."""
     args = parse_args(sys.argv[1:] if argv is None else argv)
     instance_path = Path(args.instance)
     inst = read_instance(str(instance_path), zip_member=args.zip_member)

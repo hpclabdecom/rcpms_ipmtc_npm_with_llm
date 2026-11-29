@@ -1,3 +1,0 @@
-# RCPMS — CE-BCF (GPT-5.5)
-
-`cebcf/`: the 180 RCPMS-II instances × 10 runs of CE-BCF (solver in `gpt5_5_rcpms/`), run by `rcpms_panel/panel_campaign.py --method cebcf --workers 16 --params-file ../gpt5_5_rcpms/irace-output/irace-best-configuration.args` on the mini-PC, 16 workers, budget = mean of the ten published PT runs of the stratum, seed 20260801. Complete: 1800 run JSONs (`<instance>_r<run>.json`, format `rcpms-panel-v1`, fields listed in `../README.md`) and `protocol.json`. Every JSON repeats `params_file`, the irace configuration it ran with. Aggregates: `../instance_panel.csv`, `../group_panel.csv` (`python panel_campaign.py --report`).

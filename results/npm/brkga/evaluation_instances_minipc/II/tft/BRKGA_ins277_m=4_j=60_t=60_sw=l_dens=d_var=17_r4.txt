@@ -1,0 +1,67 @@
+15732 780 492 15732 213.931 921 23889 20047 0.00144279 0.00207533 0.0116019 25.8506 30.9379 212.672
+1.21024 3.00101 1.49984 2.41056 3.25309 3.56464 4.78234 3.14134 4.22771 4.87146 3.02637 4.99352 4.93962 2.94096 1.14959 2.24594 4.85692 3.54306 4.80932 3.24001 4.86204 4.35081 3.11015 4.60634 3.38166 2.03591 4.37125 1.02292 4.92579 3.68379 4.99981 1.4033 1.3041 4.94899 2.41525 2.56817 3.51068 1.09142 3.49664 4.9244 2.70239 4.06053 1.3528 1.75776 3.11763 4.45671 4.16538 4.13553 2.44893 2.6852 3.5523 2.0404 4.86056 2.79186 2.10933 3.31965 1.93503 1.82023 1.75251 2.48881 
+Parametros do Algoritmo
+Tamanho da população: 600
+Fração da população para elite: 0.25
+Fração da população trocada por mutantes: 0.1
+Probabilidade de se herdar um alelo da elite: 0.7
+Populações independentes: 1
+Threads para decodificacao paralela: 1
+Quantidade máxima de gerações: 1000
+
+
+Parâmetros da instância
+Tarefas: 60
+Máquinas: 4
+Ferramentas: 60
+
+
+Makespan: 780
+
+Tempo de execução: 213.931 segundos 
+
+
+Melhor geração: 921
+
+Solução inicial: 23889
+Makespan ao final da 1ª geração: 20047
+
+
+Buscas Locais
+IBS
+Tempo médio: 0.00144279
+Número melhorias: 5322
+Melhora média: 25.8506
+Execuções: 9507
+EFB
+Tempo médio: 0.00207533
+Número melhorias: 3140
+Melhora média: 30.9379
+Execuções: 9458
+ONB
+Tempo médio: 0.0116019
+Número melhorias: 9156
+Melhora média: 212.672
+Execuções: 9431
+
+Melhor solução
+Máquina 1: 27 37 14 0 32 42 31 2 58 43 57 56 
+Trocas: 99
+25 8 7 8 8 9 9 10 10 10 10 10 
+Tempo de processamento: 351
+Máquina 2: 25 51 54 15 3 34 48 59 35 49 40 53 13 
+Trocas: 105
+30 5 6 7 8 10 7 10 13 12 7 11 9 
+Tempo de processamento: 477
+Máquina 3: 1 10 22 44 7 19 4 55 24 38 36 17 50 5 29 
+Trocas: 122
+35 8 6 5 8 6 11 8 6 11 8 8 11 13 13 
+Tempo de processamento: 558
+Máquina 4: 41 47 46 8 21 26 45 23 6 18 16 52 20 9 39 28 12 33 11 30 
+Trocas: 166
+40 8 7 6 5 5 8 10 8 9 10 10 8 11 8 11 11 10 11 10 
+Tempo de processamento: 780
+Total de gerações: 1000
+Total de trocas: 492
+Total Flow Time 15732
+Soma do completion time 2166
