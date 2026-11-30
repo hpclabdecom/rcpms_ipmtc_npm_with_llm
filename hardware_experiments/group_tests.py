@@ -3,8 +3,8 @@
 
 SSP-NPM-II: S* of PX-EO against Table 6 of Soares and Carvalho (2024), which publishes the mean of the per-instance
 best values as integers (results/published_groups/brkga_npm.csv); our group values are rounded to integers before
-the comparison, and the study publishes no mean over runs.
-
+the comparison, and the study publishes no mean over runs. The sign-flip test enumerates all assignments for the six
+SSP-NPM-II groups.
 
 The PT study (Almeida et al., 2025; Tables 5 and 8) publishes, for every group (m, n, l), the mean of the per-instance
 best values S*, the mean of all runs mu and the mean time per run, for PT and for BRKGA. Those values, copied in
@@ -15,8 +15,8 @@ For every solver and statistic (S*, mu) it reports: the group values; the relati
 group, compared at the two decimals of the publication; its mean over groups with a percentile bootstrap 95 % interval
 (10,000 resamples of groups); the counts of groups lower / equal / higher; the Wilcoxon signed-rank test on the relative
 differences (Pratt zeros, normal approximation), the exact sign test and a sign-flip permutation test (20,000) of the
-mean; and the same counts against BRKGA. Our group values come from the campaign JSONs, cached per solver in
-results/published_groups/ours_<problem>_<solver>.csv.
+mean for RCPMS-II and IPMTC-II; and the same counts against BRKGA. Our group values come from the campaign JSONs,
+cached per solver in results/published_groups/ours_<problem>_<solver>.csv.
 
     python hardware_experiments/group_tests.py                # all solvers (builds the caches on the first call)
     python hardware_experiments/group_tests.py --only BS-EO   # one solver
@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import argparse, csv, re, statistics, sys
 from collections import defaultdict
+from fractions import Fraction
+from itertools import product
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -83,6 +85,17 @@ def counts(a, b):
     return (a < b, a == b, a > b)
 
 
+def exact_sign_flip_pvalue(differences):
+    """Two-sided test on the mean relative difference for a small set of pairs."""
+    magnitudes = [abs(difference) for difference in differences if difference]
+    observed = abs(sum(differences))
+    extreme = 0
+    for signs in product((-1, 1), repeat=len(magnitudes)):
+        signed_total = sum(sign * magnitude for sign, magnitude in zip(signs, magnitudes))
+        extreme += abs(signed_total) >= observed
+    return extreme / (2 ** len(magnitudes))
+
+
 def main(argv=None):
     """Command-line entry point: write group_values.csv, group_tests.csv and group_tests.md."""
     ap = argparse.ArgumentParser()
@@ -134,11 +147,16 @@ def main(argv=None):
             g[tuple(map(int, re.search(r"m=(\d+)_j=(\d+)_t=(\d+)", stem).groups()))].append(min(v))
         keys = sorted(brk)
         ours_g = {k: statistics.mean(g[k]) for k in keys}
-        rel = [100 * (rnd(ours_g[k], 0) - float(brk[k][col])) / float(brk[k][col]) for k in keys]
+        published_values = {k: int(brk[k][col]) for k in keys}
+        exact_rel = [
+            Fraction(100 * (int(rnd(ours_g[k], 0)) - published_values[k]), published_values[k])
+            for k in keys
+        ]
+        rel = [float(difference) for difference in exact_rel]
         lo, hi = bootstrap_ci(rel)
         p_w, _, _ = wilcoxon_signed_rank(rel)
         p_s, _, _, _ = sign_test(rel)
-        _, _, p_p = permutation_mean(rel, 20000)
+        p_p = exact_sign_flip_pvalue(exact_rel)
         c = [counts(rnd(ours_g[k], 0), float(brk[k][col])) for k in keys]
         for k in keys:
             values.append(dict(problem="npm", solver="PX-EO " + obj, m=k[0], n=k[1], l=k[2], instances=len(g[k]), runs=10 * len(g[k]),

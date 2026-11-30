@@ -25,6 +25,12 @@ Commands run from the repository root unless a folder is given. Tables and figur
 | Development, calibration and evaluation subsets | `calibration_instances/`, `evaluation_instances/` | `--check` of the scripts in those folders |
 | Prompts | `prompts/` | |
 
+## Checks from archived records
+
+**SSP-NPM-II comparisons.** Run `python hardware_experiments/group_tests.py` from the repository root. The two PX-EO rows in `results/published_groups/group_tests.csv` report the two-sided exact sign and sign-flip probabilities for the six groups. The tests use the mean of the per-instance best values rounded to the integer precision of the published benchmark. Both tests give 0.0625 for makespan (five lower values and one tie) and 0.03125 for total flow time (six lower values). RCPMS-II and IPMTC-II use 20,000 sign assignments sampled with a fixed seed.
+
+**SSP-NPM-I timing.** Match the instance number in `heuristic_16w_minipc/makespan/px-*.json` or `heuristic_16w_minipc/tft/px-*.json` to `instance` in the corresponding `full_16w_minipc/w16_3600/setI_fmax_final.jsonl` or `setI_tft_final.jsonl` under `results/npm/ssp-npm-set-i/`. Sum `wall_seconds` across the ten runs per instance, then add `seconds` from the matching exact-search record. With this combined time, 160 makespan and 144 TFT records with status `OPT` finish within 3,600 seconds. The paper gives exact-search times separately for all three objectives.
+
 ## Short runs of every solver
 
 Each command finishes in seconds to minutes on a laptop and writes into `results/smoke/`.

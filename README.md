@@ -1,6 +1,8 @@
 # rcpms_ipmtc_npm_with_llm
 
-Companion repository of the paper *Scheduling parallel machines with shared molds and tool magazines: structural properties, optimality certificates and cooperative search from LLM-assisted algorithm design* (Journal of Manufacturing Systems, submitted). It contains the solvers, the prompts given to the language models, the benchmark instances and development subsets, the third-party programs used as references, every campaign record, and the scripts that produce the tables of the paper.
+Companion repository for the manuscript *Scheduling parallel machines with shared molds and tool magazines: structural properties, optimality certificates and cooperative search from LLM-assisted algorithm design*. It contains the solvers, the prompts given to the language models, the benchmark instances and development subsets, the third-party programs used as references, the campaign records, and the scripts that produce the tables of the paper.
+
+The repository archive supplied for peer review contains the code, data, and reproduction guide. Start with [REPRODUCE.md](REPRODUCE.md) to locate the records and scripts for a result.
 
 ## Problems, methods and folders
 
