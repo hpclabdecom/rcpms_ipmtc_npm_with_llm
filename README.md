@@ -22,6 +22,7 @@ validator_PT/               the PT authors' C++ evaluators and the harness2 wrap
 calibration_instances/      development subsets (ours) and calibration subsets (PT authors'), with manifests and checks
 evaluation_instances/       evaluation samples of the hardware control (outside both calibration subsets)
 opus5x_fable5x/             our solvers: rcpms/, ipmtc/, npm/{exact solver, heuristic solver, heuristic solver treinoPT, reference}
+                            early_stop/: the same solvers with target and stagnation criteria, for new instances (not used in the paper)
 gpt5_5_rcpms/ gemini3_1_rcpms/ opus4_6_rcpms/   the three panel solvers with their irace configuration
 rcpms_panel/                common campaign driver of the RCPMS panel
 hardware_experiments/       reference methods re-run on our machines, group tests, significance tests, calibration sensitivity
@@ -49,6 +50,8 @@ cd evaluation_instances && python make_evaluation_split.py --check && cd ..
 ```
 
 Short runs of every solver are listed in `REPRODUCE.md`, together with the command behind each table of the paper.
+
+To run BS-EO, BS-EO+CEM, PR-EO v2 or PX-EO on new instances, where no budget is known in advance, `opus5x_fable5x/early_stop/` stops a run when the incumbent reaches a lower bound or a given target, or after a time without improvement, and records the stop reason and the time of the best value. These versions were not used in the paper, whose campaigns gave every run its a priori budget.
 
 ## Protocol in brief
 
