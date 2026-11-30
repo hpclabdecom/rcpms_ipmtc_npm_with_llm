@@ -19,6 +19,7 @@ mean for RCPMS-II and IPMTC-II; and the same counts against BRKGA. Our group val
 cached per solver in results/published_groups/ours_<problem>_<solver>.csv.
 
     python hardware_experiments/group_tests.py                # all solvers (builds the caches on the first call)
+    python hardware_experiments/group_tests.py --from-runs    # use raw campaign JSONs and leave the caches unchanged
     python hardware_experiments/group_tests.py --only BS-EO   # one solver
 Outputs: results/published_groups/group_values.csv, group_tests.csv, group_tests.md.
 """
@@ -46,9 +47,11 @@ def published(problem):
                 for r in csv.DictReader(fh)}
 
 
-def ours(problem, label, folders, prefix, key):
+def ours(problem, label, folders, prefix, key, *, cache_name=None, from_runs=False):
     """Collect the per-instance best and mean values of one of our solvers, with a CSV cache."""
-    cache = OUT / f"ours_{problem}_{label.replace(' ', '').replace('+', 'p')}.csv"
+    if from_runs:
+        return load_ours(folders, prefix, key)
+    cache = OUT / (cache_name or f"ours_{problem}_{label.replace(' ', '').replace('+', 'p')}.csv")
     if cache.exists():
         with cache.open(encoding="utf-8") as fh:
             return {r["stem"]: [float(x) for x in r["runs"].split()] for r in csv.DictReader(fh)}
@@ -100,6 +103,7 @@ def main(argv=None):
     """Command-line entry point: write group_values.csv, group_tests.csv and group_tests.md."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
+    ap.add_argument("--from-runs", action="store_true", help="Read campaign JSONs instead of the per-instance caches.")
     args = ap.parse_args(argv)
     values, tests = [], []
     for problem in ("rcpms", "ipmtc"):
@@ -107,7 +111,7 @@ def main(argv=None):
         for label, folders, prefix, key in OURS[(problem, "makespan")]:
             if args.only and label != args.only:
                 continue
-            g = groups(problem, ours(problem, label, folders, prefix, key))
+            g = groups(problem, ours(problem, label, folders, prefix, key, from_runs=args.from_runs))
             if set(g) != set(pub):
                 raise SystemExit(f"{problem} {label}: groups differ from the publication: {sorted(set(g) ^ set(pub))[:4]}")
             for k in sorted(pub):
@@ -140,8 +144,9 @@ def main(argv=None):
     for obj, col in (("makespan", "brkgacmax_cmax"), ("tft", "brkgatft_tft")):
         if args.only and args.only != "PX-EO":
             break
-        with (OUT / f"ours_npm_{'fmax' if obj == 'makespan' else 'tft'}_PX-EO.csv").open(encoding="utf-8") as fh:
-            runs = {r["stem"]: [float(x) for x in r["runs"].split()] for r in csv.DictReader(fh)}
+        label, folders, prefix, key = OURS[("npm", obj)][0]
+        cache_name = f"ours_npm_{'fmax' if obj == 'makespan' else 'tft'}_PX-EO.csv"
+        runs = ours("npm", label, folders, prefix, key, cache_name=cache_name, from_runs=args.from_runs)
         g = defaultdict(list)
         for stem, v in runs.items():
             g[tuple(map(int, re.search(r"m=(\d+)_j=(\d+)_t=(\d+)", stem).groups()))].append(min(v))

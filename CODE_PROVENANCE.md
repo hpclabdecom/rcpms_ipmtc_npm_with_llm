@@ -2,7 +2,7 @@
 
 Every campaign driver writes a protocol manifest (`protocol*.json` next to its results) with the SHA-256 (first 16 hex digits) of the solver and driver sources used in the campaign. The table maps each released source file to the hash recorded in the manifests.
 
-The released files carry English docstrings and comments, and their instance and result paths point into this repository, so their own hashes (last column) differ from the recorded ones. Their code is the code of the campaigns: for Python, the syntax tree without docstrings; for C, the preprocessed source without comments.
+The released files carry English docstrings and comments, and use paths within this repository for instances and results. The last column hashes the released files after converting CRLF line endings to LF. Apply that conversion before comparing a hash from a checkout or the repository archive. The middle column gives the campaign hashes as recorded in the protocol manifests.
 
 | released file | SHA-256 recorded in the campaign manifests | SHA-256 of the released file |
 |---|---|---|
