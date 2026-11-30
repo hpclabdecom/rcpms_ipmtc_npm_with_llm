@@ -1,7 +1,6 @@
-"""Lower bounds passed as targets to the solvers with stopping criteria.
+"""Lower bounds of the instances, reported with every run on a new instance.
 
-A run that reaches the lower bound of its instance holds an optimal schedule, so
-continuing the search cannot improve it.
+A run whose value equals the lower bound of its instance holds an optimal schedule.
 
 * RCPMS (makespan): L_struct = min(C0, L1) of the paper (rcpms_aggregate.structural_values).
   When an instance uses fewer molds than machines, C0 is undefined and the bound is the

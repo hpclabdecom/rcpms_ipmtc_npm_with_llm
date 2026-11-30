@@ -2,10 +2,10 @@
 
 For every benchmark instance, the bound must not exceed the best value recorded in
 results/ (for SSP-NPM-I, the optimum proved by the exact method). The script also
-counts the instances whose best value equals the bound, that is, the runs that the
-target criterion would have stopped with an optimal schedule.
+counts the instances whose best value equals the bound, that is, whose best schedule
+the bound certifies as optimal.
 
-  python opus5x_fable5x/early_stop/check_bounds.py
+  python opus5x_fable5x/new_instances/check_bounds.py
 """
 from __future__ import annotations
 
