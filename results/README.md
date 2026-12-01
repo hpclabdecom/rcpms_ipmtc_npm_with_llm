@@ -39,6 +39,7 @@ Every campaign folder holds one JSON record per (instance, run), written when th
 | `ipmtc/opus5/ablation_44w_xeon/` | ablation of the periodic repartitioning (`noresplit`, `control`), `ablation_preo_summary.csv`, `prefix_reuse.csv` | `opus5x_fable5x/ipmtc/ablation_preo.py`, `prefix_reuse_benchmark.py` |
 | `npm/ssp-npm-set-i/ablation_exact/` | ablation of the bounds and memoization of the exact method | `opus5x_fable5x/npm/exact solver/ablation_exact.py` |
 | `npm/ssp-npm-set-ii/ablation_modes/` | ablation of the PX-EO procedure selection | `opus5x_fable5x/npm/heuristic solver/ablation_modes.py` |
+| `npm/ssp-npm-set-ii/ablation_size_guard/` | out-of-sample test of the TFT size threshold of the PX-EO selector (24 evaluation instances, arms `JT_MIN` 6000 and 0) | `opus5x_fable5x/npm/heuristic solver/ablation_size_guard.py` |
 | `rcpms/fable5/full_16w_minipc/constant_selection{,_pt}`, `ipmtc/opus5/full_44w_xeon/constant_selection{,_pt}` | one-factor screens of the design constants on our development subsets and on the PT authors' calibration subsets | `hardware_experiments/calibration_sensitivity/select_constants.py` |
 | `npm/ssp-npm-set-ii/sensitivity/` | PX-EO with its quantities re-read on the PT authors' subset, and a re-run of the published configuration | `opus5x_fable5x/npm/heuristic solver treinoPT/treinoPT_avalia.py` |
 

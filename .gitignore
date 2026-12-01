@@ -8,6 +8,11 @@ __pycache__/
 *.dylib
 *.exe
 *.build.json
+*.pdb
+*.lib
+*.exp
+*.ilk
+*.obj
 validator_PT/harness2
 hardware_experiments/pt_reference/bin/
 
