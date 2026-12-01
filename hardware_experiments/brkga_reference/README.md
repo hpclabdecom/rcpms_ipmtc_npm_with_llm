@@ -11,7 +11,7 @@
 | verification | the schedule printed by the program is re-evaluated with `fable_eval.py`; the recorded value is the re-evaluated one |
 | output | `results/npm/brkga/evaluation_instances_minipc/`: one log per run and the protocol (compiler, flags, source and binary hashes) |
 
-The campaign ran on the mini-PC under Linux (Ubuntu 24.04 under WSL2, g++ 13.3), the system for which the authors wrote the programs; the TFT program built for Windows returned infeasible schedules on dense SSP-NPM-II instances. The script refuses to start on Windows.
+The campaign ran on the mini-PC under Linux (WSL2, g++ 15.2.0 as recorded in the campaign manifest), the system for which the authors wrote the programs; the TFT program built for Windows returned infeasible schedules on dense SSP-NPM-II instances. The script refuses to start on Windows.
 
 ```bash
 python3 hardware_experiments/brkga_reference/run_brkga.py --plan

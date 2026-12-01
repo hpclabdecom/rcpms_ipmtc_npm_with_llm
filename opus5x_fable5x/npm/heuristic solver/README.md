@@ -31,6 +31,7 @@ All procedures run 16 cooperating workers that share an incumbent, and every ret
 | `gera_tabela_setII.py` | aggregation of the SSP-NPM-II campaign, re-evaluation of every run, union-bound equality |
 | `campanha_brkga_minipc.py`, `CAMPANHA_BRKGA_MINIPC.bat` | PX-EO on SSP-NPM-I with the published BRKGA+VND group times as allowances |
 | `ablation_modes.py` | ablation of the procedure selection on the 48 development instances |
+| `ablation_size_guard.py`, `ABLATION_SIZE_GUARD_MINIPC.bat` | size guard of the TFT selector (`JT_MIN` 6000 against 0) on the 24 evaluation instances with n·l < 6000 |
 
 The detector thresholds and `ALPHA0` were read from our 48-instance development subset (`calibration_instances/npm/ssp-npm-set-ii/ours`); the other constants are design values. The same constants serve both objectives and both instance sets.
 
@@ -57,6 +58,11 @@ python campanha_brkga_minipc.py --report
 # ablation of the procedure selection
 python ablation_modes.py --preflight --obj both --runs 3
 python ablation_modes.py --relatorio --obj both --runs 3
+
+# size guard of the TFT selector, out of sample (mini-PC, 144 runs, about 3 h 23 min)
+python ablation_size_guard.py --preflight
+python ablation_size_guard.py --run
+python ablation_size_guard.py --report
 ```
 
 Protocol: one instance at a time with 16 workers; allowance of a run = fixed allowance of its group (last column of `campanha_setII.GRUPO_FMAX` and `GRUPO_TFT`); seed of run u = 20260910 mod 100000 + u. Output: one JSON per (instance, run) with the schedule, its value and its re-evaluated objectives, plus `protocol_px-eo6.json`, in `results/npm/ssp-npm-set-ii/full_16w_minipc/{makespan,tft}`. `--set I` runs the engine on SSP-NPM-I; `--select amostra` restricts a run to the development subset.

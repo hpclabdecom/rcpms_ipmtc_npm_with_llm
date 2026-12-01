@@ -33,6 +33,24 @@ Commands run from the repository root unless a folder is given. Tables and figur
 
 **SSP-NPM-I timing.** Match the instance number in `heuristic_16w_minipc/makespan/px-*.json` or `heuristic_16w_minipc/tft/px-*.json` to `instance` in the corresponding `full_16w_minipc/w16_3600/setI_fmax_final.jsonl` or `setI_tft_final.jsonl` under `results/npm/ssp-npm-set-i/`. Sum `wall_seconds` across the ten runs per instance, then add `seconds` from the matching exact-search record. With this combined time, 160 makespan and 144 TFT records with status `OPT` finish within 3,600 seconds. The paper gives exact-search times separately for all three objectives.
 
+## Auditing the optimality records
+
+For RCPMS-II, the instance reader and `mould_workloads` in `opus5x_fable5x/rcpms/rcpms_aggregate.py` reconstruct the workload for each active mold. The same file evaluates the exact partition cost for the unfragmented regime and the lower bound for the fragmented regime. `structural_certificates.py` pairs these bounds and the simple workload-and-setup bound with the archived best makespan. The CSV reports its source instance by name. The campaign JSONs store the corresponding schedules, and `rcpms_core.evaluate` re-evaluates them.
+
+For SSP-NPM, the following paths are relative to `opus5x_fable5x/npm/exact solver/`.
+
+| Scope | Bound or rule | Implementation |
+|---|---|---|
+| Assignment, makespan and TS | The processing workload bounds makespan. The union and spanning-tree bounds give lower bounds on insertions, and an assigned set remains contained in all its completions. | `particao_exata.py`, `lb_machine` and `bound`. |
+| Assignment, TFT | A minimum-cost assignment to weighted job positions bounds the processing contribution. The minimum-union and Abel bounds cover the insertion contribution. | `exato16.py`, `bound` and its minimum-union and assignment helpers. |
+| Machine, TS and makespan | Locatelli et al.'s insertion bounds, the remaining-insertions spanning-tree bound, and lexicographic dominance on adjacent jobs when no tool insertion occurs. Makespan uses the insertion optimum plus the fixed processing workload. | `npmx.c`, `extra_insertions_lb`, `mst_bound` and `ssp_rec`. |
+| Machine, TFT | KTNS gives the insertion counts for a fixed prefix. Shortest-processing-time order bounds the remaining processing contribution. Remaining insertions are charged at the least costly available completion weights. | `npmx.c`, `tft_rec`. |
+| Global proof status | The driver enumerates the eligible prefixes at the chosen depth and aggregates the timeout and unproved-leaf flags from every returned subtree. `OPT` requires completion of the search and a feasible matching incumbent. | `exato16.py`, prefix enumeration and final status. `campanha_exata_calmels2022a.py` handles the additional 140 instances. |
+
+Each exact record stores the prefix depth, number of subtrees generated, nodes, runtime, and proof status. These are aggregate records. For the open TFT cases, `setI_ub_tft_abertas.json` contains feasible incumbents. In the 140-instance makespan set, `exact_fmax.jsonl` retains the corresponding `ub_sequence` values. The search timers and the combined recorded initialization and search times use the scopes described in Supplement K.
+
+The Overleaf source package builds with XeLaTeX. Select `main.tex`, `supplementary.tex`, or `title_page.tex` as the main document to compile each target.
+
 ## Short runs of every solver
 
 Each command finishes in seconds to minutes on a laptop and writes into `results/smoke/`.
