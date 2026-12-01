@@ -1,0 +1,4 @@
+set,instances,runs,mean_diff_pct_B_vs_A,bootstrap95_low,bootstrap95_high,runs_B_better,runs_equal,runs_B_worse,instances_B_better,instances_equal,instances_B_worse,sign_test_p_instances,mean_wall_A,mean_wall_B
+all,24,72,-0.076,-0.224,0.059,20,33,19,13,2,9,0.5235,86.08,84.94
+mode changed,12,36,-0.16,-0.417,0.077,11,17,8,7,2,3,0.3438,86.11,83.81
+mode unchanged,12,36,0.008,-0.103,0.131,9,16,11,6,0,6,1.0,86.05,86.08
