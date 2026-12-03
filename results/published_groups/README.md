@@ -2,8 +2,9 @@
 
 The PT study (Almeida et al., 2025) publishes, for each group (m, n, l) of RCPMS-II (Table 8) and IPMTC-II (Table 5),
 S* (mean of the per-instance best values), mu (mean of all runs) and the mean time per run, for PT and BRKGA. The
-comparisons of the paper with PT use these published values only, with the group as the unit of analysis; nothing is
-read from the authors' run logs.
+group comparisons of the paper with PT use these published values, with the group as the unit of analysis; nothing in
+this folder is read from the authors' run logs. The additional comparison by instance with the archived runs is in
+`results/archived_by_instance`.
 
 | file | content |
 |---|---|

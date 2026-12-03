@@ -1,0 +1,6 @@
+solver,problem,objective,instances,observed_pp,redraw_mean_pp,redraw_q025_pp,redraw_q975_pp,redraws,p_two_sided
+BS-EO,rcpms,makespan,178,0.019871,0.001577,-0.102564,0.066923,10000,0.709729
+BS-EO+CEM,rcpms,makespan,178,0.030295,-0.003425,-0.107752,0.056739,10000,0.468553
+PR-EO v2,ipmtc,makespan,1430,0.156535,0.003178,-0.254914,0.249595,10000,0.232177
+PX-EO,npm,makespan,480,-0.124735,-0.000409,-0.359529,0.362226,10000,0.510949
+PX-EO,npm,tft,480,-0.144369,-0.001752,-0.376042,0.373960,10000,0.464754

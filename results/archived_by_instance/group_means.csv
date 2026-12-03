@@ -1,0 +1,6 @@
+solver,problem,objective,groups,mean_diff_all_pct,mean_diff_outside_pct,largest_group_shift_down_pp,largest_group_shift_up_pp,lower_all,lower_outside
+BS-EO,rcpms,makespan,36,-0.049678,-0.048574,-0.018049,0.030222,11,10
+BS-EO+CEM,rcpms,makespan,36,-0.052295,-0.051876,-0.018049,0.021664,11,10
+PR-EO v2,ipmtc,makespan,24,-1.912364,-1.921149,-0.311819,0.134101,24,24
+PX-EO,npm,makespan,6,-1.827627,-1.790952,-0.019510,0.217844,6,6
+PX-EO,npm,tft,6,-4.792127,-4.774629,-0.019126,0.045521,6,6

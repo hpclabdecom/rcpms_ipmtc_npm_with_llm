@@ -4,6 +4,8 @@
 |---|---|
 | `group_tests.py` | comparison with the values published by the reference studies, by group: our S* and mu rounded to the published precision, mean relative difference with a bootstrap interval over groups, Wilcoxon, sign and sign-flip permutation tests; output in `results/published_groups/` |
 | `significance_tests.py` | instance-level tests between two of our solvers (BS-EO+CEM against BS-EO); output in `results/significance/ours/` |
+| `archived_by_instance.py` | comparison with the archived reference runs by instance, inside and outside our development subsets: paired differences, group values without the development instances, the inside-minus-outside contrast against 10,000 redraws of the subsets, and the RCPMS-II certificates obtained with the archived PT schedules; output in `results/archived_by_instance/` |
+| `archived_pt_schedules.py` | decodes the machine sequences of the 1,798 RCPMS-II logs archived with the PT study, checks job coverage and recomputes every makespan; output in `results/archived_by_instance/` |
 | `pt_reference/` | the PT of the reference study re-run on our machines over the evaluation samples (RCPMS-II on the mini-PC, IPMTC-II on the Xeon) |
 | `brkga_reference/` | the BRKGA+VND of the reference study re-run on the mini-PC over the SSP-NPM evaluation samples |
 | `run_pt_campaign.py`, `smoke_pt_campaign.py` | the PT control of a machine as one resumable command, and its pre-flight check |
@@ -26,4 +28,14 @@ python hardware_experiments/hardware_control.py             # results/hardware_c
 ```bash
 python hardware_experiments/group_tests.py                  # results/published_groups/group_values.csv, group_tests.csv, group_tests.md
 python hardware_experiments/significance_tests.py           # results/significance/ours/
+```
+
+## Instance-level comparison with the archived reference runs
+
+The published tables give group values. The run records released by the reference studies allow a comparison by instance, which separates our development subsets from the rest of each benchmark.
+
+```bash
+python hardware_experiments/archived_by_instance.py          # results/archived_by_instance/
+python hardware_experiments/archived_by_instance.py --check  # recomputes and compares with the stored files
+python hardware_experiments/archived_pt_schedules.py --check # re-evaluates the archived PT schedules of RCPMS-II
 ```

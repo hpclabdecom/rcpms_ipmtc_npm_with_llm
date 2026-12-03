@@ -23,8 +23,43 @@ Commands run from the repository root unless a folder is given. Tables and figur
 | Out-of-sample test of the TFT size threshold of PX-EO | `results/npm/ssp-npm-set-ii/ablation_size_guard/` | `cd "opus5x_fable5x/npm/heuristic solver" && python ablation_size_guard.py --report` |
 | Hardware control (PT and BRKGA+VND on our machines) | `results/{rcpms,ipmtc}/pt/`, `results/npm/brkga/`, `results/pt_runs.csv` | `python hardware_experiments/hardware_control.py` |
 | Configuration on the PT authors' calibration subsets | `results/*/.../constant_selection_pt`, `results/npm/ssp-npm-set-ii/sensitivity/` | `python hardware_experiments/calibration_sensitivity/select_constants.py --report`; `cd "opus5x_fable5x/npm/heuristic solver treinoPT" && python treinoPT_calibra.py --compara` |
+| Comparison with the archived reference runs by instance, inside and outside development; RCPMS-II certificates with the archived PT schedules (54 and 70 of 180) | `results/archived_by_instance/` | `python hardware_experiments/archived_by_instance.py --check` |
+| Re-evaluation of the 1,798 archived PT schedules of RCPMS-II | `results/archived_by_instance/rcpms_pt_schedules.csv` | `python hardware_experiments/archived_pt_schedules.py --check` |
+| Denominators of the PX-EO selection ratios (640 makespan, 240 TFT) | `results/npm/detector_denominators.csv` | `cd "opus5x_fable5x/npm/heuristic solver" && python detector_denominators.py --check` (about ten minutes) |
 | Development, calibration and evaluation subsets | `calibration_instances/`, `evaluation_instances/` | `--check` of the scripts in those folders |
 | Prompts | `prompts/` | |
+
+## Entry points: from an input file to a reported status
+
+Each run record stores its schedule next to its value, so a reported number can be followed back to the instance file.
+
+| benchmark | record of run `r` of an instance | fields |
+|---|---|---|
+| RCPMS-II | `results/rcpms/fable5/full_16w_minipc/rcpms_10runs/bseo_<instance>_r<r>.json` (`rcpms_10runs_cem/` for BS-EO+CEM) | `permutation`, `cut_start`, `cut_end`, `makespan`, `verified_makespan` |
+| IPMTC-II | `results/ipmtc/opus5/full_44w_xeon/ipmtc_10runs/<instance>_r<r>.json` (`ipmtc_10runs_200jobs/` for 200 jobs), indexed in `runs_index.csv` | `machine_schedules`, `makespan`, `verified_makespan` (the value returned by the PT authors' validator) |
+| SSP-NPM-II | `results/npm/ssp-npm-set-ii/full_16w_minipc/{makespan,tft}/px-eo6_<instance>_r<r>.json` | `sequence`, `value`, `mode`, `seed` |
+| SSP-NPM-I, exact | one line per instance in `results/npm/ssp-npm-set-i/full_16w_minipc/w16_3600/setI_{fmax,tft,ts}_final.jsonl` | `ub` and its source, `depth`, `subtrees`, `nodes`, `seconds`, `status` (`OPT` or `TIMEOUT`), `best`, `sequence` |
+
+**An RCPMS-II certificate (instance 1).** The row `RCPMS_Instance_1_m=3_n=50_t=4` of `results/rcpms/fable5/full_16w_minipc/structural_certificates_180.csv` gives C0 = L1 = L_struct = L_base = 530. Two independent schedules attain it: the archived PT log `calmels_pt_brkga_git/PT-FMS/RCPMS/result/exec_1/PT_RCPMS_Instance_1_m=3_n=50_t=4.txt` (re-evaluated in `results/archived_by_instance/rcpms_pt_schedules.csv`) and the campaign record `bseo_RCPMS_Instance_1_m=3_n=50_t=4_r1.json`.
+
+```bash
+cd opus5x_fable5x/rcpms && python structural_certificates.py && cd ../..    # bounds of the 180 instances, under a second
+python hardware_experiments/archived_pt_schedules.py --check              # the 1,798 archived PT schedules, seconds
+```
+
+**A closed exact search (SSP-NPM-I, TFT, instance 1).** The campaign record starts from the upper bound 134 of `reference/setI_ub_tft_heur.json`, enumerates 512 prefixes at depth 9 with 16 processes and ends with status `OPT` and value 134. The command below repeats it with two processes (64 prefixes at depth 6) in about two seconds and writes into `results/smoke/`.
+
+```bash
+cd "opus5x_fable5x/npm/exact solver"
+python exato16.py --obj tft --ids 1 --time 60 --workers 2 --kernel-time 2 --ub-file reference/setI_ub_tft_heur.json --tag smoke_closed
+```
+
+**An interrupted exact search (SSP-NPM-I, TFT, instance 141).** The campaign record starts from the feasible value 416, enumerates 729 prefixes at depth 6 and reaches the 3,600-second limit with status `TIMEOUT`; the value stays a feasible upper bound, and its sequences are in `setI_ub_tft_abertas.json`. With a 20-second limit the same driver returns `TIMEOUT` and 416 in under a minute.
+
+```bash
+python exato16.py --obj tft --ids 141 --time 20 --workers 2 --kernel-time 2 --ub-file reference/setI_ub_tft_heur.json --tag smoke_open
+cd ../../..
+```
 
 ## Checks from archived records
 

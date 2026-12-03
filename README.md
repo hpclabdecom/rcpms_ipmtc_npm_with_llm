@@ -18,6 +18,7 @@ The repository archive supplied for peer review contains the code, data, and rep
 
 ```
 prompts/                    prompts given to the models (Portuguese originals and English translations)
+provenance/                 dated development records: the technical review of 6 August 2026 and its response
 papers_thesis/              list of the papers and thesis given to the models
 calmels_pt_brkga_git/       third-party code and instances: PT (Almeida et al.), Calmels' SSP-NPM, BRKGA+VND (Soares and Carvalho)
 validator_PT/               the PT authors' C++ evaluators and the harness2 wrapper that re-evaluates any schedule
@@ -62,7 +63,7 @@ To run BS-EO, BS-EO+CEM, PR-EO v2 or PX-EO on instances outside the benchmarks, 
 * Development subsets: 10 % of each benchmark (18 RCPMS-II, 144 IPMTC-II, 48 SSP-NPM-II instances); development instances remain in the evaluations.
 * Every returned schedule is re-evaluated by an independent evaluator (the PT authors' evaluators for RCPMS and IPMTC, a pure-Python KTNS evaluator for SSP-NPM) before it is recorded.
 * RCPMS and SSP-NPM ran on a mini-PC (AMD Ryzen 7 5700, 16 threads, 16 workers); IPMTC on a Xeon E5-2696 v4 (44 threads, 44 workers).
-* Comparisons with the reference studies use the values published in their papers, by group (`results/published_groups`).
+* Comparisons with the reference studies use the values published in their papers, by group (`results/published_groups`). An additional comparison by instance uses the run records released by those studies and separates our development subsets from the rest of each benchmark (`results/archived_by_instance`).
 
 ## Licences
 

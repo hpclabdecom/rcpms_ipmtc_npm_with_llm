@@ -1,0 +1,26 @@
+solver,problem,objective,subset,instances,best_pct,mean_pct,lower,equal,higher
+BS-EO,rcpms,makespan,all complete,178,-0.048310,-0.236218,21,156,1
+BS-EO,rcpms,makespan,development,18,-0.030448,-0.081395,3,15,0
+BS-EO,rcpms,makespan,outside development,160,-0.050319,-0.253635,18,141,1
+BS-EO,rcpms,makespan,outside development and PT calibration,144,-0.048383,-0.212687,16,128,0
+BS-EO,rcpms,makespan,all available,180,-0.049661,-0.250953,22,157,1
+BS-EO+CEM,rcpms,makespan,all complete,178,-0.051002,-0.243423,23,155,0
+BS-EO+CEM,rcpms,makespan,development,18,-0.023771,-0.076732,3,15,0
+BS-EO+CEM,rcpms,makespan,outside development,160,-0.054065,-0.262176,20,140,0
+BS-EO+CEM,rcpms,makespan,outside development and PT calibration,144,-0.051064,-0.222029,18,126,0
+BS-EO+CEM,rcpms,makespan,all available,180,-0.052322,-0.258832,24,156,0
+PR-EO v2,ipmtc,makespan,all complete,1430,-1.795051,-2.440436,1326,11,93
+PR-EO v2,ipmtc,makespan,development,143,-1.654169,-2.310140,131,1,11
+PR-EO v2,ipmtc,makespan,outside development,1287,-1.810704,-2.454913,1195,10,82
+PR-EO v2,ipmtc,makespan,outside development and PT calibration,1158,-1.823722,-2.471427,1077,10,71
+PR-EO v2,ipmtc,makespan,all available,1440,-1.798453,-2.441969,1336,11,93
+PX-EO,npm,makespan,all complete,480,-2.967746,-3.527552,263,216,1
+PX-EO,npm,makespan,development,48,-3.080008,-3.606513,26,22,0
+PX-EO,npm,makespan,outside development,432,-2.955273,-3.518779,237,194,1
+PX-EO,npm,makespan,outside development and PT calibration,390,-2.889613,-3.458567,216,173,1
+PX-EO,npm,makespan,all available,480,-2.967746,-3.527552,263,216,1
+PX-EO,npm,tft,all complete,480,-3.796199,-5.741487,467,13,0
+PX-EO,npm,tft,development,48,-3.926132,-5.882764,47,1,0
+PX-EO,npm,tft,outside development,432,-3.781763,-5.725789,420,12,0
+PX-EO,npm,tft,outside development and PT calibration,390,-3.760436,-5.681170,381,9,0
+PX-EO,npm,tft,all available,480,-3.796199,-5.741487,467,13,0

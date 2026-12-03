@@ -24,6 +24,8 @@ Every campaign folder holds one JSON record per (instance, run), written when th
 |---|---|---|
 | `published_groups/` | published group values of the PT and BRKGA+VND studies, our group values, and the group-level tests | `hardware_experiments/group_tests.py` |
 | `significance/ours/` | instance-level tests of BS-EO+CEM against BS-EO | `hardware_experiments/significance_tests.py` |
+| `archived_by_instance/` | comparison with the archived PT and BRKGA+VND runs by instance, inside and outside our development subsets, the redraws of the subsets, and the re-evaluation of the archived PT schedules of RCPMS-II | `hardware_experiments/archived_by_instance.py`, `hardware_experiments/archived_pt_schedules.py` |
+| `npm/detector_denominators.csv` | the construction ratios that select the PX-EO procedure, with numerators and denominators, on SSP-NPM-I and SSP-NPM-II | `opus5x_fable5x/npm/heuristic solver/detector_denominators.py` |
 
 ## Controls, ablations and sensitivity
 

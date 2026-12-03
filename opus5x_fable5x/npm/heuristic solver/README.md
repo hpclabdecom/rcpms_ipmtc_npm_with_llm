@@ -25,6 +25,7 @@ All procedures run 16 cooperating workers that share an incumbent, and every ret
 | `pxeo4.py` | TFT detector and prefix-guided search (`FRAC_SURR` 0.85, `RAJADA` 6, `TOL` 1.01, `N_REFINO` 300) |
 | `pxeo6.py` | campaign engine: explicit-order relaxed state and dispatch to the selected procedure |
 | `npmx.c`, `npmx.py`, `fable_eval.py`, `paths.py` | kernel, independent evaluator and paths (identical to `../exact solver`) |
+| `detector_denominators.py` | numerator, denominator and value of the two construction ratios that select the procedure, for the 160 + 480 makespan cases and the 240 TFT cases with n l at least 6000; all 880 denominators are positive (`results/npm/detector_denominators.csv`) |
 | `campaign_common.py` | atomic JSON records, resumption, protocol manifests |
 | `campanha_setII.py` | SSP-NPM-II group data and the fixed group allowances |
 | `campanha_final.py` | campaign driver |
