@@ -1,0 +1,4 @@
+objective,arm,runs,proved,closed_by_both,node_ratio_median,node_ratio_max,timed_pairs,time_ratio_median,time_ratio_max,capped_runs,capped_nodes_median
+tft,full,2,1,1,1.0,1.0,1,1.0,1.0,1,99143680
+tft,no-memo,2,0,0,,,0,,,2,16246784
+tft,weak-bound,2,0,0,,,0,,,2,70046720

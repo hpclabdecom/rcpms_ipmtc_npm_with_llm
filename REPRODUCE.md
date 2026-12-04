@@ -16,12 +16,13 @@ Commands run from the repository root unless a folder is given. Tables and figur
 | SSP-NPM-I initial upper bounds | `results/npm/ssp-npm-set-i/heuristic_16w_minipc/` | `cd "opus5x_fable5x/npm/exact solver" && python gera_ub_setI.py --obj fmax` (and `--obj tft`) |
 | SSP-NPM-I with the BRKGA+VND times | `results/npm/ssp-npm-set-i/brkga_time_16w_minipc/` | `cd "opus5x_fable5x/npm/heuristic solver" && python campanha_brkga_minipc.py --report` |
 | Calmels (2022a), 140 instances (137 proved) | `results/npm/calmels2022a/full_16w_minipc/w16_3600/` | `cd "opus5x_fable5x/npm/exact solver" && python campanha_exata_calmels2022a.py --report` |
-| Ablation of the exact search | `results/npm/ssp-npm-set-i/ablation_exact/` | `cd "opus5x_fable5x/npm/exact solver" && python ablation_exact.py` (see its README) |
+| Ablation of the exact search | `results/npm/ssp-npm-set-i/ablation_exact/` | `cd "opus5x_fable5x/npm/exact solver" && python ablation_exact.py --report` (summary of the stored runs; see "Ablation of the exact search" below) |
 | SSP-NPM-II comparison with BRKGA+VND (group values, tests) | `results/npm/ssp-npm-set-ii/full_16w_minipc/` | `python hardware_experiments/group_tests.py`; `cd "opus5x_fable5x/npm/heuristic solver" && python gera_tabela_setII.py --obj fmax --json` |
 | Equality with the union bound in the best schedules | the Set-I and Set-II records | `cd "opus5x_fable5x/npm/exact solver" && python mede_invariancia.py --fonte exato` (`--fonte setII` for SSP-NPM-II) |
 | Ablation of the PX-EO procedure selection | `results/npm/ssp-npm-set-ii/ablation_modes/` | `cd "opus5x_fable5x/npm/heuristic solver" && python ablation_modes.py --relatorio --obj both --runs 3` |
 | Out-of-sample test of the TFT size threshold of PX-EO | `results/npm/ssp-npm-set-ii/ablation_size_guard/` | `cd "opus5x_fable5x/npm/heuristic solver" && python ablation_size_guard.py --report` |
-| Hardware control (PT and BRKGA+VND on our machines) | `results/{rcpms,ipmtc}/pt/`, `results/npm/brkga/`, `results/pt_runs.csv` | `python hardware_experiments/hardware_control.py` |
+| Hardware control (PT and BRKGA+VND on our machines), with the runs per side of each row | `results/{rcpms,ipmtc}/pt/`, `results/npm/brkga/`, `results/pt_runs.csv` | `python hardware_experiments/hardware_control.py` |
+| Variation across runs, ours and archived references | `results/archived_by_instance/run_variation.csv` | `python hardware_experiments/archived_by_instance.py --check` |
 | Configuration on the PT authors' calibration subsets | `results/*/.../constant_selection_pt`, `results/npm/ssp-npm-set-ii/sensitivity/` | `python hardware_experiments/calibration_sensitivity/select_constants.py --report`; `cd "opus5x_fable5x/npm/heuristic solver treinoPT" && python treinoPT_calibra.py --compara` |
 | Comparison with the archived reference runs by instance, inside and outside development; RCPMS-II certificates with the archived PT schedules (54 and 70 of 180) | `results/archived_by_instance/` | `python hardware_experiments/archived_by_instance.py --check` |
 | Re-evaluation of the 1,798 archived PT schedules of RCPMS-II | `results/archived_by_instance/rcpms_pt_schedules.csv` | `python hardware_experiments/archived_pt_schedules.py --check` |
@@ -61,6 +62,21 @@ python exato16.py --obj tft --ids 141 --time 20 --workers 2 --kernel-time 2 --ub
 cd ../../..
 ```
 
+## Ablation of the exact search
+
+`ablation_exact.py` keeps one result file per configuration (time limit and kernel time). The stored files are `ablation_exact.csv` (300 seconds per run, 16 instances, three objectives) and `ablation_exact_3600.csv` (3,600 seconds, TFT instances 101 and 102).
+
+```bash
+cd "opus5x_fable5x/npm/exact solver"
+python ablation_exact.py --report          # summarize the stored 300-second file; runs nothing; writes ablation_exact_summary.csv
+python ablation_exact.py --obj fmax,ts --arms full,no-memo,no-bound --time 300        # the stored configuration: runs only the
+python ablation_exact.py --obj tft --arms full,no-memo,weak-bound,no-bound --time 300 # (instance, objective, arm) triples missing from the file
+python ablation_exact.py --out ../../../results/smoke/ablation_new.csv --time 60 --ids 1,2 --obj tft   # a fresh configuration, in a new file
+cd ../../..
+```
+
+A call whose `--time` differs from the time limit stored in the file stops with a message instead of reusing the stored rows. The summary gives, per objective and arm: the runs proved within the limit; the pairs closed by the arm and by the full arm, with the median and maximum node ratio over those pairs; the time ratio over the pairs whose full-arm time is at least 0.01 s, the resolution of the stored times; and the runs stopped at the limit, with the median number of nodes visited by then.
+
 ## Checks from archived records
 
 **Rebuild group comparisons from the run records.** Run `python hardware_experiments/group_tests.py --from-runs` to regenerate `group_values.csv`, `group_tests.csv`, and `group_tests.md` from the campaign JSONs and the published reference tables. This option leaves the per-instance caches unchanged.
@@ -85,7 +101,7 @@ For SSP-NPM, the following paths are relative to `opus5x_fable5x/npm/exact solve
 
 Each exact record stores the prefix depth, number of subtrees generated, nodes, runtime, and proof status. These are aggregate records. For the open TFT cases, `setI_ub_tft_abertas.json` contains feasible incumbents. In the 140-instance makespan set, `exact_fmax.jsonl` retains the corresponding `ub_sequence` values. The search timers and the combined recorded initialization and search times use the scopes described in Supplement K.
 
-The Overleaf source package builds with XeLaTeX. Select `main.tex`, `supplementary.tex`, or `title_page.tex` as the main document to compile each target.
+The paper source builds with XeLaTeX: select `main.tex` or `supplementary.tex` as the main document. The title page with the author information (`title_page.tex`) is uploaded to the journal as a separate file and is not part of the review package. Each version of the manuscript names, in its data availability statement, the commit of this repository it was checked against.
 
 ## Short runs of every solver
 

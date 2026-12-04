@@ -1,0 +1,11 @@
+objective,arm,runs,proved,closed_by_both,node_ratio_median,node_ratio_max,timed_pairs,time_ratio_median,time_ratio_max,capped_runs,capped_nodes_median
+fmax,full,16,16,16,1.0,1.0,13,1.0,1.0,0,
+fmax,no-memo,16,16,16,1.0,1.0,13,0.97,1.1,0,
+fmax,no-bound,16,9,9,13.88,3525.0,6,559.56,3612.3,7,4096
+tft,full,16,12,12,1.0,1.0,12,1.0,1.0,4,4545536
+tft,no-memo,16,12,12,1.0,1.0,12,1.05,3.0,4,787456
+tft,weak-bound,16,12,12,2.24,7.3,12,2.07,8.3,4,4193792
+tft,no-bound,16,4,4,3.18,4.8,4,8.71,15.0,12,32768
+ts,full,16,16,16,1.0,1.0,12,1.0,1.0,0,
+ts,no-memo,16,15,15,1.0,1.0,11,1.02,1.5,1,21504
+ts,no-bound,16,9,9,58.31,38921.1,5,86.56,21584.0,7,4096

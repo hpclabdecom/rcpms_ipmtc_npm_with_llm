@@ -13,6 +13,7 @@ instance name and separate our development subsets from the rest of each benchma
 | `group_means.csv` | per solver: mean of the group differences with and without the development instances, the largest group shifts in both directions, and the groups in which our S* is lower |
 | `development_redraws.csv` | per solver: mean paired difference inside development minus the mean outside it (percentage points), the mean and the 2.5 % and 97.5 % quantiles of the same contrast over 10,000 redraws of the development subset, and the two-sided randomization probability |
 | `printed_vs_archived.csv` | per benchmark group: the reference S* printed in the published tables and the mean of the archived per-instance best values rounded half up to the printed precision; they agree in 36 of 36 RCPMS-II groups, 21 of 24 IPMTC-II groups, six of six SSP-NPM-II groups for makespan and five of six for TFT |
+| `run_variation.csv` | variation across the ten runs of each instance for our solvers (all instances, and the instances with ten archived reference runs) and for the archived PT and BRKGA+VND runs: mean coefficient of variation (sample standard deviation over the instance mean), mean-to-best and worst-to-best differences, instances with a constant value, the mean standard deviation and its ratio to the mean value (the statistic printed in the BRKGA+VND article: 2.67, 0.35 % for makespan and 272.47, 1.14 % for TFT; the workbook gives 2.68, 0.36 % and 272.47, 1.14 %) |
 | `rcpms_certificates.csv` | per RCPMS-II instance: the workload-and-setup bound and the structural bound (`results/rcpms/fable5/full_16w_minipc/structural_certificates_180.csv`), the best archived PT makespan and the best campaign makespan, and whether each makespan attains each bound |
 | `rcpms_pt_schedules.csv` | one row per archived PT log of RCPMS-II (1,798 logs of the ten run series): instance, series, logged makespan, makespan recomputed from the logged machine sequences with `opus5x_fable5x/rcpms/rcpms_core.evaluate`, job-coverage flag and agreement flag (`hardware_experiments/archived_pt_schedules.py`) |
 | `rcpms_pt_schedules_summary.csv` | logs, logs with full job coverage, logs whose recomputed makespan equals the logged value (1,798 of 1,798), and instances whose best archived schedule attains each bound (54 and 70) |
@@ -27,7 +28,7 @@ Sources: `results/published_groups/ours_<problem>_<solver>.csv` (our runs per in
 (archived reference per instance), and the manifests in `calibration_instances/`.
 
 ```bash
-python hardware_experiments/archived_by_instance.py            # writes the seven files
+python hardware_experiments/archived_by_instance.py            # writes the eight files
 python hardware_experiments/archived_by_instance.py --check    # recomputes and compares with the stored files
 python hardware_experiments/archived_pt_schedules.py --check   # re-evaluates the 1,798 archived PT schedules
 ```

@@ -1,0 +1,15 @@
+problem,objective,method,runs_from,instances,cv_pct,mean_to_best_pct,worst_to_best_pct,constant,mean_sd,mean_sd_over_mean_value_pct
+rcpms,makespan,BS-EO,"campaign, all instances",180,0.014382,0.016805,0.035501,150,0.101577,0.014963
+rcpms,makespan,BS-EO,"campaign, instances with ten reference runs",178,0.013556,0.016228,0.033984,149,0.094015,0.013870
+rcpms,makespan,PT,"reference archive, instances with ten runs",178,0.189218,0.207063,0.559631,117,1.440250,0.211916
+rcpms,makespan,BS-EO+CEM,"campaign, all instances",180,0.010461,0.011523,0.026506,159,0.073735,0.010863
+rcpms,makespan,BS-EO+CEM,"campaign, instances with ten reference runs",178,0.010578,0.011652,0.026804,157,0.074563,0.011001
+ipmtc,makespan,PR-EO v2,"campaign, all instances",1440,0.569862,0.897509,1.795742,34,11.741435,0.718867
+ipmtc,makespan,PR-EO v2,"campaign, instances with ten reference runs",1430,0.570585,0.897881,1.797238,34,11.741635,0.718682
+ipmtc,makespan,PT,"reference archive, instances with ten runs",1430,0.988046,1.568994,3.155738,0,15.129135,0.907515
+npm,makespan,PX-EO,"campaign, all instances",480,0.154636,0.216872,0.451332,271,0.908278,0.126058
+npm,makespan,PX-EO,"campaign, instances with ten reference runs",480,0.154636,0.216872,0.451332,271,0.908278,0.126058
+npm,makespan,BRKGA+VND,"reference archive, instances with ten runs",480,0.549669,0.798249,1.663607,68,2.677400,0.360334
+npm,tft,PX-EO,"campaign, all instances",480,0.354169,0.469682,1.078248,30,82.730440,0.383586
+npm,tft,PX-EO,"campaign, instances with ten reference runs",480,0.354169,0.469682,1.078248,30,82.730440,0.383586
+npm,tft,BRKGA+VND,"reference archive, instances with ten runs",480,1.722174,2.555283,5.578563,0,272.472017,1.140211

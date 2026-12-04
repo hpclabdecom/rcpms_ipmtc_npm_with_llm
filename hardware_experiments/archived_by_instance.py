@@ -23,6 +23,13 @@ our campaign records (results/published_groups/ours_<problem>_<solver>.csv) on t
 * printed_vs_archived.csv: per benchmark group, the reference S* printed in the published tables
   (results/published_groups) next to the mean of the archived per-instance best values, rounded half up to the printed
   precision (two decimals for PT, integers for BRKGA+VND), and whether the two agree.
+* run_variation.csv: variation across the ten runs of each instance, for our solvers (all instances and the instances
+  with ten archived reference runs) and for the archived reference runs: mean coefficient of variation (sample
+  standard deviation over the instance mean), mean-to-best and worst-to-best relative differences, instances with a
+  constant value, the mean standard deviation and its ratio to the mean value over instances (the statistic printed
+  in the BRKGA+VND article). Run-level reference values: results/archived_by_instance/rcpms_pt_schedules.csv
+  (written by archived_pt_schedules.py), results/ipmtc/opus5/full_44w_xeon/pt_published_runs_index.csv and
+  results/npm/brkga_published_runs.csv.
 * rcpms_certificates.csv and rcpms_certificate_counts.csv: per RCPMS-II instance, the workload-and-setup bound L_base and
   the structural bound L_struct (results/rcpms/fable5/full_16w_minipc/structural_certificates_180.csv) against the best
   archived PT makespan and the best campaign makespan, and the number of instances each bound certifies with each
@@ -33,7 +40,7 @@ our campaign records (results/published_groups/ours_<problem>_<solver>.csv) on t
 """
 from __future__ import annotations
 
-import argparse, csv, io, random, re, statistics, sys
+import argparse, csv, io, random, re, statistics, sys, tempfile
 from decimal import ROUND_HALF_UP, Decimal
 from collections import defaultdict
 from pathlib import Path
@@ -41,6 +48,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "calibration_instances"))
 import make_training_split as mts  # noqa: E402
+
+mts.IPMTC_CACHE = Path(tempfile.gettempdir()) / "inventory_ipmtc_ii.csv"   # keep the inventory cache out of the repository
 
 OUT = ROOT / "results" / "archived_by_instance"
 PUB = ROOT / "results" / "published_groups"
@@ -201,6 +210,55 @@ def printed_rows():
     return out
 
 
+def reference_runs(problem, objective):
+    """Read the archived reference values run by run: {instance: [values]}."""
+    out = defaultdict(list)
+    if problem == "rcpms":
+        path = OUT / "rcpms_pt_schedules.csv"
+        if not path.exists():
+            raise SystemExit("run hardware_experiments/archived_pt_schedules.py first: it writes rcpms_pt_schedules.csv")
+        for r in rows(path):
+            out[r["instance"]].append(float(r["logged"]))
+    elif problem == "ipmtc":
+        for r in rows(ROOT / "results" / "ipmtc" / "opus5" / "full_44w_xeon" / "pt_published_runs_index.csv"):
+            if r["value"] not in ("", "nan"):
+                out[r["stem"]].append(float(r["value"]))
+    else:
+        tag = {"makespan": "fmax", "tft": "tft"}[objective]
+        for r in rows(ROOT / "results" / "npm" / "brkga_published_runs.csv"):
+            if r["set"] == "II" and r["objective"] == tag:
+                out[stem(r["instance"])].append(float(r["value"]))
+    return out
+
+
+def variation(series):
+    """Summarize the variation across runs of a set of instances given as lists of run values."""
+    cv = [100.0 * statistics.stdev(v) / statistics.fmean(v) for v in series]
+    sd = statistics.fmean(statistics.stdev(v) for v in series)
+    return dict(instances=len(series), cv_pct=statistics.fmean(cv),
+                mean_to_best_pct=statistics.fmean(pct(statistics.fmean(v), min(v)) for v in series),
+                worst_to_best_pct=statistics.fmean(pct(max(v), min(v)) for v in series),
+                constant=sum(len(set(v)) == 1 for v in series), mean_sd=sd,
+                mean_sd_over_mean_value_pct=100.0 * sd / statistics.fmean(statistics.fmean(v) for v in series))
+
+
+def variation_rows():
+    """Variation across runs of our solvers and of the archived reference runs."""
+    out = []
+    for label, problem, objective, cache in SOLVERS:
+        runs, ref = our_runs(cache), reference_runs(problem, objective)
+        matched = [s for s in sorted(runs) if len(ref.get(s, [])) == RUNS]
+        tag = dict(problem=problem, objective=objective)
+        out.append({**tag, "method": label, "runs_from": "campaign, all instances", **variation(list(runs.values()))})
+        out.append({**tag, "method": label, "runs_from": "campaign, instances with ten reference runs",
+                    **variation([runs[s] for s in matched])})
+        if label != "BS-EO+CEM":
+            name = "BRKGA+VND" if problem == "npm" else "PT"
+            out.append({**tag, "method": name, "runs_from": "reference archive, instances with ten runs",
+                        **variation([ref[s] for s in matched])})
+    return out
+
+
 def certificate_rows():
     """Per RCPMS-II instance, compare the two lower bounds with the best archived PT and campaign makespans."""
     bounds = rows(ROOT / "results" / "rcpms" / "fable5" / "full_16w_minipc" / "structural_certificates_180.csv")
@@ -253,6 +311,7 @@ def build():
               for name, key in (("archived PT", "pt"), ("campaign", "campaign"))]
     return {"paired_summary.csv": summary, "groups.csv": groups, "group_means.csv": means,
             "development_redraws.csv": redraws, "printed_vs_archived.csv": printed_rows(),
+            "run_variation.csv": variation_rows(),
             "rcpms_certificates.csv": certificates,
             "rcpms_certificate_counts.csv": counts}
 

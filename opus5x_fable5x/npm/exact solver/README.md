@@ -42,8 +42,11 @@ python campanha_exata_calmels2022a.py --plan          # then without --plan to r
 
 python gera_tabela_setI.py --tag final --json         # tables of the SSP-NPM-I study
 python mede_invariancia.py --fonte exato              # union-bound equality in the proved schedules
-python ablation_exact.py --obj fmax,ts --arms full,no-memo,no-bound --time 300
+python ablation_exact.py --report                                     # summarize the stored 300-second file; runs nothing
+python ablation_exact.py --report --out ../../../results/npm/ssp-npm-set-i/ablation_exact/ablation_exact_3600.csv
+python ablation_exact.py --obj fmax,ts --arms full,no-memo,no-bound --time 300          # the stored configuration: runs only what is missing
 python ablation_exact.py --obj tft --arms full,no-memo,weak-bound,no-bound --time 300
+python ablation_exact.py --out ../../../results/smoke/ablation_new.csv --time 60 --ids 1,2 --obj tft   # a new configuration goes to a new file
 ```
 
 Output: `results/npm/ssp-npm-set-i/full_16w_minipc/w16_3600/setI_<obj>_final.jsonl` (one line per instance: value, status `OPT` or `TIMEOUT`, nodes, seconds, upper bound and its origin, schedule, and the three objectives of the schedule) with `protocol_setI_exato_<obj>_final.json`; `results/npm/calmels2022a/full_16w_minipc/w16_3600/` for the 140 instances; `results/npm/ssp-npm-set-i/ablation_exact/` for the ablation.
